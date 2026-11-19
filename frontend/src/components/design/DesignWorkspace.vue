@@ -36,8 +36,8 @@ const isPlaying = ref(false)
 let playInterval = null
 const playheadTime = ref(0)
 
-// Simple leads: one viewer, moves on the left, parameters on the right. Flow is
-// the full node graph for people who want to wire it by hand.
+// Simple leads with the viewer and inspector in reach. Flow is the full node
+// graph for people who want to wire it by hand.
 const MODES = [
   { id: 'simple', label: 'Simple', hint: 'One viewer, moves and parameters' },
   { id: 'flow', label: 'Flow', hint: 'Node graph, viewers and spline editor' },
@@ -69,7 +69,10 @@ const timecodeEnd = computed(() => timecode(duration.value))
 
 function setMode(next) {
   mode.value = next
-  if (next === 'simple') showCurves.value = false
+  if (next === 'simple') {
+    showCurves.value = false
+    viewMode.value = 'single'
+  }
 }
 
 // ---- Playback ----
@@ -138,6 +141,12 @@ function startFromRecipe(id) {
   uiStore.addToast(`${recipe.name} added`, 'success', 1600)
 }
 
+function onRailApplied(kind) {
+  // Most moves start off-frame at t=0. Land on the first readable moment so
+  // applying a move always gives immediate visual feedback.
+  if (kind === 'recipe') playheadTime.value = Math.min(1, duration.value)
+}
+
 function newComposition() {
   designStore.clearComposition()
   playheadTime.value = 0
@@ -181,18 +190,18 @@ defineExpose({ libraryWidth, inspectorWidth, curvesHeight, showCurves })
 <template>
   <div ref="rootRef" class="flex flex-col h-full bg-cr-void overflow-hidden select-none">
     <!-- Control rail: identity, mode, tools, transport -->
-    <div class="h-9 flex-shrink-0 bg-cr-raise border-b border-cr-line flex items-center px-2 gap-3">
+    <div class="h-10 flex-shrink-0 bg-cr-raise border-b border-cr-line flex items-center px-3 gap-3">
       <div class="flex items-baseline gap-2 flex-shrink-0">
-        <span class="text-[10px] uppercase tracking-[0.18em] text-ink">Design</span>
+        <span class="text-[11px] font-medium text-ink">Design</span>
         <span class="text-[9px] font-jetbrains-mono text-ink-faint">{{ designStore.composition.name }}</span>
       </div>
 
-      <div class="flex items-stretch border border-cr-line flex-shrink-0">
+      <div class="flex items-stretch border border-cr-line rounded-sm flex-shrink-0">
         <button
           v-for="m in MODES"
           :key="m.id"
           :title="m.hint"
-          class="px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition-colors"
+          class="min-h-7 px-3 text-[10px] transition-colors"
           :class="mode === m.id ? 'bg-accent/10 text-accent' : 'text-ink-dim hover:text-ink hover:bg-white/5'"
           @click="setMode(m.id)"
         >
@@ -200,8 +209,12 @@ defineExpose({ libraryWidth, inspectorWidth, curvesHeight, showCurves })
         </button>
       </div>
 
+      <span class="hidden lg:inline text-[10px] text-ink-faint">
+        {{ mode === 'simple' ? 'Choose a move, then tune the selected layer' : 'Wire nodes, viewers, and curves' }}
+      </span>
+
       <button
-        class="px-2 py-1 text-[10px] uppercase tracking-[0.14em] border border-cr-line text-ink-dim hover:text-ink hover:border-accent/40 transition-colors"
+        class="min-h-7 px-2.5 text-[10px] border border-cr-line text-ink-dim hover:text-ink hover:border-accent/40 transition-colors"
         title="Start a new composition"
         @click="newComposition"
       >
@@ -261,7 +274,7 @@ defineExpose({ libraryWidth, inspectorWidth, curvesHeight, showCurves })
     <div class="flex-1 flex min-h-0">
       <!-- Moves / Looks / Nodes -->
       <div class="bg-cr-panel flex flex-col flex-shrink-0 overflow-hidden" :style="{ width: libraryWidth + 'px' }">
-        <DesignRail />
+        <DesignRail @applied="onRailApplied" />
       </div>
       <div class="w-px cursor-col-resize hover:bg-accent/60 z-20 transition-colors" @mousedown="(e) => startDrag(e, 'library')" />
 
@@ -291,11 +304,13 @@ defineExpose({ libraryWidth, inspectorWidth, curvesHeight, showCurves })
             </span>
           </div>
 
-          <!-- Viewers -->
+          <!-- Viewers. Simple gets the full stage; Flow keeps a fixed viewer so
+               the node graph remains visible underneath it. -->
           <div
             v-if="mode === 'simple' || viewMode !== 'graph'"
-            class="flex-shrink-0 flex overflow-hidden bg-surface-well border-b border-cr-line"
-            :style="{ height: (mode === 'simple' ? viewerHeight + 120 : viewerHeight) + 'px' }"
+            class="flex min-h-0 overflow-hidden bg-surface-well border-b border-cr-line"
+            :class="mode === 'simple' ? 'flex-1 flex-col' : 'flex-shrink-0 flex-row'"
+            :style="mode === 'flow' ? { height: viewerHeight + 'px' } : undefined"
           >
             <template v-if="mode === 'flow' && viewMode === 'dual'">
               <div class="flex-1 min-w-0 border-r border-cr-line overflow-hidden">
@@ -311,8 +326,8 @@ defineExpose({ libraryWidth, inspectorWidth, curvesHeight, showCurves })
           </div>
 
           <!-- Simple: scrub without leaving the viewer -->
-          <div v-if="mode === 'simple'" class="h-8 flex-shrink-0 bg-cr-panel border-b border-cr-line flex items-center gap-3 px-3">
-            <span class="text-[9px] uppercase tracking-[0.14em] text-ink-faint">Scrub</span>
+          <div v-if="mode === 'simple'" class="h-9 flex-shrink-0 bg-cr-panel border-b border-cr-line flex items-center gap-3 px-3">
+            <span class="text-[10px] text-ink-faint">Preview</span>
             <input
               v-model.number="playheadTime"
               type="range"
@@ -344,25 +359,16 @@ defineExpose({ libraryWidth, inspectorWidth, curvesHeight, showCurves })
             </div>
           </template>
 
-          <!-- Simple: the selected node's parameters, right under the picture -->
-          <div v-else class="flex-1 min-h-0 border-t border-cr-line flex flex-col">
-            <div class="h-6 flex-shrink-0 bg-cr-panel border-b border-cr-line flex items-center px-2">
-              <span class="text-[9px] uppercase tracking-[0.14em] text-ink-faint">
-                {{ designStore.selectedNode ? 'Parameters · ' + designStore.selectedNode.label : 'Parameters · no node selected' }}
-              </span>
-            </div>
-            <div class="flex-1 min-h-0 overflow-hidden">
-              <NodeInspector :playhead-time="playheadTime" embedded />
-            </div>
-          </div>
         </template>
       </div>
 
-      <!-- Inspector: only in Flow, where parameters are not already on screen -->
-      <template v-if="mode === 'flow'">
+      <!-- Inspector: always reachable in Simple; still available beside the
+           graph in Flow. This avoids making users switch modes just to tune a
+           title, transform, or keyframe. -->
+      <template v-if="!showOnboarding && (mode === 'simple' || mode === 'flow')">
         <div class="w-px cursor-col-resize hover:bg-accent/60 z-20 transition-colors" @mousedown="(e) => startDrag(e, 'inspector')" />
         <div class="bg-cr-panel flex flex-col flex-shrink-0" :style="{ width: inspectorWidth + 'px' }">
-          <NodeInspector :playhead-time="playheadTime" />
+          <NodeInspector :playhead-time="playheadTime" :show-viewer-targets="mode === 'flow'" />
         </div>
       </template>
     </div>

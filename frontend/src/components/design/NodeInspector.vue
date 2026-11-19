@@ -8,6 +8,7 @@ import { ChevronDown, ChevronRight, Trash2 } from 'lucide-vue-next'
 const props = defineProps({
   playheadTime: { type: Number, default: 0 },
   embedded: { type: Boolean, default: false },
+  showViewerTargets: { type: Boolean, default: true },
 })
 
 const designStore = useDesignStore()
@@ -95,8 +96,8 @@ function isAnimated(paramId) {
 <template>
   <div class="flex flex-col h-full bg-cr-panel select-none min-h-0">
     <div v-if="!embedded" class="h-8 flex-shrink-0 px-3 border-b border-cr-line flex items-center justify-between bg-cr-raise">
-      <span class="text-[9px] uppercase tracking-[0.14em] text-ink-faint">Parameters</span>
-      <div v-if="node" class="flex items-center gap-px">
+      <span class="text-[10px] text-ink-faint">Parameters</span>
+      <div v-if="node && showViewerTargets" class="flex items-center gap-px">
         <button
           class="px-1.5 py-0.5 text-[9px] font-jetbrains-mono border transition-colors"
           :class="designStore.viewer1NodeId === node.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-cr-line text-ink-faint hover:text-ink'"
@@ -114,7 +115,7 @@ function isAnimated(paramId) {
 
     <div v-if="!node" class="flex-1 flex items-center justify-center px-4 text-center">
       <p class="text-[10px] text-ink-faint leading-relaxed">
-        No node selected.<br />Pick a move on the left, then click a node in Flow to tune it.
+        No layer selected.<br />Pick a move on the left to build a composition, then tune the selected layer here.
       </p>
     </div>
 
