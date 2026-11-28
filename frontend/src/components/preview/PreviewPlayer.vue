@@ -1080,7 +1080,7 @@ watch(cropActive, (on) => {
     <div class="flex-1 flex items-center justify-center p-4 min-h-0">
       <div
         ref="previewFrameRef"
-        class="preview-frame relative bg-black rounded-md overflow-hidden ring-1 ring-border max-h-full"
+        class="preview-frame relative bg-black rounded-md overflow-hidden ring-1 ring-white/10 max-h-full"
         :style="{ ...aspectStyle, maxWidth: '100%', maxHeight: '100%', width: '100%' }"
         @pointerdown="onPreviewPointerDown"
       >
@@ -1237,76 +1237,45 @@ watch(cropActive, (on) => {
       </div>
     </div>
 
-    <!-- Transport controls -->
-    <div class="px-3 py-2 flex items-center gap-2 border-t border-border bg-panel flex-shrink-0">
-      <button
-        class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
-        @click="playerStore.stepBackward()"
-        title="Previous frame (←)"
-      >
-        <SkipBack :size="14" />
-      </button>
-
-      <button
-        class="p-2 rounded-full bg-accent text-bg hover:bg-accent-hover transition-colors"
-        @click="playerStore.togglePlay()"
-        :title="playerStore.isPlaying ? 'Pause (Space)' : 'Play (Space)'"
-      >
-        <Pause v-if="playerStore.isPlaying" :size="14" />
-        <Play v-else :size="14" />
-      </button>
-
-      <button
-        class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
-        @click="playerStore.stepForward()"
-        title="Next frame (→)"
-      >
-        <SkipForward :size="14" />
-      </button>
-
-      <div class="font-mono text-xs text-text-secondary w-32 text-center">
-        {{ playerStore.formattedTime }} / {{ timelineStore.duration ? playerStore.formatTimecode(timelineStore.duration) : '00:00:00.000' }}
+    <!-- Transport: three clear clusters — frame stepping, scrubber, output -->
+    <div class="px-3 py-2 flex items-center gap-3 border-t border-white/10 bg-panel flex-shrink-0">
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button class="ins-icon-btn" @click="playerStore.stepBackward()" title="Previous frame (←)" aria-label="Previous frame"><SkipBack :size="14" /></button>
+        <button class="w-8 h-8 rounded-full bg-accent text-surface-app hover:bg-accent-hover transition-colors flex items-center justify-center flex-shrink-0"
+          @click="playerStore.togglePlay()" :title="playerStore.isPlaying ? 'Pause (Space)' : 'Play (Space)'" :aria-label="playerStore.isPlaying ? 'Pause' : 'Play'">
+          <Pause v-if="playerStore.isPlaying" :size="14" />
+          <Play v-else :size="14" />
+        </button>
+        <button class="ins-icon-btn" @click="playerStore.stepForward()" title="Next frame (→)" aria-label="Next frame"><SkipForward :size="14" /></button>
       </div>
 
-      <div class="flex-1 px-2">
-        <input
-          type="range"
-          :min="0"
-          :max="scrubMax"
-          step="0.01"
-          :value="timelineStore.currentTime"
-          @input="onScrub"
-          class="w-full h-1 bg-border rounded appearance-none cursor-pointer accent-accent"
-        />
+      <div class="font-jetbrains-mono tabular-nums text-[11px] text-signal w-28 flex-shrink-0" aria-live="off">
+        {{ playerStore.formattedTime }}
       </div>
 
-      <button
-        class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
-        @click="toggleMute"
-        :title="playerStore.volume > 0 ? 'Mute' : 'Unmute'"
-      >
-        <Volume2 v-if="playerStore.volume > 0" :size="14" />
-        <VolumeX v-else :size="14" />
-      </button>
+      <div class="flex-1 relative min-w-0">
+        <input type="range" :min="0" :max="scrubMax" step="0.01" :value="timelineStore.currentTime"
+          @input="onScrub" class="ins-range w-full" aria-label="Timeline scrubber" />
+        <div class="absolute left-0 right-0 -bottom-0.5 flex justify-between pointer-events-none px-0.5">
+          <span v-for="i in 5" :key="i" class="w-px h-1 bg-white/15" />
+        </div>
+      </div>
 
-      <button
-        class="p-1.5 rounded transition-colors"
-        :class="playerStore.loop ? 'text-accent' : 'text-text-secondary hover:text-text-primary hover:bg-border'"
-        @click="playerStore.toggleLoop()"
-        title="Loop"
-      >
-        <Repeat :size="14" />
-      </button>
+      <div class="font-jetbrains-mono tabular-nums text-[10px] text-ink-faint w-28 text-right flex-shrink-0">
+        {{ timelineStore.duration ? playerStore.formatTimecode(timelineStore.duration) : '00:00:00.000' }}
+      </div>
 
-      <button
-        class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
-        @click="toggleFullscreen"
-        title="Fullscreen"
-      >
-        <Maximize2 :size="14" />
-      </button>
+      <span class="w-px h-5 bg-white/10 flex-shrink-0" />
 
-      <div class="text-[10px] text-text-secondary font-mono hidden md:block">{{ projectSize }}</div>
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button class="ins-icon-btn" @click="toggleMute" :title="playerStore.volume > 0 ? 'Mute' : 'Unmute'" :aria-label="playerStore.volume > 0 ? 'Mute preview' : 'Unmute preview'">
+          <Volume2 v-if="playerStore.volume > 0" :size="14" />
+          <VolumeX v-else :size="14" />
+        </button>
+        <button class="ins-icon-btn" :class="playerStore.loop ? 'is-active' : ''" @click="playerStore.toggleLoop()" title="Loop" aria-label="Toggle loop" :aria-pressed="!!playerStore.loop"><Repeat :size="14" /></button>
+        <button class="ins-icon-btn" @click="toggleFullscreen" title="Fullscreen preview" aria-label="Fullscreen preview"><Maximize2 :size="14" /></button>
+        <span class="ins-kbd ml-1 whitespace-nowrap">{{ projectSize }}</span>
+      </div>
     </div>
   </div>
 </template>

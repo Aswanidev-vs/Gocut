@@ -247,6 +247,28 @@ export const NODE_TYPES = {
   ]},
 }
 
+// Shared easing curve, used by both frame evaluation and the spline editor.
+export function applyEasingCurve(t, easing) {
+  switch (easing) {
+    case 'easeIn': return t * t
+    case 'easeOut': return 1 - (1 - t) * (1 - t)
+    case 'smooth': // legacy recipe values are normalised on write, but old projects may still have them
+    case 'easeInOut': return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+    case 'bounce': {
+      const n1 = 7.5625, d1 = 2.75
+      if (t < 1 / d1) return n1 * t * t
+      if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75
+      if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375
+      return n1 * (t -= 2.625 / d1) * t + 0.984375
+    }
+    case 'elastic': {
+      if (t === 0 || t === 1) return t
+      return -Math.pow(2, 10 * t - 10) * Math.sin((t * 10 - 10.75) * (2 * Math.PI / 3))
+    }
+    default: return t // linear
+  }
+}
+
 export function getNodeType(type) {
   const def = NODE_TYPES[type]
   if (!def) return null
@@ -258,7 +280,7 @@ export const EASING_TYPES = [
   { id: 'easeIn',   label: 'Ease In' },
   { id: 'easeOut',  label: 'Ease Out' },
   { id: 'easeInOut',label: 'Ease In/Out' },
-  { id: 'smooth',   label: 'Smooth (S)' },
+  { id: 'smooth',   label: 'Smooth' },
   { id: 'bounce',   label: 'Bounce' },
   { id: 'elastic',  label: 'Elastic' },
 ]
@@ -300,33 +322,33 @@ export const useDesignStore = defineStore('design', () => {
 
   function addNode(type, opts = {}) {
     if (!NODE_TYPES[type]) return null
+    const defaults = makeDefaultParams(type)
     const node = {
       id: generateId(), type,
       x: opts.x ?? 150 + Math.random() * 100,
       y: opts.y ?? 150 + Math.random() * 100,
-      params: opts.params ?? makeDefaultParams(type),
+      // Merge partial opts.params (used by recipes and `startBlank`) over the
+      // full type defaults so every control in the inspector has a value.
+      params: { ...defaults, ...(opts.params || {}) },
       keyframes: opts.keyframes ?? {},
       visible: true, locked: false,
       label: opts.label ?? NODE_TYPES[type].label,
     }
-    
-    // Auto-connect with selected node
+
     const prevId = selectedNodeId.value
     nodes.value.push(node)
-    
-    if (prevId) {
+
+    if (prevId && prevId !== node.id) {
       const prev = nodes.value.find(n => n.id === prevId)
-      if (prev) {
-        const prevType = getNodeType(prev.type)
-        const newType = getNodeType(type)
-        if (prevType && newType && prevType.outputs.length > 0 && newType.inputs.length > 0) {
-          // Add connection from first output of previous to first input of new
-          addConnection(prev.id, prevType.outputs[0], node.id, newType.inputs[0])
-        }
+      const prevType = getNodeType(prev?.type)
+      const newType = getNodeType(type)
+      if (prevType && newType && prevType.outputs.length && newType.inputs.length) {
+        addConnection(prev.id, prevType.outputs[0], node.id, newType.inputs[0])
       }
     }
-    
+
     selectedNodeId.value = node.id
+    selectedNodeIds.value = new Set([node.id])
     pushDesignSnapshot()
     return node
   }
@@ -335,6 +357,13 @@ export const useDesignStore = defineStore('design', () => {
     connections.value = connections.value.filter(c => c.fromNode !== nodeId && c.toNode !== nodeId)
     nodes.value = nodes.value.filter(n => n.id !== nodeId)
     if (selectedNodeId.value === nodeId) selectedNodeId.value = null
+    if (selectedNodeIds.value.has(nodeId)) {
+      const next = new Set(selectedNodeIds.value)
+      next.delete(nodeId)
+      selectedNodeIds.value = next
+    }
+    if (viewer1NodeId.value === nodeId) viewer1NodeId.value = null
+    if (viewer2NodeId.value === nodeId) viewer2NodeId.value = null
     pushDesignSnapshot()
   }
 
@@ -356,25 +385,115 @@ export const useDesignStore = defineStore('design', () => {
     pushDesignSnapshot()
   }
 
-  function addConnection(fromNode, fromPort, toNode, toPort) {
+  // A link is valid only between declared output/input ports on two different
+  // nodes, and it must not introduce a cycle. Without this, a harmless drag
+  // could make the evaluator's topological sort throw.
+  function canConnect(fromNode, toNode, fromPort, toPort) {
+    if (!fromNode || !toNode || fromNode === toNode) return false
+    const from = nodes.value.find(n => n.id === fromNode)
+    const to = nodes.value.find(n => n.id === toNode)
+    const fromType = getNodeType(from?.type)
+    const toType = getNodeType(to?.type)
+    if (!fromType || !toType) return false
+    if (fromPort && !fromType.outputs.includes(fromPort)) return false
+    if (toPort && !toType.inputs.includes(toPort)) return false
+
+    const seen = new Set()
+    const visit = (id) => {
+      if (id === fromNode) return true
+      if (seen.has(id)) return false
+      seen.add(id)
+      return connections.value.some(c => c.fromNode === id && visit(c.toNode))
+    }
+    return !visit(toNode)
+  }
+
+  // Internal link helpers do not touch history, so compound operations can be
+  // committed as one undo step.
+  function link(fromNode, fromPort, toNode, toPort) {
+    if (!canConnect(fromNode, toNode, fromPort, toPort)) return null
+    if (connections.value.some(c =>
+      c.fromNode === fromNode && c.fromPort === fromPort &&
+      c.toNode === toNode && c.toPort === toPort)) return null
+    // An input socket accepts a single source, just like Fusion.
     connections.value = connections.value.filter(c => !(c.toNode === toNode && c.toPort === toPort))
-    connections.value.push({ id: generateId(), fromNode, fromPort, toNode, toPort })
-    pushDesignSnapshot()
+    const connection = { id: generateId(), fromNode, fromPort, toNode, toPort }
+    connections.value.push(connection)
+    return connection
+  }
+
+  function unlink(id) {
+    connections.value = connections.value.filter(c => c.id !== id)
+  }
+
+  function addConnection(fromNode, fromPort, toNode, toPort) {
+    const connection = link(fromNode, fromPort, toNode, toPort)
+    if (connection) pushDesignSnapshot()
+    return connection
   }
 
   function removeConnection(id) {
-    connections.value = connections.value.filter(c => c.id !== id)
+    unlink(id)
     pushDesignSnapshot()
   }
 
-  function addKeyframe(nodeId, paramId, time, value, easing = 'linear') {
+  // Drop a node onto an existing wire: one undo step, no dangling links.
+  function spliceNodeIntoConnection(connectionId, nodeId) {
+    const conn = connections.value.find(c => c.id === connectionId)
     const node = nodes.value.find(n => n.id === nodeId)
-    if (!node) return
+    if (!conn || !node) return false
+    const type = getNodeType(node.type)
+    if (!type?.inputs.length || !type.outputs.length) return false
+
+    unlink(conn.id)
+    const inPort = type.inputs[0]
+    const outPort = type.outputs[0]
+    if (!canConnect(conn.fromNode, nodeId, conn.fromPort, inPort) ||
+        !canConnect(nodeId, conn.toNode, outPort, conn.toPort)) {
+      connections.value.push(conn)
+      return false
+    }
+    link(conn.fromNode, conn.fromPort, nodeId, inPort)
+    link(nodeId, outPort, conn.toNode, conn.toPort)
+    pushDesignSnapshot()
+    return true
+  }
+
+  // Shift-drag detach/heal: reconnect every upstream source to every downstream
+  // target in one atomic operation.
+  function bypassNode(nodeId) {
+    const incoming = connections.value.filter(c => c.toNode === nodeId)
+    const outgoing = connections.value.filter(c => c.fromNode === nodeId)
+    if (!incoming.length || !outgoing.length) return false
+    connections.value = connections.value.filter(c => c.fromNode !== nodeId && c.toNode !== nodeId)
+    for (const inc of incoming) {
+      for (const out of outgoing) link(inc.fromNode, inc.fromPort, out.toNode, out.toPort)
+    }
+    pushDesignSnapshot()
+    return true
+  }
+
+  function addKeyframe(nodeId, paramId, time, value, easing = 'easeInOut') {
+    const node = nodes.value.find(n => n.id === nodeId)
+    if (!node) return null
+    // Recipes and the inspector both used to emit 'smooth', which the easing
+    // function silently treated as linear. Keep one canonical name.
+    const resolved = easing === 'smooth' ? 'easeInOut' : easing
     if (!node.keyframes[paramId]) node.keyframes[paramId] = []
     node.keyframes[paramId] = node.keyframes[paramId].filter(k => Math.abs(k.time - time) > 0.01)
-    node.keyframes[paramId].push({ id: generateId(), time, value, easing })
+    const keyframe = { id: generateId(), time, value, easing: resolved }
+    node.keyframes[paramId].push(keyframe)
     node.keyframes[paramId].sort((a, b) => a.time - b.time)
     pushDesignSnapshot()
+    return keyframe
+  }
+
+  function updateKeyframeEasing(nodeId, paramId, keyframeId, easing) {
+    const node = nodes.value.find(n => n.id === nodeId)
+    const kf = node?.keyframes?.[paramId]?.find(k => k.id === keyframeId)
+    if (!kf) return
+    pushDesignSnapshot()
+    kf.easing = easing === 'smooth' ? 'easeInOut' : easing
   }
 
   function removeKeyframe(nodeId, paramId, keyframeId) {
@@ -386,42 +505,26 @@ export const useDesignStore = defineStore('design', () => {
 
   function getParamValue(nodeId, paramId, time) {
     const node = nodes.value.find(n => n.id === nodeId)
-    if (!node || !node.keyframes[paramId] || node.keyframes[paramId].length === 0) {
-      const def = NODE_TYPES[node?.type]
-      const pdef = def?.params.find(p => p.id === paramId)
-      return pdef?.def ?? node?.params[paramId] ?? 0
+    if (!node) return 0
+    const kfs = node.keyframes?.[paramId]
+    if (!kfs || kfs.length === 0) {
+      // The node's own value is authoritative. Falling back to the type
+      // definition first meant edits in the inspector never reached the
+      // renderer — the preview showed the default forever.
+      const pdef = NODE_TYPES[node.type]?.params.find(p => p.id === paramId)
+      return node.params[paramId] ?? pdef?.def ?? 0
     }
-    const kfs = node.keyframes[paramId]
     if (time <= kfs[0].time) return kfs[0].value
     if (time >= kfs[kfs.length - 1].time) return kfs[kfs.length - 1].value
     for (let i = 0; i < kfs.length - 1; i++) {
       const a = kfs[i], b = kfs[i + 1]
       if (time >= a.time && time < b.time) {
         const t = a.time === b.time ? 0 : (time - a.time) / (b.time - a.time)
-        return a.value + (b.value - a.value) * applyEasing(t, a.easing)
+        const value = a.value + (b.value - a.value) * applyEasingCurve(t, a.easing)
+        return typeof value === 'number' ? value : b.value
       }
     }
     return node.params[paramId] ?? 0
-  }
-
-  function applyEasing(t, easing) {
-    switch (easing) {
-      case 'easeIn': return t * t
-      case 'easeOut': return 1 - (1 - t) * (1 - t)
-      case 'easeInOut': return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
-      case 'bounce': {
-        const n1 = 7.5625, d1 = 2.75
-        if (t < 1 / d1) return n1 * t * t
-        if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75
-        if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375
-        return n1 * (t -= 2.625 / d1) * t + 0.984375
-      }
-      case 'elastic': {
-        if (t === 0 || t === 1) return t
-        return -Math.pow(2, 10 * t - 10) * Math.sin((t * 10 - 10.75) * (2 * Math.PI / 3))
-      }
-      default: return t // linear
-    }
   }
 
   function zoomIn() { zoom.value = Math.min(5, zoom.value * 1.2) }
@@ -433,19 +536,31 @@ export const useDesignStore = defineStore('design', () => {
   }
   function loadPreset(id) {
     const p = presets.value.find(x => x.id === id)
-    if (p) {
-      nodes.value = JSON.parse(JSON.stringify(p.nodes))
-      pushDesignSnapshot()
-    }
+    if (!p) return
+    nodes.value = JSON.parse(JSON.stringify(p.nodes))
+    // Preset nodes keep their ids, but the old connections point at the
+    // previous composition and would be stale/dangling.
+    connections.value = []
+    groups.value = []
+    selectedNodeId.value = null
+    selectedNodeIds.value = new Set()
+    selectedConnectionId.value = null
+    viewer1NodeId.value = null
+    viewer2NodeId.value = null
+    pushDesignSnapshot()
   }
   function insertTemplate(nodesData) {
-    for (const n of nodesData) {
-      n.id = generateId()
-      n.x += 50
-      n.y += 50
-    }
-    nodes.value.push(...nodesData)
+    const cloned = JSON.parse(JSON.stringify(nodesData)).map(n => ({
+      ...n,
+      id: generateId(),
+      x: (n.x || 0) + 50,
+      y: (n.y || 0) + 50,
+    }))
+    nodes.value.push(...cloned)
+    selectedNodeId.value = cloned[0]?.id ?? null
+    selectedNodeIds.value = new Set(cloned.map(n => n.id))
     pushDesignSnapshot()
+    return cloned
   }
 
   function updateNodeParam(nodeId, paramId, value) {
@@ -505,11 +620,40 @@ export const useDesignStore = defineStore('design', () => {
   function clearComposition() {
     nodes.value = []
     connections.value = []
+    groups.value = []
     selectedNodeId.value = null
     selectedNodeIds.value = new Set()
     selectedConnectionId.value = null
-    historyStack.value = []
-    redoStack.value = []
+    viewer1NodeId.value = null
+    viewer2NodeId.value = null
+    // Keep history so "New" can be undone. Resetting it here used to throw a
+    // ReferenceError and abort the action mid-way.
+    pushDesignSnapshot()
+  }
+
+  function renameNode(nodeId, label) {
+    const node = nodes.value.find(n => n.id === nodeId)
+    if (!node || !label || node.label === label) return
+    pushDesignSnapshot()
+    node.label = label
+  }
+
+  function setNodeVisible(nodeId, visible) {
+    const node = nodes.value.find(n => n.id === nodeId)
+    if (!node) return
+    pushDesignSnapshot()
+    node.visible = !!visible
+  }
+
+  function setNodeLocked(nodeId, locked) {
+    const node = nodes.value.find(n => n.id === nodeId)
+    if (!node) return
+    pushDesignSnapshot()
+    node.locked = !!locked
+  }
+
+  function commitSnapshot() {
+    pushDesignSnapshot()
   }
 
   // ============ GROUPS ============
@@ -599,6 +743,12 @@ export const useDesignStore = defineStore('design', () => {
       presets: presets.value,
       groups: groups.value,
       bookmarks: bookmarks.value,
+      viewer1NodeId: viewer1NodeId.value,
+      viewer2NodeId: viewer2NodeId.value,
+      zoom: zoom.value,
+      panX: panX.value,
+      panY: panY.value,
+      snapEnabled: snapEnabled.value,
     }))
   }
 
@@ -610,6 +760,12 @@ export const useDesignStore = defineStore('design', () => {
     if (data.presets) presets.value = data.presets
     if (data.groups) groups.value = data.groups
     if (data.bookmarks) bookmarks.value = data.bookmarks
+    viewer1NodeId.value = data.viewer1NodeId ?? null
+    viewer2NodeId.value = data.viewer2NodeId ?? null
+    zoom.value = data.zoom ?? 1
+    panX.value = data.panX ?? 0
+    panY.value = data.panY ?? 0
+    snapEnabled.value = data.snapEnabled ?? true
     selectedNodeId.value = null
     selectedNodeIds.value = new Set()
     selectedConnectionId.value = null
@@ -618,10 +774,11 @@ export const useDesignStore = defineStore('design', () => {
   return {
     composition, nodes, connections, selectedNodeId, selectedNodeIds, selectedConnectionId, zoom, panX, panY, snapEnabled, presets, groups, bookmarks,
     selectedNode, outputNode, selectedNodes,
-    addNode, removeNode, removeSelectedNode, duplicateSelectedNode, addConnection, removeConnection,
-    addKeyframe, removeKeyframe, getParamValue,
+    addNode, removeNode, removeSelectedNode, duplicateSelectedNode, addConnection, removeConnection, canConnect,
+    spliceNodeIntoConnection, bypassNode,
+    addKeyframe, updateKeyframeEasing, removeKeyframe, getParamValue,
     zoomIn, zoomOut, zoomFit, saveAsPreset, loadPreset, insertTemplate,
-    updateNodeParam, updateNodePosition,
+    updateNodeParam, updateNodePosition, renameNode, setNodeVisible, setNodeLocked, commitSnapshot,
     viewer1NodeId, viewer2NodeId, setViewerNode, setViewer1, setViewer2,
     toggleNodeSelection, selectAllNodes, clearSelection, clearComposition, moveSelectedNodes, deleteSelectedNodes,
     groupNodes, ungroupNode, renameGroup,

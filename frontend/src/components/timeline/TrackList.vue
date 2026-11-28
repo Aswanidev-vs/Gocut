@@ -26,10 +26,10 @@ const trackTypeMeta = computed(() => {
     <div
       v-for="trackMeta in trackTypeMeta"
       :key="trackMeta.type"
-      class="flex border-b border-border"
+      class="flex border-b border-white/10"
     >
       <div
-        class="w-10 h-16 flex items-center justify-center border-r border-border flex-shrink-0"
+        class="w-10 h-16 flex items-center justify-center border-r border-white/10 flex-shrink-0"
         :style="{ backgroundColor: trackMeta.color + '15' }"
       >
         <span class="text-xs font-bold" :style="{ color: trackMeta.color }">
@@ -45,7 +45,7 @@ const trackTypeMeta = computed(() => {
         />
         <div
           v-else
-          class="h-full border border-dashed border-border rounded flex items-center justify-center text-text-secondary text-xs"
+          class="h-full border border-dashed border-white/10 rounded flex items-center justify-center text-text-secondary text-xs"
         >
           No track
         </div>

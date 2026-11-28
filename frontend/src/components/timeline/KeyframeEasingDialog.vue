@@ -143,21 +143,21 @@ onMounted(drawCurve)
 
 <template>
   <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm" @click.self="emit('close')">
-    <div class="w-[580px] bg-panel border border-border rounded-lg shadow-2xl overflow-hidden flex flex-col">
+    <div class="w-[580px] bg-panel border border-white/10 rounded-lg shadow-2xl overflow-hidden flex flex-col">
       <!-- Header -->
-      <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <Activity :size="16" class="text-accent" />
           <h3 class="text-sm font-semibold text-text-primary">Keyframe Easing Graph Editor</h3>
         </div>
-        <button class="p-1 rounded hover:bg-border text-text-secondary" @click="emit('close')"><X :size="14" /></button>
+        <button class="p-1 rounded hover:bg-white/10 text-text-secondary" @click="emit('close')"><X :size="14" /></button>
       </div>
 
       <div class="p-4 space-y-4">
         <!-- Property Selector -->
         <div v-if="properties.length" class="flex items-center gap-2">
           <label class="text-xs text-text-secondary uppercase tracking-wider font-semibold">Property:</label>
-          <select v-model="selectedProperty" class="bg-bg border border-border rounded px-2 py-1 text-xs text-text-primary outline-none focus:border-accent">
+          <select v-model="selectedProperty" class="bg-bg border border-white/10 rounded px-2 py-1 text-xs text-text-primary outline-none focus:border-accent">
             <option v-for="p in properties" :key="p" :value="p">{{ p.toUpperCase() }}</option>
           </select>
         </div>
@@ -166,13 +166,13 @@ onMounted(drawCurve)
         </div>
 
         <!-- Curve Canvas -->
-        <div class="border border-border/80 rounded-lg overflow-hidden bg-surface-well flex items-center justify-center p-2">
+        <div class="border border-white/30 rounded-lg overflow-hidden bg-surface-well flex items-center justify-center p-2">
           <canvas ref="canvasRef" width="530" height="180" class="w-full h-auto select-none" />
         </div>
 
         <!-- Keyframe Easing List -->
         <div v-if="currentKeyframes.length" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-          <div v-for="(kf, idx) in currentKeyframes" :key="kf.id" class="flex items-center justify-between bg-bg/60 border border-border/60 rounded px-3 py-2 text-xs">
+          <div v-for="(kf, idx) in currentKeyframes" :key="kf.id" class="flex items-center justify-between bg-bg/60 border border-white/20 rounded px-3 py-2 text-xs">
             <div class="flex items-center gap-2">
               <span class="font-mono text-accent">#{{ idx + 1 }}</span>
               <span class="text-text-secondary font-mono">t={{ kf.time.toFixed(2) }}s</span>
@@ -183,7 +183,7 @@ onMounted(drawCurve)
               <select
                 :value="kf.easing || 'linear'"
                 @change="setEasing(kf.id, $event.target.value)"
-                class="bg-bg border border-border rounded px-2 py-1 text-xs text-text-primary outline-none focus:border-accent"
+                class="bg-bg border border-white/10 rounded px-2 py-1 text-xs text-text-primary outline-none focus:border-accent"
               >
                 <option v-for="opt in easingOptions" :key="opt.id" :value="opt.id">{{ opt.label }}</option>
               </select>
@@ -193,7 +193,7 @@ onMounted(drawCurve)
       </div>
 
       <!-- Footer -->
-      <div class="flex justify-end px-4 py-3 border-t border-border bg-bg/30">
+      <div class="flex justify-end px-4 py-3 border-t border-white/10 bg-bg/30">
         <button class="px-4 py-1.5 rounded bg-accent text-bg text-xs font-semibold hover:bg-accent-hover transition-colors" @click="emit('close')">
           Done
         </button>

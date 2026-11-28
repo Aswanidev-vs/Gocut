@@ -46,9 +46,8 @@ async function create() {
 }
 
 function openExisting() {
-  // close this dialog and trigger the open flow on App.vue
   uiStore.isNewProjectDialogOpen = false
-  uiStore.openProjectDialog = true
+  window.dispatchEvent(new CustomEvent('shortcut:openProject'))
 }
 </script>
 
@@ -58,10 +57,10 @@ function openExisting() {
     class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm"
     @click.self="close"
   >
-    <div class="w-[480px] bg-panel border border-border rounded-md shadow-2xl">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-border">
+    <div class="w-[480px] bg-panel border border-white/10 rounded-md shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
         <h3 class="text-sm font-semibold text-text-primary">New Project</h3>
-        <button class="p-1 rounded hover:bg-border text-text-secondary" @click="close">
+        <button class="p-1 rounded hover:bg-white/10 text-text-secondary" @click="close">
           <X :size="14" />
         </button>
       </div>
@@ -72,7 +71,7 @@ function openExisting() {
           <input
             v-model="projectName"
             placeholder="My Awesome Edit"
-            class="w-full bg-bg border border-border rounded px-2.5 py-2 text-sm text-text-primary outline-none focus:border-accent"
+            class="w-full bg-bg border border-white/10 rounded px-2.5 py-2 text-sm text-text-primary outline-none focus:border-accent"
             @keyup.enter="create"
             autofocus
           />
@@ -88,7 +87,7 @@ function openExisting() {
                 class="px-2 py-1.5 rounded text-xs border transition-colors"
                 :class="aspectRatio === a
                   ? 'border-accent bg-accent/10 text-accent'
-                  : 'border-border text-text-secondary hover:text-text-primary hover:border-text-secondary'"
+                  : 'border-white/10 text-text-secondary hover:text-text-primary hover:border-text-secondary'"
                 @click="aspectRatio = a"
               >
                 {{ a }}
@@ -105,7 +104,7 @@ function openExisting() {
                 class="px-2 py-1.5 rounded text-xs border transition-colors"
                 :class="fps === f
                   ? 'border-accent bg-accent/10 text-accent'
-                  : 'border-border text-text-secondary hover:text-text-primary hover:border-text-secondary'"
+                  : 'border-white/10 text-text-secondary hover:text-text-primary hover:border-text-secondary'"
                 @click="fps = f"
               >
                 {{ f }}
@@ -123,7 +122,7 @@ function openExisting() {
               class="px-2.5 py-1.5 rounded text-xs border text-left transition-colors"
               :class="resolution === key
                 ? 'border-accent bg-accent/10 text-accent'
-                : 'border-border text-text-secondary hover:text-text-primary hover:border-text-secondary'"
+                : 'border-white/10 text-text-secondary hover:text-text-primary hover:border-text-secondary'"
               @click="resolution = key"
             >
               <div class="font-medium">{{ key }}</div>
@@ -133,16 +132,16 @@ function openExisting() {
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2 px-4 py-3 border-t border-border bg-bg/30">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-t border-white/10 bg-bg/30">
         <button
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
           @click="openExisting"
         >
           <FolderOpen :size="14" /> Open Existing
         </button>
         <div class="flex gap-2">
           <button
-            class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+            class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
             @click="close"
           >
             Cancel

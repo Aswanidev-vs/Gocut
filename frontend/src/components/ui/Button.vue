@@ -9,6 +9,8 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
   variant: { type: String, default: 'secondary' },

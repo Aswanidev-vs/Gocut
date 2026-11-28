@@ -83,7 +83,7 @@ function onMouseDown(e) {
 
 <template>
   <div
-    class="relative h-7 bg-bg/40 border-b border-border cursor-pointer select-none"
+    class="relative h-7 bg-bg/40 border-b border-white/10 cursor-pointer select-none"
     @mousedown="onMouseDown"
   >
     <div
@@ -94,7 +94,7 @@ function onMouseDown(e) {
     >
       <div
         class="absolute bottom-0 w-px"
-        :class="tick.major ? 'h-2.5 bg-text-secondary' : 'h-1.5 bg-border'"
+        :class="tick.major ? 'h-2.5 bg-text-secondary' : 'h-1.5 bg-white/10'"
       />
       <div
         v-if="tick.label"

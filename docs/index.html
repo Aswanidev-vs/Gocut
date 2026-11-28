@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gocut — Open-source offline video editor</title>
+  <meta name="description" content="Gocut is a fast, fully offline desktop video editor. A privacy-respecting CapCut alternative built with Go, Wails and Vue 3. Zero cloud, zero telemetry, zero account." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="mark" href="#top">GOCUT<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="#features">Features</a>
+      <a href="#design">Design</a>
+      <a href="#download">Download</a>
+    </nav>
+    <a class="cta" href="https://github.com/Aswanidev-vs/Gocut" target="_blank" rel="noopener">GitHub</a>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">v0.1.0 · Open source · Offline</p>
+        <h1 class="hero-title">
+          Cut video<br />
+          <span class="italic">without the cloud.</span>
+        </h1>
+        <p class="hero-lede">
+          A fast, lightweight, fully offline desktop video editor. Multi-track timeline,
+          live preview, color grading, text, stickers, transitions — and a Fusion-style
+          node compositor. Zero cloud. Zero telemetry. Zero account.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#download">Download</a>
+          <a class="btn ghost" href="https://github.com/Aswanidev-vs/Gocut" target="_blank" rel="noopener">View source</a>
+        </div>
+        <div class="hero-meta">
+          <span>Go + Wails</span>
+          <span>Vue 3</span>
+          <span>FFmpeg</span>
+          <span id="clock">--:--:--</span>
+        </div>
+      </div>
+      <div class="hero-preview" aria-label="Gocut editor">
+        <div class="preview-chrome">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="preview-title">Gocut — untitled.gocut</span>
+        </div>
+        <img src="image.png" alt="Gocut editor interface" class="hero-image" />
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features">
+      <div class="section-head">
+        <p class="eyebrow">01 / Features</p>
+        <h2>Everything you need.<br />Nothing you don't.</h2>
+        <p class="section-lede">
+          Built for short-form creators, indie YouTubers, educators, and anyone who wants a
+          capable editor without uploading their footage to someone else's server.
+        </p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-idx">A</span>
+          <h3>Multi-track timeline</h3>
+          <p>Video, audio, text, and stickers on dedicated tracks with frame-accurate scrubbing and snap.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-idx">B</span>
+          <h3>Live preview</h3>
+          <p>FFmpeg-powered playback with a low-latency mode and visual clip indicators for transitions and effects.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-idx">C</span>
+          <h3>Color grading</h3>
+          <p>Brightness, contrast, saturation, hue, sharpness, vignette, grain, blur, plus 3D LUT import.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-idx">D</span>
+          <h3>Text &amp; stickers</h3>
+          <p>Full text styling — font, size, weight, color, stroke, shadow, background — and image overlays.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-idx">E</span>
+          <h3>Transitions</h3>
+          <p>11 built-in xfade transitions with live CSS preview during playback.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-idx">F</span>
+          <h3>Audio engine</h3>
+          <p>Per-clip volume, muting, keyframed volume envelopes, and waveform visualization.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-idx">G</span>
+          <h3>Background export</h3>
+          <p>Render MP4 (H.264 + AAC) or audio-only MP3 in a goroutine, with progress and cancel.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-idx">H</span>
+          <h3>Portable projects</h3>
+          <p>Save, load, and share your project as a single <code>.Gocut</code> JSON file.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Design tab -->
+    <section class="design" id="design">
+      <div class="design-inner">
+        <div class="design-copy">
+          <p class="eyebrow">02 / Design tab</p>
+          <h2>A lite Fusion.<br />Inside your editor.</h2>
+          <p>
+            Build graphics and animations via an interactive node graph: drag wires or
+            click-to-connect nodes with color-coded compatibility cues. Auto-connect on
+            creation, insert nodes between connections, detach and heal paths.
+          </p>
+          <p>
+            Animate Text, Rectangles, Ellipses, Stars, Polygons and Gradients with custom
+            easing curves and keyframes. Blur, glow, chroma key, masking, particles, and
+            a 3D camera — all offline, all local.
+          </p>
+          <ul class="design-chips">
+            <li>Node graph</li>
+            <li>Keyframes &amp; easing</li>
+            <li>Expressions</li>
+            <li>Particles</li>
+            <li>3D camera</li>
+          </ul>
+        </div>
+        <div class="design-mock">
+          <div class="mock-node n1">Text+</div>
+          <div class="mock-node n2">Transform</div>
+          <div class="mock-node n3">Glow</div>
+          <div class="mock-node n4">Merge</div>
+          <div class="mock-node n5">Output</div>
+          <svg class="mock-wires" viewBox="0 0 400 260" preserveAspectRatio="none">
+            <path d="M 90 60 C 150 60, 150 130, 210 130" />
+            <path d="M 210 130 C 270 130, 270 60, 330 60" />
+            <path d="M 210 130 C 270 130, 270 200, 330 200" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="download" id="download">
+      <div class="download-inner">
+        <p class="eyebrow">03 / Download</p>
+        <h2>Grab a build.</h2>
+        <p class="download-note">Windows, macOS, and Linux. Portable <code>.Gocut</code> projects — save, load, share.</p>
+        <div class="download-actions">
+          <a class="btn primary" href="https://github.com/Aswanidev-vs/Gocut/releases" target="_blank" rel="noopener">Latest release</a>
+          <a class="btn ghost" href="https://github.com/Aswanidev-vs/Gocut" target="_blank" rel="noopener">Build from source</a>
+        </div>
+        <div class="download-meta">
+          <span>Go 1.25</span>
+          <span>Wails v2</span>
+          <span>Vue 3.5</span>
+          <span>Apache 2.0</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© 2026 Gocut · Apache 2.0</span>
+    <span>Go · Wails · Vue 3 · FFmpeg</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -252,24 +252,24 @@ watch(() => props.isOpen, (open) => {
 
 <template>
   <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm" @click.self="emit('close')">
-    <div class="w-[520px] bg-panel border border-border rounded-md shadow-2xl">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-border">
+    <div class="w-[520px] bg-panel border border-white/10 rounded-md shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
         <h3 class="text-sm font-semibold text-text-primary">Export</h3>
-        <button class="p-1 rounded hover:bg-border text-text-secondary" @click="emit('close')"><X :size="14" /></button>
+        <button class="p-1 rounded hover:bg-white/10 text-text-secondary" @click="emit('close')"><X :size="14" /></button>
       </div>
 
       <!-- Progress overlay (when rendering) -->
       <div v-if="status === 'queued' || status === 'rendering'" class="px-4 py-6 flex flex-col items-center gap-3">
         <Loader2 :size="32" class="text-accent animate-spin" />
         <div class="text-sm text-text-primary">{{ status === 'queued' ? 'Queued…' : 'Rendering…' }}</div>
-        <div class="w-full h-1.5 bg-border rounded-full overflow-hidden">
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
           <div class="h-full bg-accent transition-all duration-1000 ease-out" :style="{ width: (progress > 0 ? progress : 2) + '%' }" />
         </div>
         <div class="text-[10px] text-text-secondary font-mono">
           <span v-if="progress === 0 && status === 'rendering'">Initializing Engine...</span>
           <span v-else>{{ Math.round(progress) }}%</span>
         </div>
-        <button class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-border border border-border" @click="cancelExport">
+        <button class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 border border-white/10" @click="cancelExport">
           Cancel
         </button>
       </div>
@@ -287,7 +287,7 @@ watch(() => props.isOpen, (open) => {
         <AlertCircle :size="32" class="text-red-400" />
         <div class="text-sm text-text-primary">Export failed</div>
         <div class="text-[10px] text-red-400 max-w-md break-all">{{ errorMessage }}</div>
-        <button class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-border border border-border" @click="status = 'idle'">
+        <button class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 border border-white/10" @click="status = 'idle'">
           Try Again
         </button>
       </div>
@@ -295,7 +295,7 @@ watch(() => props.isOpen, (open) => {
       <div v-else-if="status === 'cancelled'" class="px-4 py-6 flex flex-col items-center gap-3 text-center">
         <XCircle :size="32" class="text-text-secondary" />
         <div class="text-sm text-text-primary">Render cancelled</div>
-        <button class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-border border border-border" @click="status = 'idle'">
+        <button class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 border border-white/10" @click="status = 'idle'">
           Back
         </button>
       </div>
@@ -303,24 +303,24 @@ watch(() => props.isOpen, (open) => {
       <div v-else class="p-4 grid grid-cols-2 gap-3">
         <div>
           <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Format</label>
-          <select v-model="format" @change="applyFormat" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
+          <select v-model="format" @change="applyFormat" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
             <option v-for="f in formats" :key="f.id" :value="f.id">{{ f.label }}</option>
           </select>
         </div>
         <div>
           <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Codec</label>
-          <input v-model="codec" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent" />
+          <input v-model="codec" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent" />
         </div>
         <div>
           <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Resolution</label>
-          <select v-model="resolution" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
+          <select v-model="resolution" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
             <option v-for="r in resolutions" :key="r.id" :value="r.id">{{ r.label }} ({{ r.w }}×{{ r.h }})</option>
           </select>
         </div>
         <!-- GIF is palette based and has no inter-frame compression, so frame
              rate, palette size, dithering and frame width are the only levers
              that actually shrink the file. -->
-        <div v-if="format === 'gif'" class="col-span-2 rounded-lg border border-border bg-bg/40 p-3 space-y-3">
+        <div v-if="format === 'gif'" class="col-span-2 rounded-lg border border-white/10 bg-bg/40 p-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 text-[11px] font-semibold text-text-primary">
               <Minimize2 :size="12" class="text-accent" /> GIF Compression
@@ -338,7 +338,7 @@ watch(() => props.isOpen, (open) => {
               class="flex-1 px-2 py-1 rounded text-[10px] font-medium border transition-colors"
               :class="activeGifPreset === p.id
                 ? 'bg-accent/15 text-accent border-accent/30'
-                : 'text-text-secondary border-border hover:text-text-primary hover:bg-border/60'"
+                : 'text-text-secondary border-white/10 hover:text-text-primary hover:bg-white/14'"
               @click="applyGifPreset(p)"
             >
               {{ p.label }}
@@ -348,19 +348,19 @@ watch(() => props.isOpen, (open) => {
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-[10px] text-text-secondary block mb-1 uppercase tracking-wider">Frame Rate</label>
-              <select v-model.number="gifFps" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
+              <select v-model.number="gifFps" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
                 <option v-for="f in [24, 20, 15, 12, 10]" :key="f" :value="f">{{ f }} fps</option>
               </select>
             </div>
             <div>
               <label class="text-[10px] text-text-secondary block mb-1 uppercase tracking-wider">Colors</label>
-              <select v-model.number="gifColors" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
+              <select v-model.number="gifColors" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
                 <option v-for="c in gifColorsOptions" :key="c" :value="c">{{ c }}</option>
               </select>
             </div>
             <div>
               <label class="text-[10px] text-text-secondary block mb-1 uppercase tracking-wider">Dither</label>
-              <select v-model="gifDither" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
+              <select v-model="gifDither" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
                 <option value="bayer">Bayer (smallest)</option>
                 <option value="none">None (banding)</option>
                 <option value="sierra2_4a">Sierra (smoothest)</option>
@@ -368,7 +368,7 @@ watch(() => props.isOpen, (open) => {
             </div>
             <div>
               <label class="text-[10px] text-text-secondary block mb-1 uppercase tracking-wider">Max Width</label>
-              <select v-model.number="gifMaxWidth" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
+              <select v-model.number="gifMaxWidth" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
                 <option v-for="o in gifMaxWidthOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
               </select>
             </div>
@@ -381,7 +381,7 @@ watch(() => props.isOpen, (open) => {
             <label class="flex items-center gap-1 text-xs text-text-secondary">
               <input type="checkbox" v-model="useProjectFps" /> Project
             </label>
-            <select :disabled="useProjectFps" v-model="fps" class="flex-1 bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent disabled:opacity-50">
+            <select :disabled="useProjectFps" v-model="fps" class="flex-1 bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent disabled:opacity-50">
               <option :value="24">24</option>
               <option :value="25">25</option>
               <option :value="30">30</option>
@@ -396,31 +396,31 @@ watch(() => props.isOpen, (open) => {
         </div>
         <div v-if="format !== 'gif'">
           <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Preset</label>
-          <select v-model="preset" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
+          <select v-model="preset" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent">
             <option v-for="p in presets" :key="p" :value="p">{{ p }}</option>
           </select>
         </div>
         <div>
           <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">In</label>
-          <input type="number" step="0.1" min="0" v-model.number="includeIn" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary font-mono" />
+          <input type="number" step="0.1" min="0" v-model.number="includeIn" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary font-mono" />
         </div>
         <div>
           <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Out</label>
-          <input type="number" step="0.1" min="0" v-model.number="includeOut" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm text-text-primary font-mono" />
+          <input type="number" step="0.1" min="0" v-model.number="includeOut" class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-sm text-text-primary font-mono" />
         </div>
         <div class="col-span-2">
           <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Output File</label>
           <div class="flex items-center gap-1">
-            <input v-model="outputPath" class="flex-1 bg-bg border border-border rounded px-2 py-1.5 text-xs text-text-primary font-mono" />
-            <button class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border" @click="pickOutput" title="Browse">
+            <input v-model="outputPath" class="flex-1 bg-bg border border-white/10 rounded px-2 py-1.5 text-xs text-text-primary font-mono" />
+            <button class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10" @click="pickOutput" title="Browse">
               <FolderOpen :size="14" />
             </button>
           </div>
         </div>
       </div>
 
-      <div v-if="status === 'idle'" class="flex justify-end gap-2 px-4 py-3 border-t border-border bg-bg/30">
-        <button class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-border" @click="emit('close')">Cancel</button>
+      <div v-if="status === 'idle'" class="flex justify-end gap-2 px-4 py-3 border-t border-white/10 bg-bg/30">
+        <button class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10" @click="emit('close')">Cancel</button>
         <button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent text-bg text-xs font-medium hover:bg-accent-hover transition-colors" @click="startExport">
           <FileDown :size="14" /> Start Export
         </button>

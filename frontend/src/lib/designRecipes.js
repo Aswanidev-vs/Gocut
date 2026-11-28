@@ -1,3 +1,5 @@
+import { useDesignHistoryStore } from '../stores/designHistoryStore'
+
 // Fusion-style macros for Gocut's Design workspace.
 //
 // A recipe is one human-language move ("Fade Up", "Lower Third") that builds a
@@ -493,14 +495,31 @@ export const RECIPES = [
 
 export const RECIPE_GROUPS = ['Titles', 'Motion', 'Shapes', 'Composite']
 
+// A recipe is one user action: commit one history entry, not one per node.
+function asOneStep(fn) {
+  const history = useDesignHistoryStore()
+  history.beginBatch()
+  try {
+    return fn()
+  } finally {
+    history.endBatch()
+  }
+}
+
 export function applyRecipe(store, recipe) {
   if (!recipe) return null
-  store.clearSelection()
-  return recipe.build(store)
+  return asOneStep(() => {
+    store.clearSelection()
+    return recipe.build(store)
+  })
 }
 
 export function applyLook(store, look) {
   if (!look) return null
+  return asOneStep(() => applyLookInternal(store, look))
+}
+
+function applyLookInternal(store, look) {
   const target = store.selectedNode
   const usable = target && target.type !== 'output' && target.type !== 'mediaOut'
 

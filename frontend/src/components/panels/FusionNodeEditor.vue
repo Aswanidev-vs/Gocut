@@ -250,23 +250,23 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="h-full bg-black/95 flex flex-col select-none overflow-hidden relative border-t border-border">
+  <div class="h-full bg-black/95 flex flex-col select-none overflow-hidden relative border-t border-white/10">
     <!-- Fusion Quick Tool Shelf -->
-    <div class="h-10 px-3 border-b border-border bg-panel/60 flex items-center justify-between">
+    <div class="h-10 px-3 border-b border-white/10 bg-panel/60 flex items-center justify-between">
       <div class="flex items-center gap-1">
-        <button @click="addNode('text')" class="p-1.5 rounded hover:bg-border/60 text-text-secondary hover:text-amber-400 transition-colors" title="Text+ (Txt)"><Type :size="14" /></button>
-        <button @click="addNode('color')" class="p-1.5 rounded hover:bg-border/60 text-text-secondary hover:text-emerald-400 transition-colors" title="Color Corrector (CC)"><Sliders :size="14" /></button>
-        <button @click="addNode('transform')" class="p-1.5 rounded hover:bg-border/60 text-text-secondary hover:text-blue-400 transition-colors" title="Transform (Xf)"><Compass :size="14" /></button>
-        <button @click="addNode('merge')" class="p-1.5 rounded hover:bg-border/60 text-text-secondary hover:text-purple-400 transition-colors" title="Merge (Mrg)"><Plus :size="14" /></button>
-        <div class="h-4 w-px bg-border mx-1" />
-        <button @click="addNode('mask')" class="p-1.5 rounded hover:bg-border/60 text-text-secondary hover:text-indigo-400 transition-colors" title="Rectangle Mask (Msk)"><CircleDot :size="14" /></button>
-        <button @click="addNode('blur')" class="p-1.5 rounded hover:bg-border/60 text-text-secondary hover:text-pink-400 transition-colors" title="Blur (Blr)"><Spline :size="14" /></button>
+        <button @click="addNode('text')" class="p-1.5 rounded hover:bg-white/14 text-text-secondary hover:text-amber-400 transition-colors" title="Text+ (Txt)"><Type :size="14" /></button>
+        <button @click="addNode('color')" class="p-1.5 rounded hover:bg-white/14 text-text-secondary hover:text-emerald-400 transition-colors" title="Color Corrector (CC)"><Sliders :size="14" /></button>
+        <button @click="addNode('transform')" class="p-1.5 rounded hover:bg-white/14 text-text-secondary hover:text-blue-400 transition-colors" title="Transform (Xf)"><Compass :size="14" /></button>
+        <button @click="addNode('merge')" class="p-1.5 rounded hover:bg-white/14 text-text-secondary hover:text-purple-400 transition-colors" title="Merge (Mrg)"><Plus :size="14" /></button>
+        <div class="h-4 w-px bg-white/10 mx-1" />
+        <button @click="addNode('mask')" class="p-1.5 rounded hover:bg-white/14 text-text-secondary hover:text-indigo-400 transition-colors" title="Rectangle Mask (Msk)"><CircleDot :size="14" /></button>
+        <button @click="addNode('blur')" class="p-1.5 rounded hover:bg-white/14 text-text-secondary hover:text-pink-400 transition-colors" title="Blur (Blr)"><Spline :size="14" /></button>
       </div>
 
       <div class="flex items-center gap-2">
         <button
           @click="isSearchOpen = true; nextTick(() => searchInputRef?.focus())"
-          class="px-2.5 py-1 rounded bg-border/40 hover:bg-border text-text-primary text-[10px] flex items-center gap-1 font-bold shadow-sm"
+          class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/10 text-text-primary text-[10px] flex items-center gap-1 font-bold shadow-sm"
         >
           <Search :size="10" /> Shift+Space Tool Finder
         </button>
@@ -366,8 +366,8 @@ onUnmounted(() => {
 
     <!-- Search Tool Dialog (Shift + Space style) -->
     <div v-if="isSearchOpen" class="absolute inset-0 bg-black/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-      <div class="bg-panel border border-border w-full max-w-sm rounded-xl overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-150">
-        <div class="p-3 border-b border-border flex items-center gap-2">
+      <div class="bg-panel border border-white/10 w-full max-w-sm rounded-xl overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-150">
+        <div class="p-3 border-b border-white/10 flex items-center gap-2">
           <Search :size="14" class="text-text-secondary" />
           <input
             ref="searchInputRef"
@@ -389,8 +389,8 @@ onUnmounted(() => {
             <span class="text-[9px] text-text-secondary mt-0.5">{{ tool.desc }}</span>
           </button>
         </div>
-        <div class="p-2 border-t border-border bg-panel/30 flex justify-end">
-          <button @click="isSearchOpen = false" class="px-2.5 py-1 rounded bg-border text-text-primary text-[10px]">Cancel</button>
+        <div class="p-2 border-t border-white/10 bg-panel/30 flex justify-end">
+          <button @click="isSearchOpen = false" class="px-2.5 py-1 rounded bg-white/10 text-text-primary text-[10px]">Cancel</button>
         </div>
       </div>
     </div>

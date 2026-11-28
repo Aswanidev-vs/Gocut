@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted } from 'vue'
+import { getActivePinia } from 'pinia'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useHistoryStore } from '../stores/historyStore'
-import { useDesignHistoryStore } from '../stores/designHistoryStore'
 import { useTimelineStore } from '../stores/timelineStore'
 import { useUiStore } from '../stores/uiStore'
 
@@ -14,88 +14,80 @@ function getComboString(e) {
   if (e.key !== 'Control' && e.key !== 'Shift' && e.key !== 'Alt' && e.key !== 'Meta') {
     combo.push(e.key.toLowerCase())
   }
-
   return combo.join('+')
 }
 
-// Shuttle state: track the current shuttle speed
 let shuttleInterval = null
-let shuttleSpeed = 0
 
 export function useHotkeys() {
   const handleKeyDown = (e) => {
-    // Ignore hotkeys when typing in inputs
     const tag = e.target.tagName.toLowerCase()
-    if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) {
-      return
-    }
+    if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return
 
     const combo = getComboString(e)
     if (!combo) return
 
     const settings = useSettingsStore()
-    const history = useHistoryStore()
-    const designHistory = useDesignHistoryStore()
-    const timeline = useTimelineStore()
     const ui = useUiStore()
+    // The Design workspace owns its own history, clipboard and transport.
+    // Handling them here as well caused double undo and Space toggling both
+    // the timeline player and the design viewer.
+    const isDesign = ui.activeWorkspace === 'design'
 
     switch (combo) {
       case settings.shortcuts.undo:
+        if (isDesign) return
         e.preventDefault()
-        if (ui.activeWorkspace === 'design') {
-          designHistory.undo()
-        } else {
-          history.undo()
-        }
+        useHistoryStore().undo()
         break
       case settings.shortcuts.redo:
+        if (isDesign) return
         e.preventDefault()
-        if (ui.activeWorkspace === 'design') {
-          designHistory.redo()
-        } else {
-          history.redo()
-        }
+        useHistoryStore().redo()
         break
       case settings.shortcuts.cut:
+        if (isDesign) return
         e.preventDefault()
-        timeline.cutSelected()
+        useTimelineStore().cutSelected()
         break
       case settings.shortcuts.copy:
+        if (isDesign) return
         e.preventDefault()
-        timeline.copySelected()
+        useTimelineStore().copySelected()
         break
       case settings.shortcuts.paste:
+        if (isDesign) return
         e.preventDefault()
-        timeline.pasteSelected()
+        useTimelineStore().pasteSelected()
         break
       case settings.shortcuts.duplicate:
+        if (isDesign) return
         e.preventDefault()
-        duplicateSelectedClips(timeline)
+        duplicateSelectedClips(useTimelineStore())
         break
       case settings.shortcuts.export:
         e.preventDefault()
         openExportDialog()
         break
-      // J/K/L shuttle controls
       case settings.shortcuts.shuttleReverse:
+        if (isDesign) return
         e.preventDefault()
         startShuttle(-1)
         break
       case settings.shortcuts.shuttleStop:
+        if (isDesign) return
         e.preventDefault()
         stopShuttle()
         break
       case settings.shortcuts.shuttleForward:
+        if (isDesign) return
         e.preventDefault()
         startShuttle(1)
         break
     }
   }
 
-  onMounted(() => {
-    window.addEventListener('keydown', handleKeyDown)
-  })
-
+  onMounted(() => window.addEventListener('keydown', handleKeyDown))
   onUnmounted(() => {
     window.removeEventListener('keydown', handleKeyDown)
     stopShuttle()
@@ -104,15 +96,12 @@ export function useHotkeys() {
 
 function duplicateSelectedClips(timeline) {
   const selected = timeline.selectedClips
-  if (selected.length === 0) return
-
-  const newClips = selected.map(clip => ({
+  if (!selected.length) return
+  selected.map(clip => ({
     ...clip,
     id: undefined,
     startTime: clip.startTime + clip.duration + 0.1,
-  }))
-
-  newClips.forEach(clip => timeline.addClip(clip))
+  })).forEach(clip => timeline.addClip(clip))
 }
 
 function openExportDialog() {
@@ -121,44 +110,23 @@ function openExportDialog() {
 
 function startShuttle(direction) {
   stopShuttle()
-
   const playerStore = getPlayerStore()
   if (!playerStore) return
-
-  // Set initial shuttle speed
-  shuttleSpeed = direction
-
-  // Apply shuttle immediately
-  applyShuttle(playerStore, shuttleSpeed)
-
-  // Continue shuttling
   shuttleInterval = setInterval(() => {
-    applyShuttle(playerStore, shuttleSpeed)
+    const step = direction * (1 / 30)
+    playerStore.seek(Math.max(0, playerStore.currentTime + step))
   }, 100)
 }
 
-function applyShuttle(playerStore, speed) {
-  if (!playerStore) return
-
-  // Step forward/backward based on direction
-  const step = speed * (1 / 30) // 30fps step
-  const newTime = Math.max(0, playerStore.currentTime + step)
-  playerStore.seek(newTime)
-}
-
 function stopShuttle() {
-  if (shuttleInterval) {
-    clearInterval(shuttleInterval)
-    shuttleInterval = null
-  }
-  shuttleSpeed = 0
+  if (shuttleInterval) clearInterval(shuttleInterval)
+  shuttleInterval = null
 }
 
 function getPlayerStore() {
   try {
-    const pinia = window.__pinia
-    if (!pinia) return null
-    return pinia._s && pinia._s.get('player') ? pinia._s.get('player') : null
+    const pinia = getActivePinia()
+    return pinia?._s?.get('player') ?? null
   } catch (_) {
     return null
   }
