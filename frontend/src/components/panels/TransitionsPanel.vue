@@ -76,7 +76,7 @@ function transitionStyle(t) {
       <button
         v-for="(t, i) in transitions"
         :key="i"
-        class="rounded bg-bg/60 border border-border/60 hover:border-accent/50 transition-colors p-1.5"
+        class="rounded bg-bg/60 border border-white/20 hover:border-accent/50 transition-colors p-1.5"
         @click="applyTransition(t)"
       >
         <div

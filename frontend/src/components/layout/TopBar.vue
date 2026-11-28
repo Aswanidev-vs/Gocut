@@ -129,10 +129,10 @@ function openSettings() {
 </script>
 
 <template>
-  <div class="h-11 bg-panel border-b border-border flex items-center px-2 gap-1 select-none flex-shrink-0">
+  <div class="h-11 bg-panel border-b border-white/10 flex items-center px-2 gap-1 select-none flex-shrink-0">
     <!-- Logo / Home -->
     <button
-      class="flex items-center gap-1.5 px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="flex items-center gap-1.5 px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       @click="projectStore.closeProject()"
       title="Back to home"
     >
@@ -141,7 +141,7 @@ function openSettings() {
     </button>
 
     <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       @click="onNewProject"
       title="New Project"
     >
@@ -149,7 +149,7 @@ function openSettings() {
     </button>
 
     <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       @click="onOpenProject"
       title="Open Project"
     >
@@ -158,7 +158,7 @@ function openSettings() {
 
     <button
       v-if="projectStore.hasProject"
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       @click="onSelectSaveFolder"
       :title="projectStore.project?.customSaveDirectory ? 'Save folder: ' + projectStore.project.customSaveDirectory : 'Select Save Folder'"
     >
@@ -166,14 +166,14 @@ function openSettings() {
     </button>
 
     <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       @click="onSave"
       title="Save Project (Ctrl+S)"
     >
       <Save :size="14" />
     </button>
 
-    <div class="h-5 w-px bg-border mx-1" />
+    <div class="h-5 w-px bg-white/10 mx-1" />
 
     <!-- Project name -->
     <div class="flex items-center min-w-0 max-w-[280px]">
@@ -189,7 +189,7 @@ function openSettings() {
       </template>
       <button
         v-else
-        class="px-2 py-1 rounded text-sm text-text-primary hover:bg-border transition-colors truncate max-w-[260px]"
+        class="px-2 py-1 rounded text-sm text-text-primary hover:bg-white/10 transition-colors truncate max-w-[260px]"
         @dblclick="startRename"
         @click="startRename"
         :title="projectStore.projectName"
@@ -199,18 +199,18 @@ function openSettings() {
       </button>
     </div>
 
-    <div class="h-5 w-px bg-border mx-1" />
+    <div class="h-5 w-px bg-white/10 mx-1" />
 
     <!-- Undo / Redo -->
     <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       title="Undo (Ctrl+Z)"
       @click="history.undo()"
     >
       <Undo2 :size="14" />
     </button>
     <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       title="Redo (Ctrl+Y)"
       @click="history.redo()"
     >
@@ -232,10 +232,10 @@ function openSettings() {
       <span class="font-mono">{{ ffmpegLabel }}</span>
     </div>
 
-    <div class="h-5 w-px bg-border mx-1" />
+    <div class="h-5 w-px bg-white/10 mx-1" />
 
     <!-- <button
-      class="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       @click="onSave"
       title="Save (Ctrl+S)"
     >
@@ -253,7 +253,7 @@ function openSettings() {
     </button>
 
     <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
+      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
       @click="openSettings"
       title="Settings"
     >

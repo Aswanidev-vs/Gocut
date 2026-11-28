@@ -83,7 +83,7 @@ const fadeInSeconds = computed({
 function toggleClass(on) {
   return on
     ? 'border-accent text-accent bg-accent/10'
-    : 'border-border text-text-secondary hover:border-accent/40'
+    : 'border-white/10 text-text-secondary hover:border-accent/40'
 }
 </script>
 
@@ -91,7 +91,7 @@ function toggleClass(on) {
   <div class="p-2 flex flex-col gap-3">
     <!-- Keep existing audio import behavior intact -->
     <button
-      class="flex items-center justify-center gap-1.5 w-full py-2 rounded border border-dashed border-border text-xs text-text-secondary hover:text-text-primary hover:border-accent transition-colors"
+      class="flex items-center justify-center gap-1.5 w-full py-2 rounded border border-dashed border-white/10 text-xs text-text-secondary hover:text-text-primary hover:border-accent transition-colors"
       @click="pickAudio"
     >
       <Plus :size="12" /> Add Audio
@@ -105,7 +105,7 @@ function toggleClass(on) {
       <div
         v-for="a in audioAssets"
         :key="a.id"
-        class="rounded bg-bg/60 border border-border/60 p-2 hover:border-accent/50 cursor-pointer"
+        class="rounded bg-bg/60 border border-white/20 p-2 hover:border-accent/50 cursor-pointer"
         @dblclick="addToTimeline(a)"
       >
         <div class="flex items-center gap-1.5 mb-1.5">
@@ -113,7 +113,7 @@ function toggleClass(on) {
           <span class="text-[10px] text-text-primary truncate flex-1" :title="a.path">{{ (a.path || '').split(/[\\/]/).pop() }}</span>
         </div>
         <!-- Asset-level waveform (SVG) -->
-        <div class="h-6 flex items-center bg-bg/50 border border-border/40 rounded p-0.5">
+        <div class="h-6 flex items-center bg-bg/50 border border-white/12 rounded p-0.5">
           <Waveform v-if="a.waveform && a.waveform.length" :samples="a.waveform" />
           <div v-else class="text-[9px] text-text-secondary italic w-full text-center">generating…</div>
         </div>
@@ -122,14 +122,14 @@ function toggleClass(on) {
 
     <!-- Selected audio clip editing controls -->
     <template v-if="isAudioClip">
-      <hr class="border-border" />
+      <hr class="border-white/10" />
 
       <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
         <AudioLines :size="11" /> Selected Audio Clip
       </h4>
 
       <!-- Waveform of the clip's asset (500 samples) -->
-      <div class="h-20 bg-bg/50 border border-border rounded p-1">
+      <div class="h-20 bg-bg/50 border border-white/10 rounded p-1">
         <Waveform v-if="selectedAsset && selectedAsset.waveform && selectedAsset.waveform.length" :samples="selectedAsset.waveform" />
         <div v-else class="w-full h-full flex items-center justify-center text-[10px] text-text-secondary italic">No waveform</div>
       </div>
@@ -144,7 +144,7 @@ function toggleClass(on) {
           <Volume2 :size="12" class="text-text-secondary flex-shrink-0" />
           <input type="range" min="0" max="200" step="1" v-model.number="volumePct" class="flex-1 accent-accent" />
           <input type="number" min="0" max="200" step="1" v-model.number="volumePct"
-            class="w-14 bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
+            class="w-14 bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono" />
         </div>
       </div>
 
@@ -195,7 +195,7 @@ function toggleClass(on) {
       <div>
         <label class="text-[10px] text-text-secondary block mb-1">Fade In (seconds)</label>
         <input type="number" min="0" max="60" step="0.1" v-model.number="fadeInSeconds"
-          class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
+          class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono" />
         <div class="text-[9px] text-text-secondary mt-1">
           0 = none. Sets clip.Transition = { type:'fade', duration }.
         </div>

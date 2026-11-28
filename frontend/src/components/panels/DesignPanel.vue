@@ -275,7 +275,7 @@ function updateClipColor(key, val) {
 <template>
   <div class="p-3 space-y-4 text-text-primary select-none max-w-full">
     <!-- Header/Selector tab bar -->
-    <div class="rounded-xl border border-border bg-panel p-2 shadow-lg shadow-black/30">
+    <div class="rounded-xl border border-white/10 bg-panel p-2 shadow-lg shadow-black/30">
       <div class="flex items-center gap-2 mb-2 text-[10px] uppercase tracking-[0.2em] text-text-secondary font-bold px-1">
         <Sparkles :size="12" class="text-accent" />
         Fusion Inspector
@@ -287,7 +287,7 @@ function updateClipColor(key, val) {
           class="rounded-lg py-1.5 text-[11px] font-medium transition-all text-center truncate"
           :class="activeSection === kit.id
             ? 'bg-accent/15 text-accent border border-accent/20'
-            : 'text-text-secondary hover:text-text-primary hover:bg-border/60 border border-transparent'"
+            : 'text-text-secondary hover:text-text-primary hover:bg-white/14 border border-transparent'"
           @click="activeSection = kit.id"
           :title="kit.hint"
         >
@@ -298,7 +298,7 @@ function updateClipColor(key, val) {
 
     <!-- 0. NODE INSPECTOR TAB -->
     <div v-if="activeSection === 'node_props'" class="space-y-3">
-      <div class="rounded-xl border border-border bg-bg/50 p-3">
+      <div class="rounded-xl border border-white/10 bg-bg/50 p-3">
         <div class="flex items-center gap-2 mb-3">
           <component
             :is="activeNode.type === 'transform' ? Compass : activeNode.type === 'color' ? Sliders : Settings"
@@ -355,7 +355,7 @@ function updateClipColor(key, val) {
         <!-- Default Settings / Info -->
         <div v-else class="text-[10px] text-text-secondary space-y-2">
           <p>This node processes active video/graphics layering composition in real-time.</p>
-          <div class="flex items-center gap-1 bg-border/20 p-2 rounded border border-border/40">
+          <div class="flex items-center gap-1 bg-white/6 p-2 rounded border border-white/12">
             <Info :size="12" class="text-accent" />
             <span>Settings auto-bind to the active media properties on selection.</span>
           </div>
@@ -365,7 +365,7 @@ function updateClipColor(key, val) {
 
     <!-- 1. PRESETS WORKSPACE -->
     <div v-else-if="activeSection === 'presets'" class="space-y-3">
-      <div class="rounded-xl border border-border bg-bg/50 p-3">
+      <div class="rounded-xl border border-white/10 bg-bg/50 p-3">
         <h3 class="text-xs font-semibold text-text-primary mb-1">Creative Animations</h3>
         <p class="text-[10px] text-text-secondary mb-3">Apply easing curves and keyframe motion styles instantly to your selection.</p>
         
@@ -373,7 +373,7 @@ function updateClipColor(key, val) {
           <button
             v-for="anim in presetAnimations.filter(a => a.type === 'motion')"
             :key="anim.id"
-            class="w-full text-left rounded-lg border border-border bg-panel/40 p-2.5 hover:bg-accent/5 hover:border-accent/30 transition-all flex items-start gap-2.5"
+            class="w-full text-left rounded-lg border border-white/10 bg-panel/40 p-2.5 hover:bg-accent/5 hover:border-accent/30 transition-all flex items-start gap-2.5"
             @click="applyAnimationPreset(anim)"
           >
             <div class="p-1.5 rounded bg-accent/10 text-accent mt-0.5">
@@ -394,22 +394,22 @@ function updateClipColor(key, val) {
     <!-- 2. SHAPES / GRAPHICS -->
     <div v-else-if="activeSection === 'shapes'" class="space-y-3">
       <!-- Styling Customizer -->
-      <div class="rounded-xl border border-border bg-bg/50 p-3 space-y-3">
+      <div class="rounded-xl border border-white/10 bg-bg/50 p-3 space-y-3">
         <h3 class="text-xs font-semibold text-text-primary">Shape Properties</h3>
         
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[10px] text-text-secondary block mb-1">Fill Color</label>
             <div class="flex items-center gap-1.5">
-              <input type="color" v-model="shapeColor" class="w-7 h-6 rounded border border-border bg-transparent cursor-pointer" />
-              <input type="text" v-model="shapeColor" class="w-full bg-panel border border-border rounded px-1.5 py-0.5 text-[10px] font-mono" />
+              <input type="color" v-model="shapeColor" class="w-7 h-6 rounded border border-white/10 bg-transparent cursor-pointer" />
+              <input type="text" v-model="shapeColor" class="w-full bg-panel border border-white/10 rounded px-1.5 py-0.5 text-[10px] font-mono" />
             </div>
           </div>
           <div>
             <label class="text-[10px] text-text-secondary block mb-1">Stroke Color</label>
             <div class="flex items-center gap-1.5">
-              <input type="color" v-model="shapeStrokeColor" class="w-7 h-6 rounded border border-border bg-transparent cursor-pointer" />
-              <input type="text" v-model="shapeStrokeColor" class="w-full bg-panel border border-border rounded px-1.5 py-0.5 text-[10px] font-mono" />
+              <input type="color" v-model="shapeStrokeColor" class="w-7 h-6 rounded border border-white/10 bg-transparent cursor-pointer" />
+              <input type="text" v-model="shapeStrokeColor" class="w-full bg-panel border border-white/10 rounded px-1.5 py-0.5 text-[10px] font-mono" />
             </div>
           </div>
         </div>
@@ -428,7 +428,7 @@ function updateClipColor(key, val) {
         <button
           v-for="shape in presetShapes"
           :key="shape.id"
-          class="rounded-xl border border-border bg-panel p-2.5 text-left hover:bg-accent/5 hover:border-accent/30 transition-all flex flex-col justify-between h-24"
+          class="rounded-xl border border-white/10 bg-panel p-2.5 text-left hover:bg-accent/5 hover:border-accent/30 transition-all flex flex-col justify-between h-24"
           @click="addShapeToTimeline(shape)"
         >
           <div class="w-full flex justify-between items-start">
@@ -443,7 +443,7 @@ function updateClipColor(key, val) {
 
     <!-- 3. KEYFRAME GRAPH EDITOR -->
     <div v-else-if="activeSection === 'keyframes'" class="space-y-3">
-      <div class="rounded-xl border border-border bg-bg/50 p-3">
+      <div class="rounded-xl border border-white/10 bg-bg/50 p-3">
         <div class="flex items-center justify-between mb-2">
           <h3 class="text-xs font-semibold text-text-primary flex items-center gap-1.5">
             <Key :size="12" class="text-accent" />
@@ -466,7 +466,7 @@ function updateClipColor(key, val) {
             class="px-2 py-1 rounded text-[10px] font-mono transition-colors capitalize border"
             :class="selectedProperty === prop
               ? 'border-accent text-accent bg-accent/10'
-              : 'border-border text-text-secondary hover:text-text-primary'"
+              : 'border-white/10 text-text-secondary hover:text-text-primary'"
             @click="selectedProperty = prop"
           >
             {{ prop }}
@@ -484,7 +484,7 @@ function updateClipColor(key, val) {
           <div
             v-for="(kf, idx) in getClipKfs"
             :key="kf.id"
-            class="flex items-center gap-2 bg-panel/60 border border-border/60 rounded px-2 py-1 text-[10px]"
+            class="flex items-center gap-2 bg-panel/60 border border-white/20 rounded px-2 py-1 text-[10px]"
           >
             <span class="text-text-secondary font-mono w-5">#{{ idx + 1 }}</span>
             
@@ -497,7 +497,7 @@ function updateClipColor(key, val) {
                 :max="selectedClip.duration"
                 :value="kf.time.toFixed(2)"
                 @input="(e) => updateKeyframeTime(kf, e.target.value)"
-                class="w-12 bg-bg border border-border rounded px-1 text-[9px] font-mono"
+                class="w-12 bg-bg border border-white/10 rounded px-1 text-[9px] font-mono"
               />
             </div>
 
@@ -508,7 +508,7 @@ function updateClipColor(key, val) {
                 step="0.1"
                 :value="kf.value"
                 @input="(e) => updateKeyframeVal(kf, e.target.value)"
-                class="w-14 bg-bg border border-border rounded px-1 text-[9px] font-mono"
+                class="w-14 bg-bg border border-white/10 rounded px-1 text-[9px] font-mono"
               />
             </div>
 
@@ -516,7 +516,7 @@ function updateClipColor(key, val) {
               <select
                 :value="kf.easing || 'linear'"
                 @change="(e) => updateKeyframeEasing(kf, e.target.value)"
-                class="bg-bg border border-border rounded text-[9px] px-1"
+                class="bg-bg border border-white/10 rounded text-[9px] px-1"
               >
                 <option value="linear">Linear</option>
                 <option value="ease-in">Ease In</option>
@@ -527,7 +527,7 @@ function updateClipColor(key, val) {
 
             <button
               @click="removeKeyframe(kf.id)"
-              class="p-1 rounded text-text-secondary hover:text-red-400 hover:bg-border/50"
+              class="p-1 rounded text-text-secondary hover:text-red-400 hover:bg-white/12"
             >
               <Trash2 :size="10" />
             </button>
@@ -537,7 +537,7 @@ function updateClipColor(key, val) {
     </div>
 
     <!-- FUSION USER QUICK GUIDE (Low Learning Curve) -->
-    <div class="rounded-xl border border-border bg-accent/5 p-3 space-y-2.5">
+    <div class="rounded-xl border border-white/10 bg-accent/5 p-3 space-y-2.5">
       <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-accent">
         <HelpCircle :size="12" />
         Fusion Quick Guide

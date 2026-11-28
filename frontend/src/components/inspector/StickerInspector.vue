@@ -98,7 +98,7 @@ function resetSticker() {
             type="number"
             :value="getProp('x')"
             @input="(e) => setNumber('x', e.target.value)"
-            class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono"
+            class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
           />
         </div>
         <div>
@@ -107,13 +107,13 @@ function resetSticker() {
             type="number"
             :value="getProp('y')"
             @input="(e) => setNumber('y', e.target.value)"
-            class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono"
+            class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
           />
         </div>
       </div>
     </div>
 
-    <hr class="border-border" />
+    <hr class="border-white/10" />
 
     <!-- Size (scale) -->
     <div>
@@ -127,7 +127,7 @@ function resetSticker() {
             type="number" step="0.05" min="0.05"
             :value="getProp('width')"
             @input="(e) => setNumber('width', e.target.value)"
-            class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono"
+            class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
           />
         </div>
         <div>
@@ -136,13 +136,13 @@ function resetSticker() {
             type="number" step="0.05" min="0.05"
             :value="getProp('height')"
             @input="(e) => setNumber('height', e.target.value)"
-            class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono"
+            class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
           />
         </div>
       </div>
     </div>
 
-    <hr class="border-border" />
+    <hr class="border-white/10" />
 
     <!-- Rotation -->
     <div>
@@ -160,12 +160,12 @@ function resetSticker() {
           type="number"
           :value="getProp('rotation')"
           @input="(e) => setNumber('rotation', e.target.value)"
-          class="w-14 bg-bg border border-border rounded px-2 py-1 text-xs font-mono"
+          class="w-14 bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
         />
       </div>
     </div>
 
-    <hr class="border-border" />
+    <hr class="border-white/10" />
 
     <!-- Opacity -->
     <div>
@@ -183,12 +183,12 @@ function resetSticker() {
           type="number" min="0" max="100"
           :value="opacityPct"
           @input="(e) => setOpacityPct(e.target.value)"
-          class="w-14 bg-bg border border-border rounded px-2 py-1 text-xs font-mono"
+          class="w-14 bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
         />
       </div>
     </div>
 
-    <hr class="border-border" />
+    <hr class="border-white/10" />
 
     <!-- Flip -->
     <div>
@@ -196,14 +196,14 @@ function resetSticker() {
       <div class="flex items-center gap-2">
         <button
           class="px-2 py-1 rounded text-xs border transition-colors"
-          :class="getProp('flipH') ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'"
+          :class="getProp('flipH') ? 'border-accent text-accent bg-accent/10' : 'border-white/10 text-text-secondary'"
           @click="toggleFlip('flipH')"
         >
           Flip H
         </button>
         <button
           class="px-2 py-1 rounded text-xs border transition-colors"
-          :class="getProp('flipV') ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'"
+          :class="getProp('flipV') ? 'border-accent text-accent bg-accent/10' : 'border-white/10 text-text-secondary'"
           @click="toggleFlip('flipV')"
         >
           Flip V
@@ -211,11 +211,11 @@ function resetSticker() {
       </div>
     </div>
 
-    <hr class="border-border" />
+    <hr class="border-white/10" />
 
     <!-- Reset -->
     <button
-      class="w-full py-1.5 rounded text-xs font-medium border border-border text-text-secondary hover:text-accent hover:border-accent/50 transition-colors flex items-center justify-center gap-1.5"
+      class="w-full py-1.5 rounded text-xs font-medium border border-white/10 text-text-secondary hover:text-accent hover:border-accent/50 transition-colors flex items-center justify-center gap-1.5"
       @click="resetSticker"
     >
       <RotateCcw :size="12" /> Reset Sticker

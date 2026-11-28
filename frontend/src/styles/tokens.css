@@ -1,56 +1,67 @@
-/* Gocut design tokens — three layers: primitive, semantic, component. */
+/* Gocut design tokens — three layers: primitive, semantic, component.
+   Colors are RGB channel triplets so Tailwind's `<alpha-value>` modifiers
+   (bg-accent/10, border-white/10, …) work everywhere. */
 :root {
+  color-scheme: dark;
+
   /* Primitive: neutral graphite (chroma under 1.5%) */
-  --gray-100: #F2F2F0;
-  --gray-200: #D9D9D6;
-  --gray-300: #BFBFBA;
-  --gray-400: #A6A6A1;
-  --gray-500: #8A8A86;
-  --gray-600: #6F6F6B;
-  --gray-700: #545451;
-  --gray-800: #3A3A38;
-  --gray-900: #20201F;
+  --gray-100: 242 242 240;
+  --gray-200: 217 217 214;
+  --gray-300: 191 191 186;
+  --gray-400: 166 166 161;
+  --gray-500: 138 138 134;
+  --gray-600: 111 111 107;
+  --gray-700: 84 84 81;
+  --gray-800: 58 58 56;
+  --gray-900: 32 32 31;
 
   /* Primitive hues (clip/track identity) */
-  --hue-video: #4F6D8F;
-  --hue-image: #8C7A5E;
-  --hue-audio: #5E8C73;
-  --hue-pip: #4E8C8C;
-  --hue-text: #8E6BA0;
-  --hue-sticker: #A8667A;
-  --hue-fx: #8A8F4E;
+  --hue-video: 79 109 143;
+  --hue-image: 140 122 94;
+  --hue-audio: 94 140 115;
+  --hue-pip: 78 140 140;
+  --hue-text: 142 107 160;
+  --hue-sticker: 168 102 122;
+  --hue-fx: 138 143 78;
 
   /* Primitive accent */
-  --accent-primitive: #00D4FF;
-  --signal-primitive: #F0B429;
-  --danger-primitive: #E5484D;
-  --success-primitive: #4CAF7A;
+  --accent-primitive: 0 212 255;
+  --signal-primitive: 240 180 41;
+  --danger-primitive: 229 72 77;
+  --success-primitive: 76 175 122;
 
   /* Semantic surfaces */
-  --surface-well: #0C0C0D;
-  --surface-app: #161617;
-  --surface-panel: #1D1D1F;
-  --surface-raised: #26262A;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
+  --surface-well: 12 12 13;
+  --surface-app: 22 22 23;
+  --surface-panel: 29 29 31;
+  --surface-raised: 38 38 42;
+  --line: 255 255 255;
+  --line-strong: 255 255 255;
 
   /* Semantic text */
-  --text-primary: #E6E6E3;
-  --text-secondary: #B0B0AB;
-  --text-muted: #8A8A86;
+  --text-primary: 230 230 227;
+  --text-secondary: 176 176 171;
+  --text-muted: 138 138 134;
 
   /* Semantic accent */
-  --accent: #00D4FF;
-  --signal: #F0B429;
-  --danger: #E5484D;
-  --success: #4CAF7A;
+  --accent: 0 212 255;
+  --accent-hover: 56 224 255;
+  --signal: 240 180 41;
+  --danger: 229 72 77;
+  --success: 76 175 122;
 
-  /* Component overrides (examples) */
+  /* Component overrides */
   --clip-video-bg: var(--hue-video);
   --playhead: var(--accent);
+
+  /* Shared type / rhythm */
+  --font-ui: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
+  --radius: 4px;
+  --focus-ring: 0 212 255;
 }
 
-[data-density="comfortable"] {
+[data-density='comfortable'] {
   --control-h-dense: 28px;
   --control-h-comfortable: 32px;
   --row-h: 32px;

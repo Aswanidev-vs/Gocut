@@ -68,8 +68,7 @@ function addPreset(p) {
       <button
         v-for="(p, i) in presets"
         :key="i"
-        class="rounded bg-bg/60 border border-border/60 hover:border-accent/50 transition-colors p-2 text-left"
-        @dblclick="addPreset(p)"
+        class="rounded bg-bg/60 border border-white/20 hover:border-accent/50 transition-colors p-2 text-left"
         @click="addPreset(p)"
       >
         <div

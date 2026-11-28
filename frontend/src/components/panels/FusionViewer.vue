@@ -16,7 +16,7 @@ const previewSrc = computed(() => {
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col bg-zinc-950 min-h-0 overflow-hidden relative border-b border-border">
+  <div class="flex-1 flex flex-col bg-zinc-950 min-h-0 overflow-hidden relative border-b border-white/10">
     <!-- Single Viewer (Clean & Minimal) -->
     <div class="flex-1 flex flex-col p-2 min-h-0 bg-black/60">
       <div class="flex flex-col h-full border border-zinc-800 rounded-lg overflow-hidden bg-zinc-900/60 relative">
@@ -45,9 +45,9 @@ const previewSrc = computed(() => {
     </div>
 
     <!-- Fusion Transport controls -->
-    <div class="h-9 px-3 border-t border-border bg-panel/40 flex items-center gap-2 flex-shrink-0">
+    <div class="h-9 px-3 border-t border-white/10 bg-panel/40 flex items-center gap-2 flex-shrink-0">
       <button
-        class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-border/40 transition-colors"
+        class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
         @click="playerStore.stepBackward()"
         title="Prev Frame"
       >
@@ -63,7 +63,7 @@ const previewSrc = computed(() => {
       </button>
 
       <button
-        class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-border/40 transition-colors"
+        class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
         @click="playerStore.stepForward()"
         title="Next Frame"
       >

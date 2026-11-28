@@ -60,7 +60,7 @@ function applyToTransform() {
 
 <template>
   <div class="flex flex-col h-full overflow-hidden">
-    <div class="p-3 border-b border-border bg-panel/50">
+    <div class="p-3 border-b border-white/10 bg-panel/50">
       <div class="flex items-center gap-2">
         <Crosshair :size="14" class="text-accent" />
         <div>
@@ -76,7 +76,7 @@ function applyToTransform() {
         <label class="text-[11px] text-text-secondary font-medium">Source Clip</label>
         <select
           v-model="selectedAsset"
-          class="w-full bg-bg border border-border rounded px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent"
+          class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent"
         >
           <option :value="null" disabled>Select a clip…</option>
           <option v-for="asset in assets" :key="asset.id" :value="asset.id">
@@ -91,14 +91,14 @@ function applyToTransform() {
         <div class="flex gap-1">
           <button
             class="flex-1 py-1.5 rounded text-[10px] font-medium transition-colors"
-            :class="trackingStore.method === 'stabilize' ? 'bg-accent/15 text-accent border border-accent/30' : 'bg-bg border border-border text-text-secondary hover:text-text-primary'"
+            :class="trackingStore.method === 'stabilize' ? 'bg-accent/15 text-accent border border-accent/30' : 'bg-bg border border-white/10 text-text-secondary hover:text-text-primary'"
             @click="trackingStore.method = 'stabilize'"
           >
             Stabilize
           </button>
           <button
             class="flex-1 py-1.5 rounded text-[10px] font-medium transition-colors"
-            :class="trackingStore.method === 'point' ? 'bg-accent/15 text-accent border border-accent/30' : 'bg-bg border border-border text-text-secondary hover:text-text-primary'"
+            :class="trackingStore.method === 'point' ? 'bg-accent/15 text-accent border border-accent/30' : 'bg-bg border border-white/10 text-text-secondary hover:text-text-primary'"
             @click="trackingStore.method = 'point'"
           >
             Point Track
@@ -115,7 +115,7 @@ function applyToTransform() {
             type="number"
             min="0"
             step="0.1"
-            class="w-full bg-bg border border-border rounded px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent"
+            class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent"
           />
         </div>
         <div class="space-y-1.5">
@@ -125,7 +125,7 @@ function applyToTransform() {
             type="number"
             min="0.1"
             step="0.1"
-            class="w-full bg-bg border border-border rounded px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent"
+            class="w-full bg-bg border border-white/10 rounded px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent"
           />
         </div>
       </div>
@@ -173,19 +173,19 @@ function applyToTransform() {
         <div class="grid grid-cols-2 gap-2">
           <div class="space-y-1">
             <label class="text-[9px] text-text-secondary">X</label>
-            <input v-model.number="trackingStore.settings.regionX" type="number" class="w-full bg-bg border border-border rounded px-2 py-1 text-[10px] text-text-primary outline-none" />
+            <input v-model.number="trackingStore.settings.regionX" type="number" class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-[10px] text-text-primary outline-none" />
           </div>
           <div class="space-y-1">
             <label class="text-[9px] text-text-secondary">Y</label>
-            <input v-model.number="trackingStore.settings.regionY" type="number" class="w-full bg-bg border border-border rounded px-2 py-1 text-[10px] text-text-primary outline-none" />
+            <input v-model.number="trackingStore.settings.regionY" type="number" class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-[10px] text-text-primary outline-none" />
           </div>
           <div class="space-y-1">
             <label class="text-[9px] text-text-secondary">Width</label>
-            <input v-model.number="trackingStore.settings.regionW" type="number" class="w-full bg-bg border border-border rounded px-2 py-1 text-[10px] text-text-primary outline-none" />
+            <input v-model.number="trackingStore.settings.regionW" type="number" class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-[10px] text-text-primary outline-none" />
           </div>
           <div class="space-y-1">
             <label class="text-[9px] text-text-secondary">Height</label>
-            <input v-model.number="trackingStore.settings.regionH" type="number" class="w-full bg-bg border border-border rounded px-2 py-1 text-[10px] text-text-primary outline-none" />
+            <input v-model.number="trackingStore.settings.regionH" type="number" class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-[10px] text-text-primary outline-none" />
           </div>
         </div>
       </div>

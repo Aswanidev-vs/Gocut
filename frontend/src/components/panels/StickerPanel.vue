@@ -113,7 +113,7 @@ function removeCustomSticker(index) {
         <div
           v-for="(s, i) in customStickers"
           :key="'custom-' + i"
-          class="aspect-square rounded bg-bg/60 border border-border/60 hover:border-accent/50 transition-colors flex items-center justify-center group relative"
+          class="aspect-square rounded bg-bg/60 border border-white/20 hover:border-accent/50 transition-colors flex items-center justify-center group relative"
         >
           <img
             :src="'file:///' + s.imagePath"
@@ -122,7 +122,7 @@ function removeCustomSticker(index) {
             @error="(e) => e.target.style.display = 'none'"
           />
           <button
-            class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-bg border border-border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/20 hover:border-red-500/50"
+            class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-bg border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/20 hover:border-red-500/50"
             @click.stop="removeCustomSticker(i)"
           >
             <X :size="8" class="text-text-secondary" />
@@ -143,7 +143,7 @@ function removeCustomSticker(index) {
         <button
           v-for="(s, i) in stickers"
           :key="i"
-          class="aspect-square rounded bg-bg/60 border border-border/60 hover:border-accent/50 transition-colors flex items-center justify-center group"
+          class="aspect-square rounded bg-bg/60 border border-white/20 hover:border-accent/50 transition-colors flex items-center justify-center group"
           @click="addSticker(s)"
           :title="s.name"
         >

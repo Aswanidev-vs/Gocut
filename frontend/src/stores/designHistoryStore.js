@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useDesignStore } from './designStore'
 import { useUiStore } from './uiStore'
 
@@ -9,66 +9,51 @@ export const useDesignHistoryStore = defineStore('designHistory', () => {
   const isExecuting = ref(false)
   const MAX_HISTORY = 50
 
+  const canUndo = computed(() => undoStack.value.length > 1)
+  const canRedo = computed(() => redoStack.value.length > 0)
+
   function pushSnapshot() {
     if (isExecuting.value) return
 
-    const designStore = useDesignStore()
-    const snapshot = designStore.serialize()
-
+    const snapshot = useDesignStore().serialize()
     if (undoStack.value.length > 0) {
       const lastSnapshot = undoStack.value[undoStack.value.length - 1]
-      if (JSON.stringify(lastSnapshot) === JSON.stringify(snapshot)) {
-        return
-      }
+      if (JSON.stringify(lastSnapshot) === JSON.stringify(snapshot)) return
     }
 
     undoStack.value.push(snapshot)
-    if (undoStack.value.length > MAX_HISTORY) {
-      undoStack.value.shift()
-    }
-
+    if (undoStack.value.length > MAX_HISTORY) undoStack.value.shift()
     redoStack.value = []
   }
 
-  function undo() {
-    if (undoStack.value.length <= 1) return
-
-    const uiStore = useUiStore()
-    const designStore = useDesignStore()
-
+  // Batch compound operations (applying a recipe, rewiring a node) into one
+  // undo step instead of one per internal mutation.
+  function beginBatch() {
     isExecuting.value = true
+  }
 
-    const currentState = undoStack.value.pop()
-    redoStack.value.push(currentState)
+  function endBatch() {
+    isExecuting.value = false
+    pushSnapshot()
+  }
 
-    const previousState = undoStack.value[undoStack.value.length - 1]
-    designStore.deserialize(previousState)
-
-    uiStore.addToast('Undo', 'info', 1000)
-
-    setTimeout(() => {
-      isExecuting.value = false
-    }, 50)
+  function undo() {
+    if (!canUndo.value || isExecuting.value) return
+    isExecuting.value = true
+    redoStack.value.push(undoStack.value.pop())
+    useDesignStore().deserialize(undoStack.value[undoStack.value.length - 1])
+    useUiStore().addToast('Undo', 'info', 900)
+    isExecuting.value = false
   }
 
   function redo() {
-    if (redoStack.value.length === 0) return
-
-    const uiStore = useUiStore()
-    const designStore = useDesignStore()
-
+    if (!canRedo.value || isExecuting.value) return
     isExecuting.value = true
-
     const nextState = redoStack.value.pop()
     undoStack.value.push(nextState)
-
-    designStore.deserialize(nextState)
-
-    uiStore.addToast('Redo', 'info', 1000)
-
-    setTimeout(() => {
-      isExecuting.value = false
-    }, 50)
+    useDesignStore().deserialize(nextState)
+    useUiStore().addToast('Redo', 'info', 900)
+    isExecuting.value = false
   }
 
   function clearHistory() {
@@ -80,7 +65,11 @@ export const useDesignHistoryStore = defineStore('designHistory', () => {
   return {
     undoStack,
     redoStack,
+    canUndo,
+    canRedo,
     pushSnapshot,
+    beginBatch,
+    endBatch,
     undo,
     redo,
     clearHistory,

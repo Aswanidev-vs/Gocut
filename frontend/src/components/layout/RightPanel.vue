@@ -3,7 +3,7 @@ import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { useTimelineStore, getInterpolatedProperty } from '../../stores/timelineStore'
 import { useProjectStore } from '../../stores/projectStore'
 import { useUiStore } from '../../stores/uiStore'
-import { ChevronRight, Trash2, Copy, RotateCcw, Diamond, Star, RefreshCw, Wand2, Plus, Activity, Smile, Repeat } from 'lucide-vue-next'
+import { ChevronRight, Trash2, Copy, RotateCcw, Diamond, Wand2, Plus, Activity, Smile, Palette, Headphones, Film as FilmIcon, Type, Music } from 'lucide-vue-next'
 import ColorInspector from '../inspector/ColorInspector.vue'
 import KeyframeEasingDialog from '../timeline/KeyframeEasingDialog.vue'
 import StickerInspector from '../inspector/StickerInspector.vue'
@@ -55,6 +55,12 @@ const tabs = computed(() => {
   if (isText.value) list.push({ id: 'text', label: 'Text' })
   return list
 })
+
+// Workspace switching can request a tab the selected clip does not support
+// (e.g. Audio with a text clip). Fall back instead of showing an empty panel.
+watch(tabs, (list) => {
+  if (list.length && !list.some(t => t.id === activeTab.value)) activeTab.value = list[0].id
+}, { immediate: true })
 
 const clipTime = computed(() => {
   if (!selectedClip.value) return 0
@@ -444,615 +450,493 @@ function applyCustomAnimation() {
 </script>
 
 <template>
-  <div class="bg-panel border-l border-border flex flex-col overflow-hidden flex-shrink-0">
-    <!-- FUSION CUSTOM WORKSPACE (Active in Design Mode) -->
+  <div class="bg-panel border-l border-white/10 flex flex-col overflow-hidden flex-shrink-0">
+    <!-- Creative Studio — only mounted in the Design workspace -->
     <template v-if="uiStore.activeWorkspace === 'design'">
       <div class="flex flex-col h-full">
-        <!-- Header -->
-        <div class="px-3 py-2 border-b border-border flex items-center justify-between">
-          <div>
-            <div class="text-[10px] text-text-secondary uppercase tracking-wider font-bold">Creative Studio</div>
-            <div class="text-xs text-text-primary font-bold">Custom Designer</div>
+        <div class="ins-identity">
+          <span class="w-8 h-8 rounded-sm bg-accent/10 border border-accent/25 flex items-center justify-center text-accent flex-shrink-0">
+            <Wand2 :size="14" />
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="ins-eyebrow">Creative studio</div>
+            <div class="ins-title">Custom designer</div>
           </div>
-          <span class="p-1 rounded bg-accent/15 text-accent"><Wand2 :size="12" /></span>
         </div>
 
-        <!-- Tab Selector -->
-        <div class="grid grid-cols-2 border-b border-border p-1">
-          <button
-            @click="designSubTab = 'shapes'"
-            class="py-1 rounded text-[10px] font-bold transition-all text-center"
-            :class="designSubTab === 'shapes' ? 'bg-accent/15 text-accent' : 'text-text-secondary hover:text-text-primary'"
-          >
-            Custom Shape
-          </button>
-          <button
-            @click="designSubTab = 'animations'"
-            class="py-1 rounded text-[10px] font-bold transition-all text-center"
-            :class="designSubTab === 'animations' ? 'bg-accent/15 text-accent' : 'text-text-secondary hover:text-text-primary'"
-          >
-            Custom Animation
-          </button>
+        <div class="ins-tabs" role="tablist" aria-label="Creative studio tools">
+          <button v-for="s in [{ id: 'shapes', label: 'Shapes' }, { id: 'animations', label: 'Animations' }]" :key="s.id"
+            type="button" role="tab" class="ins-tab flex-1" :class="designSubTab === s.id ? 'is-active' : ''"
+            :aria-selected="designSubTab === s.id" @click="designSubTab = s.id">{{ s.label }}</button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-3 space-y-4">
-          <!-- 1. CUSTOM SHAPE BUILDER -->
-          <div v-if="designSubTab === 'shapes'" class="space-y-4">
-            <div>
-              <label class="text-[10px] text-text-secondary block mb-1">Select Shape Template</label>
-              <select v-model="shapeType" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-[11px] text-text-primary outline-none">
-                <option value="star">Star / Sparkle</option>
-                <option value="polygon">Polygon (Sided)</option>
-                <option value="bubble">Custom Speech Bubble</option>
+        <div class="flex-1 overflow-y-auto ins-scroll">
+          <template v-if="designSubTab === 'shapes'">
+            <section class="ins-card">
+              <div class="ins-card-head"><span class="ins-card-title">Shape template</span></div>
+              <select v-model="shapeType" aria-label="Shape template" class="ins-input font-sans">
+                <option value="star">Star / sparkle</option>
+                <option value="polygon">Polygon</option>
+                <option value="bubble">Speech bubble</option>
               </select>
-            </div>
-
-            <!-- Parameters -->
-            <div class="space-y-3 bg-bg/40 border border-border/40 p-2.5 rounded-lg">
-              <div v-if="shapeType === 'star'">
-                <div class="flex justify-between text-[10px] text-text-secondary mb-1">
-                  <span>Points ({{ starPoints }})</span>
+              <div class="ins-grid-2 mt-3">
+                <div v-if="shapeType === 'star'" class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">Points</span><span class="ins-num">{{ starPoints }}</span></div>
+                  <input v-model.number="starPoints" type="range" min="3" max="15" step="1" class="ins-range" aria-label="Star points" />
                 </div>
-                <input type="range" min="3" max="15" step="1" v-model.number="starPoints" class="w-full accent-accent" />
-                
-                <div class="flex justify-between text-[10px] text-text-secondary mt-2 mb-1">
-                  <span>Pointiness ({{ starInnerRadius }})</span>
+                <div v-if="shapeType === 'star'" class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">Pointiness</span><span class="ins-num">{{ starInnerRadius }}</span></div>
+                  <input v-model.number="starInnerRadius" type="range" min="5" max="40" step="1" class="ins-range" aria-label="Star pointiness" />
                 </div>
-                <input type="range" min="5" max="40" step="1" v-model.number="starInnerRadius" class="w-full accent-accent" />
+                <div v-if="shapeType === 'polygon'" class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">Sides</span><span class="ins-num">{{ polySides }}</span></div>
+                  <input v-model.number="polySides" type="range" min="3" max="12" step="1" class="ins-range" aria-label="Polygon sides" />
+                </div>
+                <div v-if="shapeType === 'bubble'" class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">Tail</span></div>
+                  <select v-model="bubbleTailPosition" aria-label="Tail position" class="ins-input font-sans">
+                    <option value="bottom-left">Bottom left</option>
+                    <option value="bottom-right">Bottom right</option>
+                  </select>
+                </div>
               </div>
+            </section>
 
-              <div v-if="shapeType === 'polygon'">
-                <div class="flex justify-between text-[10px] text-text-secondary mb-1">
-                  <span>Sides ({{ polySides }})</span>
+            <section class="ins-card">
+              <div class="ins-card-head"><span class="ins-card-title">Fill &amp; outline</span></div>
+              <div class="ins-grid-2">
+                <div class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">Fill</span></div>
+                  <input v-model="shapeColor" type="color" aria-label="Fill color" class="ins-swatch" />
                 </div>
-                <input type="range" min="3" max="12" step="1" v-model.number="polySides" class="w-full accent-accent" />
+                <div class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">Stroke</span></div>
+                  <input v-model="shapeStrokeColor" type="color" aria-label="Stroke color" class="ins-swatch" />
+                </div>
               </div>
+              <div class="ins-field mt-3">
+                <div class="ins-field-head"><span class="ins-label">Stroke width</span><span class="ins-num">{{ shapeStrokeWidth }}px</span></div>
+                <input v-model.number="shapeStrokeWidth" type="range" min="0" max="12" step="1" class="ins-range" aria-label="Stroke width" />
+              </div>
+            </section>
 
-              <div v-if="shapeType === 'bubble'">
-                <label class="text-[10px] text-text-secondary block mb-1">Tail Position</label>
-                <select v-model="bubbleTailPosition" class="w-full bg-bg border border-border rounded px-2 py-1 text-[10px]">
-                  <option value="bottom-left">Bottom Left</option>
-                  <option value="bottom-right">Bottom Right</option>
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Vector preview</span>
+                <span class="ins-eyebrow">SVG</span>
+              </div>
+              <div class="h-28 rounded-sm border border-white/10 bg-black/40 flex items-center justify-center" v-html="customShapeSvg" />
+            </section>
+
+            <button type="button" @click="addCustomShape"
+              class="w-full py-2.5 rounded-md bg-accent text-surface-app text-xs font-semibold hover:bg-accent-hover transition-colors flex items-center justify-center gap-1.5">
+              <Plus :size="13" /> Add shape to timeline
+            </button>
+          </template>
+
+          <template v-else>
+            <section class="ins-card">
+              <div class="ins-card-head"><span class="ins-card-title">Animation style</span></div>
+              <select v-model="animType" aria-label="Animation style" class="ins-input font-sans">
+                <option value="drift">Orbital drift</option>
+                <option value="pulse">Heartbeat pulse</option>
+                <option value="spin">Full spin</option>
+                <option value="bounce">Elastic bounce</option>
+              </select>
+              <div class="ins-field mt-3">
+                <div class="ins-field-head"><span class="ins-label">Duration</span><span class="ins-num">{{ animDuration.toFixed(1) }}s</span></div>
+                <input v-model.number="animDuration" type="range" min="0.5" max="8" step="0.1" class="ins-range" aria-label="Animation duration" />
+              </div>
+              <div class="ins-field mt-3">
+                <div class="ins-field-head"><span class="ins-label">Strength</span><span class="ins-num">{{ animStrength.toFixed(1) }}x</span></div>
+                <input v-model.number="animStrength" type="range" min="0.2" max="2.5" step="0.1" class="ins-range" aria-label="Animation strength" />
+              </div>
+              <div class="ins-field mt-3">
+                <div class="ins-field-head"><span class="ins-label">Easing</span></div>
+                <select v-model="animEasing" aria-label="Easing" class="ins-input font-sans">
+                  <option value="linear">Linear</option>
+                  <option value="ease-out">Ease out</option>
+                  <option value="ease-in-out">Ease in / out</option>
                 </select>
               </div>
-            </div>
-
-            <!-- Coloring & Outline -->
-            <div class="space-y-3">
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-[10px] text-text-secondary block mb-1">Fill Color</label>
-                  <input type="color" v-model="shapeColor" class="w-full h-8 rounded border border-border bg-transparent cursor-pointer" />
-                </div>
-                <div>
-                  <label class="text-[10px] text-text-secondary block mb-1">Stroke Color</label>
-                  <input type="color" v-model="shapeStrokeColor" class="w-full h-8 rounded border border-border bg-transparent cursor-pointer" />
-                </div>
-              </div>
-
-              <div>
-                <div class="flex justify-between text-[10px] text-text-secondary mb-1">
-                  <span>Stroke Width ({{ shapeStrokeWidth }}px)</span>
-                </div>
-                <input type="range" min="0" max="12" step="1" v-model.number="shapeStrokeWidth" class="w-full accent-accent" />
-              </div>
-            </div>
-
-            <!-- Vector Preview -->
-            <div class="border border-border/60 rounded-xl bg-black/60 flex flex-col items-center justify-center p-3 relative group">
-              <span class="absolute top-1 right-2 text-[8px] text-text-secondary uppercase">Vector Preview</span>
-              <div class="w-20 h-20 flex items-center justify-center mt-2" v-html="customShapeSvg"></div>
-            </div>
-
-            <button
-              @click="addCustomShape"
-              class="w-full py-2 rounded-xl bg-accent text-bg text-xs font-bold hover:bg-accent-hover transition-all flex items-center justify-center gap-1.5 shadow-md shadow-accent/20"
-            >
-              <Plus :size="12" /> Add Custom Shape
+            </section>
+            <div class="ins-hint mb-3">Applies keyframes to the selected clip on the timeline.</div>
+            <button type="button" @click="applyCustomAnimation"
+              class="w-full py-2.5 rounded-md border border-dashed border-accent/40 bg-accent/5 hover:bg-accent/15 text-accent text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+              <Wand2 :size="13" /> Apply animation to selection
             </button>
-          </div>
-
-          <!-- 2. CUSTOM ANIMATION BUILDER -->
-          <div v-else class="space-y-4">
-            <div>
-              <label class="text-[10px] text-text-secondary block mb-1">Animation Style</label>
-              <select v-model="animType" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-[11px] text-text-primary outline-none">
-                <option value="drift">Orbital Drift (Drifting)</option>
-                <option value="pulse">Heartbeat Pulse (Scaling)</option>
-                <option value="spin">Full Spin (Rotation)</option>
-                <option value="bounce">Elastic Bounce (Pop)</option>
-              </select>
-            </div>
-
-            <div class="space-y-3 bg-bg/40 border border-border/40 p-2.5 rounded-lg">
-              <div>
-                <div class="flex justify-between text-[10px] text-text-secondary mb-1">
-                  <span>Duration ({{ animDuration.toFixed(1) }}s)</span>
-                </div>
-                <input type="range" min="0.5" max="8.0" step="0.1" v-model.number="animDuration" class="w-full accent-accent" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-[10px] text-text-secondary mb-1">
-                  <span>Strength / Speed ({{ animStrength.toFixed(1) }}x)</span>
-                </div>
-                <input type="range" min="0.2" max="2.5" step="0.1" v-model.number="animStrength" class="w-full accent-accent" />
-              </div>
-
-              <div>
-                <label class="text-[10px] text-text-secondary block mb-1">Easing Transition</label>
-                <select v-model="animEasing" class="w-full bg-bg border border-border rounded px-2 py-1 text-[10px]">
-                  <option value="linear">Linear (Constant)</option>
-                  <option value="ease-out">Ease Out (Smooth Stop)</option>
-                  <option value="ease-in-out">Ease In Out (Natural)</option>
-                </select>
-              </div>
-            </div>
-
-            <button
-              @click="applyCustomAnimation"
-              class="w-full py-2 rounded-xl border border-dashed border-accent/40 bg-accent/5 hover:bg-accent/15 text-accent text-xs font-bold transition-all flex items-center justify-center gap-1.5"
-            >
-              <Wand2 :size="12" /> Apply Animation to Selection
-            </button>
-          </div>
+          </template>
         </div>
       </div>
     </template>
 
-    <!-- DEFAULT WORKSPACE INSPECTOR -->
+    <!-- Editor / Color / Audio inspectors -->
     <template v-else>
-      <div v-if="!hasSelection" class="flex-1 flex flex-col items-center justify-center text-text-secondary text-xs gap-2 px-4 text-center">
-        <ChevronRight :size="20" class="opacity-40" />
-        <div>Select a clip on the timeline to inspect it.</div>
-      </div>
-      <div v-else class="flex flex-col h-full">
-      <!-- Header -->
-      <div class="px-3 py-2 border-b border-border flex items-center gap-2">
-        <div class="flex-1 min-w-0">
-          <div class="text-[10px] text-text-secondary uppercase tracking-wider">{{ asset?.type || (isText ? 'Text' : 'Clip') }}</div>
-          <div class="text-sm text-text-primary truncate">{{ isText ? selectedClip.textProps.text : fileName(asset?.path || '') }}</div>
+      <div v-if="!hasSelection" class="flex-1 flex flex-col items-center justify-center gap-4 px-7 text-center">
+        <div class="w-12 h-12 rounded-md border border-white/10 bg-surface-well flex items-center justify-center text-ink-faint">
+          <component :is="uiStore.activeWorkspace === 'color' ? Palette : uiStore.activeWorkspace === 'audio' ? Headphones : ChevronRight" :size="20" />
         </div>
-        <button class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-border" @click="duplicateSelected" title="Duplicate"><Copy :size="12" /></button>
-        <button class="p-1.5 rounded text-text-secondary hover:text-red-400 hover:bg-border" @click="deleteSelected" title="Delete"><Trash2 :size="12" /></button>
+        <div>
+          <div class="text-xs text-ink-dim mb-1">
+            <template v-if="uiStore.activeWorkspace === 'color'">Select a video or text clip to grade it.</template>
+            <template v-else-if="uiStore.activeWorkspace === 'audio'">Select an audio or video clip to adjust its sound.</template>
+            <template v-else>Select a clip on the timeline to inspect it.</template>
+          </div>
+          <div class="ins-hint">Changes apply to the clip you select.</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="ins-kbd">Click</span><span class="ins-hint">a clip</span>
+          <span class="ins-kbd ml-2">Space</span><span class="ins-hint">to preview</span>
+        </div>
       </div>
 
-      <!-- Tab bar -->
-      <div class="flex items-center gap-0.5 px-2 py-1.5 border-b border-border">
-        <button v-for="s in tabs" :key="s.id"
-          class="px-2.5 py-1 rounded text-[11px] font-medium transition-colors"
-          :class="activeTab === s.id ? 'bg-accent/15 text-accent' : 'text-text-secondary hover:text-text-primary hover:bg-border/60'"
-          @click="activeTab = s.id">{{ s.label }}</button>
+      <div v-else class="flex flex-col h-full">
+        <!-- Selected clip identity -->
+        <div class="ins-identity">
+          <img v-if="asset?.thumbnail" class="ins-thumb" :src="`data:image/jpeg;base64,${asset.thumbnail}`" alt="" />
+          <div v-else class="ins-thumb flex items-center justify-center text-accent">
+            <component :is="isText ? Type : isAudio ? Music : isSticker ? Smile : FilmIcon" :size="16" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="ins-eyebrow">{{ asset?.type || (isText ? 'Text' : isSticker ? 'Sticker' : 'Clip') }}</div>
+            <div class="ins-title truncate">{{ isText ? selectedClip.textProps.text : fileName(asset?.path || '') }}</div>
+            <div class="ins-sub">{{ (selectedClip.duration || 0).toFixed(2) }}s · {{ asset?.width && asset?.height ? `${asset.width}×${asset.height}` : 'media' }}</div>
+          </div>
+          <div class="ins-row flex-shrink-0">
+            <button type="button" class="ins-icon-btn" @click="duplicateSelected" title="Duplicate clip" aria-label="Duplicate clip"><Copy :size="13" /></button>
+            <button type="button" class="ins-icon-btn hover:!text-danger" @click="deleteSelected" title="Delete clip" aria-label="Delete clip"><Trash2 :size="13" /></button>
+          </div>
+        </div>
+
+        <div class="ins-tabs" role="tablist" aria-label="Inspector sections">
+          <button v-for="s in tabs" :key="s.id" type="button" role="tab"
+            class="ins-tab" :class="activeTab === s.id ? 'is-active' : ''"
+            :aria-selected="activeTab === s.id" @click="activeTab = s.id">{{ s.label }}</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto ins-scroll">
+          <!-- ============ EDIT ============ -->
+          <template v-if="activeTab === 'edit'">
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <div class="ins-row gap-2"><span class="ins-card-title">Transform</span><span class="ins-eyebrow">px</span></div>
+                <div class="ins-row">
+                  <button type="button" class="ins-chip flex items-center gap-1" @click="showEasingDialog = true" title="Keyframe curve editor"><Activity :size="10" /> Curves</button>
+                  <button type="button" class="ins-icon-btn" @click="resetTransform" title="Reset transform" aria-label="Reset transform"><RotateCcw :size="11" /></button>
+                </div>
+              </div>
+              <div class="ins-grid-2">
+                <div v-for="f in [{ k: 'x', l: 'Position X', d: 0 }, { k: 'y', l: 'Position Y', d: 0 }, { k: 'scaleX', l: 'Scale W', d: 1 }, { k: 'scaleY', l: 'Scale H', d: 1 }]" :key="f.k" class="ins-field">
+                  <div class="ins-field-head">
+                    <span class="ins-label">{{ f.l }}</span>
+                    <button type="button" class="ins-icon-btn" :class="hasKeyframe(f.k) ? 'is-active' : ''" :title="`Keyframe ${f.l}`" :aria-label="`Keyframe ${f.l}`" @click="toggleKeyframe(f.k, getPropValue(f.k, f.d))">
+                      <Diamond :size="10" :fill="hasKeyframe(f.k) ? 'currentColor' : 'none'" />
+                    </button>
+                  </div>
+                  <input type="number" class="ins-input" :step="f.k.startsWith('scale') ? 0.1 : 1" :value="getPropValue(f.k, f.d)" :aria-label="f.l" @input="(e) => setTransform(f.k, parseFloat(e.target.value) || f.d)" />
+                </div>
+              </div>
+              <div class="ins-field mt-3">
+                <div class="ins-field-head">
+                  <span class="ins-label">Rotation</span>
+                  <span class="ins-num">{{ Math.round(getPropValue('rotation', 0)) }}°</span>
+                  <button type="button" class="ins-icon-btn" :class="hasKeyframe('rotation') ? 'is-active' : ''" title="Keyframe rotation" aria-label="Keyframe rotation" @click="toggleKeyframe('rotation', getPropValue('rotation', 0))">
+                    <Diamond :size="10" :fill="hasKeyframe('rotation') ? 'currentColor' : 'none'" />
+                  </button>
+                </div>
+                <div class="ins-row">
+                  <input type="range" min="-180" max="180" step="1" class="ins-range flex-1" :value="getPropValue('rotation', 0)" aria-label="Rotation" @input="(e) => setTransform('rotation', parseFloat(e.target.value))" />
+                  <input type="number" class="ins-input w-[58px]" :value="getPropValue('rotation', 0)" aria-label="Rotation value" @input="(e) => setTransform('rotation', parseFloat(e.target.value) || 0)" />
+                </div>
+              </div>
+              <div class="ins-row mt-3">
+                <button type="button" class="ins-chip flex-1" :class="selectedClip.transform?.flipH ? 'is-active' : ''" :aria-pressed="!!selectedClip.transform?.flipH" @click="setTransform('flipH', !selectedClip.transform?.flipH)">Flip H</button>
+                <button type="button" class="ins-chip flex-1" :class="selectedClip.transform?.flipV ? 'is-active' : ''" :aria-pressed="!!selectedClip.transform?.flipV" @click="setTransform('flipV', !selectedClip.transform?.flipV)">Flip V</button>
+              </div>
+            </section>
+
+            <section v-if="isVideo || isImage" class="ins-card">
+              <div class="ins-card-head">
+                <div class="ins-row gap-2"><span class="ins-card-title">Crop</span><span class="ins-eyebrow">{{ sourceDims.w ? `${sourceDims.w}×${sourceDims.h}` : 'source' }}</span></div>
+                <button type="button" class="ins-icon-btn" @click="resetCrop" title="Reset crop" aria-label="Reset crop"><RotateCcw :size="11" /></button>
+              </div>
+              <div class="ins-hint mb-2">{{ uiStore.cropMode ? 'Drag the handles on the preview · Esc to finish' : 'Click the preview to crop visually, or enter values below.' }}</div>
+              <div class="ins-grid-2">
+                <div v-for="f in [{ k: 'cropX', l: 'X' }, { k: 'cropY', l: 'Y' }, { k: 'cropW', l: 'Width' }, { k: 'cropH', l: 'Height' }]" :key="f.k" class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">{{ f.l }}</span></div>
+                  <input type="number" min="0" class="ins-input" :value="getPropValue(f.k, 0)" :aria-label="`Crop ${f.l}`" @input="(e) => setCrop(f.k, Math.max(0, parseFloat(e.target.value) || 0))" />
+                </div>
+              </div>
+              <div class="ins-row mt-3 flex-wrap">
+                <button v-for="p in cropPresets" :key="p.label" type="button" class="ins-chip" @click="applyCropPreset(p.ratio)">{{ p.label }}</button>
+              </div>
+            </section>
+
+            <StickerInspector v-if="isSticker" />
+
+            <section v-if="isVideo || isImage" class="ins-card">
+              <div class="ins-row justify-between">
+                <div><div class="ins-label">Loop media</div><div class="ins-hint mt-0.5">Repeat the source for the full clip duration.</div></div>
+                <button type="button" class="ins-switch" :class="selectedClip.loop ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.loop" aria-label="Loop media" @click="updateClipField('loop', !selectedClip.loop)" />
+              </div>
+            </section>
+
+            <section v-if="isVideo || isText" class="ins-card">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Quick color</span>
+                <button type="button" class="ins-icon-btn" @click="resetColor" title="Reset color" aria-label="Reset color"><RotateCcw :size="11" /></button>
+              </div>
+              <div v-for="k in [['brightness', -100, 100], ['contrast', -100, 100], ['saturation', -100, 100]]" :key="k[0]" class="ins-field mb-2">
+                <div class="ins-field-head"><span class="ins-label capitalize">{{ k[0] }}</span><span class="ins-num">{{ (selectedClip.color[k[0]] ?? 0) }}</span></div>
+                <input type="range" class="ins-range" :min="k[1]" :max="k[2]" :value="(selectedClip.color[k[0]] ?? 0)" :aria-label="k[0]" @input="(e) => setColor(k[0], parseInt(e.target.value))" />
+              </div>
+            </section>
+
+            <section v-if="isVideo || isAudio" class="ins-card">
+              <div class="ins-card-head">
+                <div class="ins-row gap-2"><span class="ins-card-title">Volume</span><span class="ins-eyebrow">%</span></div>
+                <div class="ins-row">
+                  <button type="button" class="ins-icon-btn" :class="hasKeyframe('volume') ? 'is-active' : ''" title="Keyframe volume" aria-label="Keyframe volume" @click="toggleKeyframe('volume', getPropValue('volume', 1))"><Diamond :size="10" :fill="hasKeyframe('volume') ? 'currentColor' : 'none'" /></button>
+                  <button type="button" class="ins-icon-btn" @click="resetVolume" title="Reset volume" aria-label="Reset volume"><RotateCcw :size="11" /></button>
+                </div>
+              </div>
+              <div class="ins-row">
+                <input type="range" min="0" max="2" step="0.01" class="ins-range flex-1" :value="getPropValue('volume', 1)" aria-label="Volume" @input="(e) => updateClipField('volume', parseFloat(e.target.value))" />
+                <input type="number" class="ins-input w-[58px]" :value="Math.round(getPropValue('volume', 1) * 100)" min="0" max="200" aria-label="Volume percent" @input="(e) => updateClipField('volume', Math.max(0, Math.min(2, (parseFloat(e.target.value) || 0) / 100)))" />
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <div class="ins-row gap-2"><span class="ins-card-title">Speed</span><span class="ins-eyebrow">×</span></div>
+                <button type="button" class="ins-icon-btn" @click="resetSpeed" title="Reset speed" aria-label="Reset speed"><RotateCcw :size="11" /></button>
+              </div>
+              <div class="ins-row">
+                <input type="range" min="0.1" max="4" step="0.1" class="ins-range flex-1" :value="selectedClip.speed" aria-label="Speed" @input="(e) => updateClipField('speed', parseFloat(e.target.value))" />
+                <input type="number" class="ins-input w-[58px]" :value="selectedClip.speed" min="0.1" step="0.1" aria-label="Speed value" @input="(e) => updateClipField('speed', parseFloat(e.target.value) || 1)" />
+              </div>
+              <div class="ins-row mt-3 flex-wrap">
+                <button v-for="sp in [0.25, 0.5, 1, 1.5, 2, 4]" :key="sp" type="button" class="ins-chip" :class="selectedClip.speed === sp ? 'is-active' : ''" @click="updateClipField('speed', sp)">{{ sp }}×</button>
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <div class="ins-row gap-2"><span class="ins-card-title">Opacity</span><span class="ins-eyebrow">%</span></div>
+                <div class="ins-row">
+                  <button type="button" class="ins-icon-btn" :class="hasKeyframe('opacity') ? 'is-active' : ''" title="Keyframe opacity" aria-label="Keyframe opacity" @click="toggleKeyframe('opacity', getPropValue('opacity', 1))"><Diamond :size="10" :fill="hasKeyframe('opacity') ? 'currentColor' : 'none'" /></button>
+                  <button type="button" class="ins-icon-btn" @click="resetOpacity" title="Reset opacity" aria-label="Reset opacity"><RotateCcw :size="11" /></button>
+                </div>
+              </div>
+              <div class="ins-row">
+                <input type="range" min="0" max="1" step="0.01" class="ins-range flex-1" :value="getPropValue('opacity', 1)" aria-label="Opacity" @input="(e) => updateClipField('opacity', parseFloat(e.target.value))" />
+                <input type="number" class="ins-input w-[58px]" :value="Math.round(getPropValue('opacity', 1) * 100)" min="0" max="100" aria-label="Opacity percent" @input="(e) => updateClipField('opacity', Math.max(0, Math.min(1, (parseFloat(e.target.value) || 0) / 100)))" />
+              </div>
+            </section>
+          </template>
+
+          <!-- ============ COLOR ============ -->
+          <template v-if="activeTab === 'color'">
+            <ColorInspector />
+
+            <section class="ins-card mt-3">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Primary adjustments</span>
+                <button type="button" class="ins-icon-btn" @click="resetColor" title="Reset all color" aria-label="Reset all color"><RotateCcw :size="11" /></button>
+              </div>
+              <div v-for="k in [
+                ['brightness', -100, 100], ['contrast', -100, 100], ['saturation', -100, 100], ['hue', -180, 180],
+                ['temp', -100, 100], ['tint', -100, 100], ['highlights', -100, 100], ['shadows', -100, 100],
+                ['sharpness', 0, 100], ['vignette', 0, 100], ['grain', 0, 100], ['blur', 0, 20]
+              ]" :key="k[0]" class="ins-field mb-2">
+                <div class="ins-field-head"><span class="ins-label capitalize">{{ k[0] }}</span><span class="ins-num">{{ (selectedClip.color[k[0]] ?? 0) }}</span></div>
+                <input type="range" class="ins-range" :min="k[1]" :max="k[2]" :value="(selectedClip.color[k[0]] ?? 0)" :aria-label="k[0]" @input="(e) => setColor(k[0], parseInt(e.target.value))" />
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Color wheels</span>
+                <button type="button" class="ins-icon-btn" @click="resetColorWheels" title="Reset wheels" aria-label="Reset color wheels"><RotateCcw :size="11" /></button>
+              </div>
+              <div v-for="wheel in ['lift', 'gamma', 'gain']" :key="wheel" class="mb-3">
+                <div class="ins-eyebrow mb-2">{{ wheel }}</div>
+                <div class="ins-grid-3">
+                  <div v-for="(ch, i) in ['R', 'G', 'B']" :key="ch" class="ins-field">
+                    <div class="ins-field-head"><span class="ins-label" :class="i === 0 ? 'text-danger' : i === 1 ? 'text-success' : 'text-blue-400'">{{ ch }}</span><span class="ins-num">{{ (selectedClip.color[wheel + ch] ?? 0) }}</span></div>
+                    <input type="range" class="ins-range" :class="['is-r', 'is-g', 'is-b'][i]" min="-100" max="100" :value="(selectedClip.color[wheel + ch] ?? 0)" :aria-label="`${wheel} ${ch}`" @input="(e) => setColor(wheel + ch, parseInt(e.target.value))" />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head"><span class="ins-card-title">Filter presets</span><span class="ins-eyebrow">{{ filterPresets.length }}</span></div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button v-for="p in filterPresets" :key="p.name" type="button" class="ins-preset flex items-center justify-center"
+                  :style="{ background: 'linear-gradient(135deg, ' + (((p.color.temp || 0) > 0 ? '#F59E0B' : (p.color.temp || 0) < 0 ? '#3B82F6' : '#888')) + ', ' + (((p.color.saturation || 0) < -50 ? '#888' : (p.color.saturation || 0) > 50 ? '#EC4899' : '#00D4FF')) + ')' }"
+                  @click="applyPreset(p)" :title="p.name"><span class="bg-surface-app/75 px-1 rounded-sm">{{ p.name }}</span></button>
+              </div>
+            </section>
+          </template>
+
+          <!-- ============ AUDIO ============ -->
+          <template v-if="activeTab === 'audio'">
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <div class="ins-row gap-2"><span class="ins-card-title">Volume</span><span class="ins-eyebrow">%</span></div>
+                <div class="ins-row">
+                  <button type="button" class="ins-icon-btn" :class="hasKeyframe('volume') ? 'is-active' : ''" title="Keyframe volume" aria-label="Keyframe volume" @click="toggleKeyframe('volume', getPropValue('volume', 1))"><Diamond :size="10" :fill="hasKeyframe('volume') ? 'currentColor' : 'none'" /></button>
+                  <button type="button" class="ins-icon-btn" @click="resetVolume" title="Reset volume" aria-label="Reset volume"><RotateCcw :size="11" /></button>
+                </div>
+              </div>
+              <div class="ins-row">
+                <input type="range" min="0" max="2" step="0.01" class="ins-range flex-1" :value="getPropValue('volume', 1)" aria-label="Volume" @input="(e) => updateClipField('volume', parseFloat(e.target.value))" />
+                <input type="number" class="ins-input w-[64px]" :value="Math.round(getPropValue('volume', 1) * 100)" min="0" max="200" aria-label="Volume percent" @input="(e) => updateClipField('volume', Math.max(0, Math.min(2, (parseFloat(e.target.value) || 0) / 100)))" />
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <div class="ins-row gap-2"><span class="ins-card-title">Playback speed</span><span class="ins-eyebrow">×</span></div>
+                <button type="button" class="ins-icon-btn" @click="resetSpeed" title="Reset speed" aria-label="Reset speed"><RotateCcw :size="11" /></button>
+              </div>
+              <div class="ins-row">
+                <input type="range" min="0.1" max="4" step="0.1" class="ins-range flex-1" :value="selectedClip.speed" aria-label="Playback speed" @input="(e) => updateClipField('speed', parseFloat(e.target.value))" />
+                <input type="number" class="ins-input w-[64px]" :value="selectedClip.speed" min="0.1" step="0.1" aria-label="Speed value" @input="(e) => updateClipField('speed', parseFloat(e.target.value) || 1)" />
+              </div>
+              <div class="ins-row mt-3 flex-wrap">
+                <button v-for="sp in [0.25, 0.5, 1, 1.5, 2, 4]" :key="sp" type="button" class="ins-chip" :class="selectedClip.speed === sp ? 'is-active' : ''" @click="updateClipField('speed', sp)">{{ sp }}×</button>
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-row justify-between mb-3">
+                <div><div class="ins-label">Loudness normalization</div><div class="ins-hint mt-0.5">EBU R128 · I −16 · TP −1.5 · LRA 11</div></div>
+                <button type="button" class="ins-switch" :class="selectedClip.normalize ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.normalize" aria-label="Loudness normalization" @click="updateClipField('normalize', !selectedClip.normalize)" />
+              </div>
+              <div class="ins-row justify-between">
+                <div><div class="ins-label">Noise reduction</div><div class="ins-hint mt-0.5">FFT based · afftdn nf=−25</div></div>
+                <button type="button" class="ins-switch" :class="selectedClip.noiseReduction ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.noiseReduction" aria-label="Noise reduction" @click="updateClipField('noiseReduction', !selectedClip.noiseReduction)" />
+              </div>
+            </section>
+
+            <section v-if="asset && asset.waveform && asset.waveform.length" class="ins-card">
+              <div class="ins-card-head"><span class="ins-card-title">Waveform</span><span class="ins-eyebrow">{{ asset.waveform.length }} samples</span></div>
+              <div class="ins-meter flex items-center gap-px">
+                <div v-for="(v, i) in asset.waveform" :key="i" class="flex-1 bg-accent/60 rounded-sm" :style="{ height: Math.max(2, Math.abs(v) * 100) + '%' }" />
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Fade</span>
+                <button type="button" class="ins-icon-btn" @click="resetFade" title="Reset fade" aria-label="Reset fade"><RotateCcw :size="11" /></button>
+              </div>
+              <div class="ins-grid-2">
+                <div class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">Fade in (s)</span></div>
+                  <input type="number" min="0" max="10" step="0.1" class="ins-input" :value="selectedClip.transition?.duration || 0" aria-label="Fade in duration" @input="(e) => updateClipField('transition', { type: 'fade', duration: parseFloat(e.target.value) || 0 })" />
+                </div>
+                <div class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">Type</span></div>
+                  <select class="ins-input font-sans" :value="selectedClip.transition?.type || 'none'" aria-label="Fade type" @change="(e) => updateClipField('transition', { type: e.target.value, duration: selectedClip.transition?.duration || 0.5 })">
+                    <option value="none">None</option><option value="fade">Fade</option><option value="dissolve">Dissolve</option>
+                    <option value="wipeleft">Wipe left</option><option value="wiperight">Wipe right</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+          </template>
+
+          <!-- ============ TEXT ============ -->
+          <template v-if="activeTab === 'text' && isText">
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Content</span>
+                <button type="button" class="ins-icon-btn" :class="showEmoji ? 'is-active' : ''" @click="showEmoji = !showEmoji" title="Insert emoji" aria-label="Insert emoji"><Smile :size="13" /></button>
+              </div>
+              <textarea ref="textAreaRef" rows="3" class="ins-input !h-auto py-2 resize-none font-sans" :value="selectedClip.textProps.text" aria-label="Text content" @input="(e) => setTextProp('text', e.target.value)" />
+              <div v-if="showEmoji" class="mt-2 grid grid-cols-8 gap-1 rounded-sm border border-white/10 bg-surface-well p-2">
+                <button v-for="(em, i) in commonEmojis" :key="i" type="button" class="text-base leading-none py-1 rounded-sm hover:bg-accent/15 transition-colors" @click="insertEmoji(em)">{{ em }}</button>
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head"><span class="ins-card-title">Type</span><span class="ins-eyebrow">font</span></div>
+              <select class="ins-input font-sans" :value="selectedClip.textProps.fontFamily" aria-label="Font family" @change="(e) => setTextProp('fontFamily', e.target.value)">
+                <option v-if="fontsLoading" value="" disabled>Loading fonts…</option>
+                <option v-if="fontsError" value="" disabled>Fonts unavailable</option>
+                <option v-for="f in fontOptions" :key="f.path" :value="f.path">{{ f.family }}<template v-if="f.style"> ({{ f.style }})</template></option>
+              </select>
+              <div class="ins-field mt-3">
+                <div class="ins-field-head"><span class="ins-label">Size</span><span class="ins-num">{{ selectedClip.textProps.fontSize }}px</span></div>
+                <input type="range" min="8" max="300" class="ins-range" :value="selectedClip.textProps.fontSize" aria-label="Font size" @input="(e) => setTextProp('fontSize', parseInt(e.target.value))" />
+              </div>
+              <div class="ins-field mt-3">
+                <div class="ins-field-head"><span class="ins-label">Color</span></div>
+                <div class="ins-row">
+                  <input type="color" class="ins-swatch w-10 flex-shrink-0" :value="selectedClip.textProps.color || '#FFFFFF'" aria-label="Text color" @input="(e) => setTextProp('color', e.target.value)" />
+                  <input type="text" class="ins-input flex-1" :value="selectedClip.textProps.color || '#FFFFFF'" aria-label="Text color value" @input="(e) => setTextProp('color', e.target.value)" />
+                </div>
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head"><span class="ins-card-title">Style</span></div>
+              <div class="ins-row flex-wrap">
+                <button v-for="s in [{ k: 'bold', l: 'B', class: 'font-bold' }, { k: 'italic', l: 'I', class: 'italic' }, { k: 'underline', l: 'U', class: 'underline' }]" :key="s.k" type="button" class="ins-chip min-w-[30px]" :class="[s.class, selectedClip.textProps[s.k] ? 'is-active' : '']" :aria-pressed="!!selectedClip.textProps[s.k]" :aria-label="s.k" @click="setTextProp(s.k, !selectedClip.textProps[s.k])">{{ s.l }}</button>
+                <span class="w-px h-5 bg-white/10 mx-1" />
+                <button v-for="a in ['left', 'center', 'right']" :key="a" type="button" class="ins-chip capitalize" :class="selectedClip.textProps.align === a ? 'is-active' : ''" :aria-pressed="selectedClip.textProps.align === a" @click="setTextProp('align', a)">{{ a }}</button>
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Stroke</span>
+                <button type="button" class="ins-icon-btn" @click="resetTextStroke" title="Reset stroke" aria-label="Reset stroke"><RotateCcw :size="11" /></button>
+              </div>
+              <div class="ins-grid-2">
+                <div class="ins-field"><div class="ins-field-head"><span class="ins-label">Width</span></div><input type="number" min="0" max="20" class="ins-input" :value="selectedClip.textProps.strokeWidth" aria-label="Stroke width" @input="(e) => setTextProp('strokeWidth', parseInt(e.target.value) || 0)" /></div>
+                <div class="ins-field"><div class="ins-field-head"><span class="ins-label">Color</span></div><input type="color" class="ins-swatch" :value="selectedClip.textProps.strokeColor || '#000000'" aria-label="Stroke color" @input="(e) => setTextProp('strokeColor', e.target.value)" /></div>
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Shadow</span>
+                <button type="button" class="ins-icon-btn" @click="resetTextShadow" title="Reset shadow" aria-label="Reset shadow"><RotateCcw :size="11" /></button>
+              </div>
+              <div class="ins-grid-3">
+                <div v-for="f in [{ k: 'shadowBlur', l: 'Blur' }, { k: 'shadowOffsetX', l: 'X' }, { k: 'shadowOffsetY', l: 'Y' }]" :key="f.k" class="ins-field">
+                  <div class="ins-field-head"><span class="ins-label">{{ f.l }}</span></div>
+                  <input type="number" class="ins-input" :value="selectedClip.textProps[f.k]" :aria-label="`Shadow ${f.l}`" @input="(e) => setTextProp(f.k, parseInt(e.target.value) || 0)" />
+                </div>
+              </div>
+            </section>
+
+            <section class="ins-card">
+              <div class="ins-card-head">
+                <span class="ins-card-title">Animation</span>
+                <button type="button" class="ins-icon-btn" @click="setTextProp('animation', '')" title="Reset animation" aria-label="Reset animation"><RotateCcw :size="11" /></button>
+              </div>
+              <select class="ins-input font-sans" :value="selectedClip.textProps?.animation || ''" aria-label="Text animation" @change="(e) => setTextProp('animation', e.target.value)">
+                <option value="">None</option><option value="fade_in">Fade in</option><option value="fade_out">Fade out</option>
+                <option value="typewriter">Typewriter</option><option value="slide_left">Slide from left</option>
+                <option value="slide_right">Slide from right</option><option value="slide_top">Slide from top</option>
+                <option value="slide_bottom">Slide from bottom</option><option value="bounce">Bounce</option>
+                <option value="pop">Pop</option><option value="zoom_in">Zoom in</option><option value="wipe">Wipe</option>
+              </select>
+              <div class="ins-field mt-3" :class="{ 'opacity-40 pointer-events-none': !selectedClip.textProps?.animation }">
+                <div class="ins-field-head"><span class="ins-label">Duration</span><span class="ins-num">{{ (selectedClip.textProps?.animationDuration || 0.5).toFixed(1) }}s</span></div>
+                <input type="range" min="0.1" max="2" step="0.1" class="ins-range" :value="selectedClip.textProps?.animationDuration || 0.5" :disabled="!selectedClip.textProps?.animation" aria-label="Animation duration" @input="(e) => setTextProp('animationDuration', parseFloat(e.target.value))" />
+              </div>
+            </section>
+          </template>
+        </div>
       </div>
-
-      <!-- Content -->
-      <div class="flex-1 overflow-y-auto p-3 space-y-4">
-
-        <!-- ======== EDIT TAB (Hub) ======== -->
-        <template v-if="activeTab === 'edit'">
-          <!-- Quick Transform -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Transform</h4>
-              <div class="flex items-center gap-1.5">
-                <button class="px-1.5 py-0.5 rounded bg-accent/15 text-accent hover:bg-accent/25 transition-colors text-[9px] flex items-center gap-1 font-medium" @click="showEasingDialog = true" title="Easing Graph Editor">
-                  <Activity :size="10" /> Curves
-                </button>
-                <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetTransform" title="Reset"><RotateCcw :size="10" /></button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <div class="flex items-center justify-between mb-1"><label class="text-[10px] text-text-secondary">X</label><button class="text-text-secondary hover:text-accent" :class="{'text-accent': hasKeyframe('x')}" @click="toggleKeyframe('x', getPropValue('x', 0))"><Diamond :size="10" :fill="hasKeyframe('x') ? 'currentColor' : 'none'" /></button></div>
-                <input type="number" :value="getPropValue('x', 0)" @input="(e) => setTransform('x', parseFloat(e.target.value) || 0)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-              <div>
-                <div class="flex items-center justify-between mb-1"><label class="text-[10px] text-text-secondary">Y</label><button class="text-text-secondary hover:text-accent" :class="{'text-accent': hasKeyframe('y')}" @click="toggleKeyframe('y', getPropValue('y', 0))"><Diamond :size="10" :fill="hasKeyframe('y') ? 'currentColor' : 'none'" /></button></div>
-                <input type="number" :value="getPropValue('y', 0)" @input="(e) => setTransform('y', parseFloat(e.target.value) || 0)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-2">
-              <div>
-                <div class="flex items-center justify-between mb-1"><label class="text-[10px] text-text-secondary">Scale W</label><button class="text-text-secondary hover:text-accent" :class="{'text-accent': hasKeyframe('scaleX')}" @click="toggleKeyframe('scaleX', getPropValue('scaleX', 1))"><Diamond :size="10" :fill="hasKeyframe('scaleX') ? 'currentColor' : 'none'" /></button></div>
-                <input type="number" step="0.1" :value="getPropValue('scaleX', 1)" @input="(e) => setTransform('scaleX', parseFloat(e.target.value) || 1)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-              <div>
-                <div class="flex items-center justify-between mb-1"><label class="text-[10px] text-text-secondary">Scale H</label><button class="text-text-secondary hover:text-accent" :class="{'text-accent': hasKeyframe('scaleY')}" @click="toggleKeyframe('scaleY', getPropValue('scaleY', 1))"><Diamond :size="10" :fill="hasKeyframe('scaleY') ? 'currentColor' : 'none'" /></button></div>
-                <input type="number" step="0.1" :value="getPropValue('scaleY', 1)" @input="(e) => setTransform('scaleY', parseFloat(e.target.value) || 1)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-            </div>
-            <div class="mt-2">
-              <div class="flex items-center justify-between mb-1"><label class="text-[10px] text-text-secondary">Rotation</label><button class="text-text-secondary hover:text-accent" :class="{'text-accent': hasKeyframe('rotation')}" @click="toggleKeyframe('rotation', getPropValue('rotation', 0))"><Diamond :size="10" :fill="hasKeyframe('rotation') ? 'currentColor' : 'none'" /></button></div>
-              <div class="flex items-center gap-2">
-                <input type="range" min="-180" max="180" step="1" :value="getPropValue('rotation', 0)" @input="(e) => setTransform('rotation', parseFloat(e.target.value))" class="flex-1 accent-accent" />
-                <input type="number" :value="getPropValue('rotation', 0)" @input="(e) => setTransform('rotation', parseFloat(e.target.value) || 0)" class="w-14 bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-            </div>
-            <div class="flex items-center gap-2 mt-2">
-              <button class="px-2 py-1 rounded text-xs border" :class="selectedClip.transform.flipH ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'" @click="setTransform('flipH', !selectedClip.transform.flipH)">Flip H</button>
-              <button class="px-2 py-1 rounded text-xs border" :class="selectedClip.transform.flipV ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'" @click="setTransform('flipV', !selectedClip.transform.flipV)">Flip V</button>
-            </div>
-
-            <!-- Crop (image & video clips) -->
-            <div v-if="isVideo || isImage" class="mt-3 pt-3 border-t border-border/60">
-              <div class="flex items-center justify-between mb-2">
-                <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Crop</h4>
-                <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetCrop" title="Reset crop"><RotateCcw :size="10" /></button>
-              </div>
-              <div class="text-[9px] text-text-secondary mb-2">{{ uiStore.cropMode ? 'Drag the preview handles · Esc to finish' : 'Click the preview to crop' }}</div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-[10px] text-text-secondary">Crop X</label>
-                  <input type="number" :value="getPropValue('cropX', 0)" @input="(e) => setCrop('cropX', parseFloat(e.target.value) || 0)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="text-[10px] text-text-secondary">Crop Y</label>
-                  <input type="number" :value="getPropValue('cropY', 0)" @input="(e) => setCrop('cropY', parseFloat(e.target.value) || 0)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="text-[10px] text-text-secondary">Crop W</label>
-                  <input type="number" min="0" :value="getPropValue('cropW', 0)" @input="(e) => setCrop('cropW', Math.max(0, parseFloat(e.target.value) || 0))" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="text-[10px] text-text-secondary">Crop H</label>
-                  <input type="number" min="0" :value="getPropValue('cropH', 0)" @input="(e) => setCrop('cropH', Math.max(0, parseFloat(e.target.value) || 0))" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 mt-2 flex-wrap">
-                <button v-for="p in cropPresets" :key="p.label" class="px-2 py-1 rounded text-[10px] border transition-colors border-border text-text-secondary hover:border-accent/40" @click="applyCropPreset(p.ratio)">{{ p.label }}</button>
-              </div>
-              <div class="text-[9px] text-text-secondary mt-1.5" v-if="sourceDims.w && sourceDims.h">Source {{ sourceDims.w }}×{{ sourceDims.h }}px</div>
-            </div>
-
-            <!-- Loop (image & video media) -->
-            <div v-if="isVideo || isImage" class="mt-3 pt-3 border-t border-border/60">
-              <button class="flex items-center justify-center gap-1 px-2 py-1.5 rounded text-[11px] font-medium border transition-all w-full" :class="selectedClip.loop ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'" @click="updateClipField('loop', !selectedClip.loop)">
-                <Repeat :size="12" /> Loop Media
-              </button>
-              <div class="text-[9px] text-text-secondary mt-1.5">Repeats the source for the clip's full placed duration on export.</div>
-            </div>
-              <StickerInspector v-if="isSticker" class="block mt-3 pt-3 border-t border-border/60" />
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Quick Color (essentials only) -->
-          <div v-if="isVideo || isText">
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Quick Color</h4>
-              <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetColor" title="Reset"><RotateCcw :size="10" /></button>
-            </div>
-            <div v-for="k in [['brightness',-100,100],['contrast',-100,100],['saturation',-100,100]]" :key="k[0]">
-              <div class="flex justify-between text-[10px] text-text-secondary capitalize"><span>{{ k[0] }}</span><span class="font-mono">{{ selectedClip.color[k[0]] }}</span></div>
-              <input type="range" :min="k[1]" :max="k[2]" :value="selectedClip.color[k[0]]" @input="(e) => setColor(k[0], parseInt(e.target.value))" class="w-full accent-accent" />
-            </div>
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Quick Audio -->
-          <div v-if="isVideo || isAudio">
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Volume</h4>
-              <div class="flex items-center gap-1.5">
-                <button class="text-text-secondary hover:text-accent" :class="{'text-accent': hasKeyframe('volume')}" @click="toggleKeyframe('volume', getPropValue('volume', 1.0))"><Diamond :size="10" :fill="hasKeyframe('volume') ? 'currentColor' : 'none'" /></button>
-                <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetVolume" title="Reset"><RotateCcw :size="10" /></button>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="range" min="0" max="2" step="0.01" :value="getPropValue('volume', 1.0)" @input="(e) => updateClipField('volume', parseFloat(e.target.value))" class="flex-1 accent-accent" />
-              <input type="number" :value="Math.round(getPropValue('volume', 1.0) * 100)" :step="1" min="0" max="200" @input="(e) => updateClipField('volume', Math.max(0, Math.min(2, (parseFloat(e.target.value) || 0) / 100)))" class="w-14 bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-            </div>
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Speed & Opacity -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Speed</h4>
-              <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetSpeed" title="Reset"><RotateCcw :size="10" /></button>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="range" min="0.1" max="4" step="0.1" :value="selectedClip.speed" @input="(e) => updateClipField('speed', parseFloat(e.target.value))" class="flex-1 accent-accent" />
-              <input type="number" :value="selectedClip.speed" :step="0.1" min="0.1" @input="(e) => updateClipField('speed', parseFloat(e.target.value) || 1)" class="w-14 bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Opacity</h4>
-              <div class="flex items-center gap-1.5">
-                <button class="text-text-secondary hover:text-accent" :class="{'text-accent': hasKeyframe('opacity')}" @click="toggleKeyframe('opacity', getPropValue('opacity', 1.0))"><Diamond :size="10" :fill="hasKeyframe('opacity') ? 'currentColor' : 'none'" /></button>
-                <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetOpacity" title="Reset"><RotateCcw :size="10" /></button>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="range" min="0" max="1" step="0.01" :value="getPropValue('opacity', 1.0)" @input="(e) => updateClipField('opacity', parseFloat(e.target.value))" class="flex-1 accent-accent" />
-              <input type="number" :value="Math.round(getPropValue('opacity', 1.0) * 100)" :step="1" min="0" max="100" @input="(e) => updateClipField('opacity', Math.max(0, Math.min(1, (parseFloat(e.target.value) || 0) / 100)))" class="w-14 bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-            </div>
-          </div>
-        </template>
-
-        <!-- ======== COLOR TAB (Advanced) ======== -->
-        <template v-if="activeTab === 'color'">
-          <ColorInspector class="mb-4" />
-
-          <hr class="border-border my-3" />
-
-          <div class="flex items-center justify-between mb-1">
-            <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider font-bold">Primary Adjustments</h4>
-            <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetColor" title="Reset all"><RotateCcw :size="10" /></button>
-          </div>
-
-          <!-- Primary sliders -->
-          <div v-for="k in [
-            ['brightness',-100,100],['contrast',-100,100],['saturation',-100,100],['hue',-180,180],
-            ['temp',-100,100],['tint',-100,100],['highlights',-100,100],['shadows',-100,100],
-            ['sharpness',0,100],['vignette',0,100],['grain',0,100],['blur',0,20]
-          ]" :key="k[0]">
-            <div class="flex justify-between text-[10px] text-text-secondary capitalize"><span>{{ k[0] }}</span><span class="font-mono">{{ selectedClip.color[k[0]] }}</span></div>
-            <input type="range" :min="k[1]" :max="k[2]" :value="selectedClip.color[k[0]]" @input="(e) => setColor(k[0], parseInt(e.target.value))" class="w-full accent-accent" />
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Color Wheels (Lift / Gamma / Gain) -->
-          <div class="flex items-center justify-between mt-2 mb-2">
-            <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Color Wheels</h4>
-            <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetColorWheels" title="Reset"><RotateCcw :size="10" /></button>
-          </div>
-          <div v-for="wheel in ['lift', 'gamma', 'gain']" :key="wheel" class="mb-3">
-            <div class="text-[10px] text-text-secondary capitalize mb-1">{{ wheel }}</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <div v-for="ch in ['R','G','B']" :key="ch">
-                <label class="text-[9px] font-mono" :class="ch === 'R' ? 'text-red-400' : ch === 'G' ? 'text-green-400' : 'text-blue-400'">{{ ch }}</label>
-                <input type="range" min="-100" max="100" :value="selectedClip.color[wheel + ch]" @input="(e) => setColor(wheel + ch, parseInt(e.target.value))" class="w-full" :class="ch === 'R' ? 'accent-red-400' : ch === 'G' ? 'accent-green-400' : 'accent-blue-400'" />
-              </div>
-            </div>
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Filter Presets -->
-          <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider mt-2 mb-2">Filter Presets</h4>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button v-for="p in filterPresets" :key="p.name" class="aspect-video rounded border border-border/60 hover:border-accent transition-colors flex items-center justify-center" :style="{ background: 'linear-gradient(135deg, ' + (((p.color.temp||0) > 0 ? '#F59E0B' : (p.color.temp||0) < 0 ? '#3B82F6' : '#888')) + ', ' + (((p.color.saturation||0) < -50 ? '#888' : (p.color.saturation||0) > 50 ? '#EC4899' : '#00D4FF')) + ')' }" @click="applyPreset(p)" :title="p.name">
-              <span class="bg-bg/70 px-1 rounded text-[9px] text-text-primary">{{ p.name }}</span>
-            </button>
-          </div>
-        </template>
-
-        <!-- ======== AUDIO TAB (Advanced) ======== -->
-        <template v-if="activeTab === 'audio'">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Volume</h4>
-              <div class="flex items-center gap-1.5">
-                <button class="text-text-secondary hover:text-accent" :class="{'text-accent': hasKeyframe('volume')}" @click="toggleKeyframe('volume', getPropValue('volume', 1.0))"><Diamond :size="10" :fill="hasKeyframe('volume') ? 'currentColor' : 'none'" /></button>
-                <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetVolume" title="Reset"><RotateCcw :size="10" /></button>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="range" min="0" max="2" step="0.01" :value="getPropValue('volume', 1.0)" @input="(e) => updateClipField('volume', parseFloat(e.target.value))" class="flex-1 accent-accent" />
-              <input type="number" :value="Math.round(getPropValue('volume', 1.0) * 100)" :step="1" min="0" max="200" @input="(e) => updateClipField('volume', Math.max(0, Math.min(2, (parseFloat(e.target.value) || 0) / 100)))" class="w-16 bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-            </div>
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Speed (also relevant for audio) -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Playback Speed</h4>
-              <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetSpeed" title="Reset"><RotateCcw :size="10" /></button>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="range" min="0.1" max="4" step="0.1" :value="selectedClip.speed" @input="(e) => updateClipField('speed', parseFloat(e.target.value))" class="flex-1 accent-accent" />
-              <input type="number" :value="selectedClip.speed" :step="0.1" min="0.1" @input="(e) => updateClipField('speed', parseFloat(e.target.value) || 1)" class="w-16 bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-            </div>
-            <div class="flex gap-1.5 mt-2 flex-wrap">
-              <button v-for="sp in [0.25, 0.5, 1, 1.5, 2, 4]" :key="sp"
-                class="px-2 py-0.5 rounded text-[10px] border transition-colors"
-                :class="selectedClip.speed === sp ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary hover:border-accent/40'"
-                @click="updateClipField('speed', sp)">{{ sp }}x</button>
-            </div>
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Normalize (Loudness) -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Normalize (Loudnorm)</h4>
-            </div>
-            <div class="flex items-center gap-2">
-              <button
-                class="flex-1 px-3 py-1.5 rounded text-xs font-medium border transition-all"
-                :class="selectedClip.normalize ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary hover:border-accent/40'"
-                @click="updateClipField('normalize', !selectedClip.normalize)"
-              >
-                {{ selectedClip.normalize ? 'Enabled' : 'Disabled' }}
-              </button>
-            </div>
-            <div class="text-[9px] text-text-secondary mt-1.5">EBU R128 loudness normalization (I=-16, TP=-1.5, LRA=11)</div>
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Noise Reduction -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Noise Reduction</h4>
-            </div>
-            <div class="flex items-center gap-2">
-              <button
-                class="flex-1 px-3 py-1.5 rounded text-xs font-medium border transition-all"
-                :class="selectedClip.noiseReduction ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary hover:border-accent/40'"
-                @click="updateClipField('noiseReduction', !selectedClip.noiseReduction)"
-              >
-                {{ selectedClip.noiseReduction ? 'Enabled' : 'Disabled' }}
-              </button>
-            </div>
-            <div class="text-[9px] text-text-secondary mt-1.5">FFT-based noise reduction (afftdn, nf=-25)</div>
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Waveform -->
-          <div v-if="asset && asset.waveform && asset.waveform.length">
-            <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider mb-2">Waveform</h4>
-            <div class="h-16 flex items-center gap-px bg-bg/50 border border-border rounded p-1">
-              <div v-for="(v, i) in asset.waveform" :key="i" class="flex-1 bg-accent/60 rounded-sm" :style="{ height: Math.max(2, Math.abs(v) * 100) + '%' }" />
-            </div>
-          </div>
-
-          <hr class="border-border" />
-
-          <!-- Fade controls -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Fade</h4>
-              <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetFade" title="Reset"><RotateCcw :size="10" /></button>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[10px] text-text-secondary">Fade In (s)</label>
-                <input type="number" min="0" max="10" step="0.1" :value="selectedClip.transition?.duration || 0"
-                  @input="(e) => updateClipField('transition', { type: 'fade', duration: parseFloat(e.target.value) || 0 })"
-                  class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-              <div>
-                <label class="text-[10px] text-text-secondary">Type</label>
-                <select :value="selectedClip.transition?.type || 'none'"
-                  @change="(e) => updateClipField('transition', { type: e.target.value, duration: selectedClip.transition?.duration || 0.5 })"
-                  class="w-full bg-bg border border-border rounded px-2 py-1 text-xs">
-                  <option value="none">None</option>
-                  <option value="fade">Fade</option>
-                  <option value="dissolve">Dissolve</option>
-                  <option value="wipeleft">Wipe Left</option>
-                  <option value="wiperight">Wipe Right</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </template>
-
-        <!-- ======== TEXT TAB ======== -->
-        <template v-if="activeTab === 'text' && isText">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Content</h4>
-              <button class="p-1 rounded text-text-secondary hover:text-accent" :class="{ 'text-accent bg-accent/10': showEmoji }" @click="showEmoji = !showEmoji" title="Insert emoji"><Smile :size="12" /></button>
-            </div>
-            <textarea ref="textAreaRef" :value="selectedClip.textProps.text" @input="(e) => setTextProp('text', e.target.value)" rows="3" class="w-full bg-bg border border-border rounded px-2 py-1.5 text-sm resize-none focus:border-accent outline-none"></textarea>
-            <div v-if="showEmoji" class="mt-2 border border-border rounded-lg p-2 bg-bg/60">
-              <div class="grid grid-cols-8 gap-1">
-                <button v-for="(em, i) in commonEmojis" :key="i" class="text-base leading-none py-1 rounded hover:bg-accent/15 transition-colors" @click="insertEmoji(em)">{{ em }}</button>
-              </div>
-            </div>
-          </div>
-          <div>
-            <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider mb-2">Font</h4>
-            <select
-              :value="selectedClip.textProps.fontFamily"
-              @change="(e) => setTextProp('fontFamily', e.target.value)"
-              class="w-full bg-bg border border-border rounded px-2 py-1.5 text-[11px] text-text-primary outline-none"
-            >
-              <option v-if="fontsLoading" value="" disabled>Loading fonts…</option>
-              <option v-if="fontsError" value="" disabled>Fonts unavailable</option>
-              <option v-for="f in fontOptions" :key="f.path" :value="f.path">{{ f.family }}<template v-if="f.style"> ({{ f.style }})</template></option>
-            </select>
-            <div class="text-[9px] text-text-secondary mt-1">Exports use the selected font file path.</div>
-          </div>
-          <div>
-            <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider mb-2">Size</h4>
-            <input type="range" min="8" max="300" :value="selectedClip.textProps.fontSize" @input="(e) => setTextProp('fontSize', parseInt(e.target.value))" class="w-full accent-accent" />
-            <div class="text-[10px] text-text-secondary text-right font-mono mt-1">{{ selectedClip.textProps.fontSize }}px</div>
-          </div>
-          <div>
-            <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider mb-2">Color</h4>
-            <div class="flex items-center gap-2">
-              <input type="color" :value="selectedClip.textProps.color || '#FFFFFF'" @input="(e) => setTextProp('color', e.target.value)" class="w-10 h-8 rounded border border-border bg-transparent" />
-              <input type="text" :value="selectedClip.textProps.color || '#FFFFFF'" @input="(e) => setTextProp('color', e.target.value)" class="flex-1 bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-            </div>
-          </div>
-          <div>
-            <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider mb-2">Style</h4>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button class="px-2 py-1 rounded text-xs border" :class="selectedClip.textProps.bold ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'" @click="setTextProp('bold', !selectedClip.textProps.bold)"><b>B</b></button>
-              <button class="px-2 py-1 rounded text-xs border italic" :class="selectedClip.textProps.italic ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'" @click="setTextProp('italic', !selectedClip.textProps.italic)">I</button>
-              <button class="px-2 py-1 rounded text-xs border underline" :class="selectedClip.textProps.underline ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'" @click="setTextProp('underline', !selectedClip.textProps.underline)">U</button>
-              <button v-for="a in ['left','center','right']" :key="a" class="px-2 py-1 rounded text-xs border" :class="selectedClip.textProps.align === a ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary'" @click="setTextProp('align', a)">{{ a }}</button>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Stroke</h4>
-              <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetTextStroke" title="Reset"><RotateCcw :size="10" /></button>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[10px] text-text-secondary">Width</label>
-                <input type="number" min="0" max="20" :value="selectedClip.textProps.strokeWidth" @input="(e) => setTextProp('strokeWidth', parseInt(e.target.value) || 0)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-              <div>
-                <label class="text-[10px] text-text-secondary">Color</label>
-                <input type="color" :value="selectedClip.textProps.strokeColor || '#000000'" @input="(e) => setTextProp('strokeColor', e.target.value)" class="w-full h-7 rounded border border-border bg-transparent" />
-              </div>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Shadow</h4>
-              <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetTextShadow" title="Reset"><RotateCcw :size="10" /></button>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="text-[10px] text-text-secondary">Blur</label>
-                <input type="number" min="0" max="50" :value="selectedClip.textProps.shadowBlur" @input="(e) => setTextProp('shadowBlur', parseInt(e.target.value) || 0)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-              <div>
-                <label class="text-[10px] text-text-secondary">X</label>
-                <input type="number" :value="selectedClip.textProps.shadowOffsetX" @input="(e) => setTextProp('shadowOffsetX', parseInt(e.target.value) || 0)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-              <div>
-                <label class="text-[10px] text-text-secondary">Y</label>
-                <input type="number" :value="selectedClip.textProps.shadowOffsetY" @input="(e) => setTextProp('shadowOffsetY', parseInt(e.target.value) || 0)" class="w-full bg-bg border border-border rounded px-2 py-1 text-xs font-mono" />
-              </div>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">Animation</h4>
-              <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="setTextProp('animation', '')" title="Reset"><RotateCcw :size="10" /></button>
-            </div>
-            <select :value="selectedClip.textProps?.animation || ''" @change="(e) => setTextProp('animation', e.target.value)"
-              class="w-full bg-bg border border-border rounded px-2 py-1 text-xs mb-2">
-              <option value="">None</option>
-              <option value="fade_in">Fade In</option>
-              <option value="fade_out">Fade Out</option>
-              <option value="typewriter">Typewriter</option>
-              <option value="slide_left">Slide from Left</option>
-              <option value="slide_right">Slide from Right</option>
-              <option value="slide_top">Slide from Top</option>
-              <option value="slide_bottom">Slide from Bottom</option>
-              <option value="bounce">Bounce</option>
-              <option value="pop">Pop</option>
-              <option value="zoom_in">Zoom In</option>
-              <option value="wipe">Wipe</option>
-            </select>
-            <div :class="{ 'opacity-40 pointer-events-none': !(selectedClip.textProps?.animation) }">
-              <label class="text-[10px] text-text-secondary">Duration (s)</label>
-              <input type="range" min="0.1" max="2" step="0.1" :value="selectedClip.textProps?.animationDuration || 0.5"
-                @input="(e) => setTextProp('animationDuration', parseFloat(e.target.value))" :disabled="!(selectedClip.textProps?.animation)" class="w-full accent-accent disabled:opacity-40 disabled:pointer-events-none" />
-              <div class="text-[10px] text-text-secondary text-right font-mono mt-1">{{ (selectedClip.textProps?.animationDuration || 0.5).toFixed(1) }}s</div>
-            </div>
-          </div>
-        </template>
-
-      </div>
-    </div>
     </template>
+
     <KeyframeEasingDialog :isOpen="showEasingDialog" @close="showEasingDialog = false" />
   </div>
 </template>

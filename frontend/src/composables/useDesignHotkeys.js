@@ -30,6 +30,17 @@ export function useDesignHotkeys() {
     const designStore = useDesignStore()
     const designHistory = useDesignHistoryStore()
 
+    // Bookmarks own Ctrl+1..9 / Ctrl+Shift+1..9. This must run before the
+    // switch, which used to consume Ctrl+1 for "zoom = 1".
+    const bookmarkMatch = combo.match(/^ctrl(\+shift)?\+([1-9])$/)
+    if (bookmarkMatch) {
+      e.preventDefault()
+      const slot = parseInt(bookmarkMatch[2])
+      if (bookmarkMatch[1]) designStore.loadBookmark(slot)
+      else designStore.saveBookmark(slot)
+      return
+    }
+
     switch (combo) {
       // Undo / Redo
       case 'ctrl+z':
@@ -99,18 +110,19 @@ export function useDesignHotkeys() {
         e.preventDefault()
         designStore.zoomOut()
         break
-      case 'ctrl+1':
-        e.preventDefault()
-        designStore.zoom = 1
-        designStore.panX = 0
-        designStore.panY = 0
-        break
 
       // Deselect
       case 'escape':
         e.preventDefault()
-        designStore.selectedNodeId = null
-        designStore.selectedConnectionId = null
+        designStore.clearSelection()
+        break
+      case 'f2':
+        if (designStore.selectedNodeId) {
+          e.preventDefault()
+          const node = designStore.nodes.find(n => n.id === designStore.selectedNodeId)
+          const name = prompt('Rename node:', node?.label || '')
+          if (name) designStore.renameNode(designStore.selectedNodeId, name.trim())
+        }
         break
 
       // Toggle snap
@@ -123,7 +135,7 @@ export function useDesignHotkeys() {
       // Play/Pause
       case ' ':
         e.preventDefault()
-        // Dispatch to DesignWorkspace play toggle
+        // Dispatch to StudioWorkspace play toggle
         window.dispatchEvent(new CustomEvent('design:togglePlay'))
         break
 
@@ -159,20 +171,6 @@ export function useDesignHotkeys() {
         }
         break
 
-      // Bookmarks (Ctrl+1-9 save, Ctrl+Shift+1-9 load)
-      default: {
-        const bookmarkMatch = combo.match(/^ctrl(\+shift)?\+([1-9])$/)
-        if (bookmarkMatch) {
-          e.preventDefault()
-          const slot = parseInt(bookmarkMatch[2])
-          if (bookmarkMatch[1]) {
-            designStore.loadBookmark(slot)
-          } else {
-            designStore.saveBookmark(slot)
-          }
-        }
-        break
-      }
     }
   }
 

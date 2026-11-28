@@ -189,20 +189,18 @@ function fmtDur(seconds) {
       <button
         v-for="f in filters"
         :key="f.id"
-        class="px-2 py-0.5 rounded-full text-[10px] border transition-colors"
-        :class="filter === f.id
-          ? 'border-accent bg-accent/10 text-accent'
-          : 'border-border text-text-secondary hover:text-text-primary'"
+        class="ins-chip"
+        :class="filter === f.id ? 'is-active' : ''"
         @click="filter = f.id"
       >
         {{ f.label }}
       </button>
       <div class="flex-1" />
       <button
-        class="flex items-center gap-1 px-2 py-1 rounded text-[10px] bg-accent/10 text-accent hover:bg-accent/20 transition-colors"
+        class="ins-chip is-active flex items-center gap-1"
         @click="pickAndImport"
         :disabled="isImporting"
-        title="Import media"
+        title="Import media" aria-label="Import media"
       >
         <Plus :size="10" /> Import
       </button>
@@ -212,13 +210,13 @@ function fmtDur(seconds) {
       v-if="filteredAssets.length === 0"
       class="flex-1 flex flex-col items-center justify-center px-4 py-6 text-center"
     >
-      <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center mb-3">
+      <div class="w-12 h-12 rounded-md border border-accent/25 bg-accent/10 flex items-center justify-center mb-3">
         <Upload :size="20" class="text-accent" />
       </div>
       <div class="text-sm text-text-primary mb-1">Import media to get started</div>
       <div class="text-[11px] text-text-secondary mb-3">MP4, MOV, MKV, WebM, MP3, WAV, PNG, JPG</div>
       <button
-        class="px-3 py-1.5 rounded bg-accent text-bg text-xs font-medium hover:bg-accent-hover transition-colors"
+        class="px-3 py-1.5 rounded-md bg-accent text-surface-app text-xs font-semibold hover:bg-accent-hover transition-colors"
         @click="pickAndImport"
         :disabled="isImporting"
       >
@@ -231,7 +229,7 @@ function fmtDur(seconds) {
         <div
           v-for="asset in filteredAssets"
           :key="asset.id"
-          class="group rounded bg-bg/60 border border-border/60 overflow-hidden hover:border-accent/50 transition-colors cursor-grab active:cursor-grabbing"
+          class="group rounded-md bg-surface-app border border-white/10 overflow-hidden hover:border-accent/40 transition-colors cursor-grab active:cursor-grabbing"
           :class="{ 'opacity-50': draggingAssetId === asset.id }"
           draggable="true"
           @dragstart="(e) => startDragAsset(e, asset)"
@@ -246,10 +244,10 @@ function fmtDur(seconds) {
               :alt="fileName(asset.path)"
             />
             <component v-else :is="assetIcon(asset.type)" :size="22" class="text-text-secondary" />
-            <div v-if="asset.duration" class="absolute bottom-1 right-1 text-[9px] bg-bg/85 px-1 py-0.5 rounded text-text-secondary font-mono">
+            <div v-if="asset.duration" class="ins-kbd absolute bottom-1 right-1 bg-surface-app/85">
               {{ fmtDur(asset.duration) }}
             </div>
-            <div class="absolute top-1 left-1 text-[9px] bg-bg/85 px-1 py-0.5 rounded uppercase text-text-secondary">
+            <div class="ins-kbd absolute top-1 left-1 uppercase bg-surface-app/85">
               {{ asset.type }}
             </div>
             <div class="absolute inset-0 bg-accent/0 group-hover:bg-accent/10 transition-colors flex items-center justify-center pointer-events-none">
@@ -259,9 +257,9 @@ function fmtDur(seconds) {
           <div class="px-1.5 py-1 flex items-center gap-1">
             <span class="text-[10px] text-text-primary truncate flex-1" :title="fileName(asset.path)">{{ fileName(asset.path) }}</span>
             <button
-              class="p-0.5 rounded text-text-secondary hover:text-red-400 hover:bg-border transition-colors opacity-0 group-hover:opacity-100"
+              class="p-0.5 rounded-sm text-ink-faint hover:text-danger hover:bg-danger/10 transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               @click.stop="removeAsset(asset.id)"
-              title="Remove"
+              title="Remove" aria-label="Remove asset"
             >
               <X :size="9" />
             </button>

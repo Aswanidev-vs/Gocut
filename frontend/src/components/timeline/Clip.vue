@@ -282,7 +282,7 @@ const volumeEnvPoints = computed(() => {
     <Teleport to="body">
       <div
         v-if="showMenu"
-        class="fixed z-50 min-w-40 bg-bg border border-border rounded-lg shadow-xl py-1 text-xs"
+        class="fixed z-50 min-w-40 bg-bg border border-white/10 rounded-lg shadow-xl py-1 text-xs"
         :style="{ left: menuX + 'px', top: menuY + 'px' }"
         @click.stop
       >
@@ -294,7 +294,7 @@ const volumeEnvPoints = computed(() => {
           <span>Duplicate</span>
           <span class="text-text-secondary text-[10px]">Ctrl+D</span>
         </button>
-        <div class="h-px bg-border my-1" />
+        <div class="h-px bg-white/10 my-1" />
         <button class="w-full text-left px-3 py-1.5 hover:bg-accent/10 text-text-primary flex items-center justify-between" @click="setSpeed(0.5)">
           <span>Half Speed</span>
           <span class="text-text-secondary text-[10px]">J</span>
@@ -303,7 +303,7 @@ const volumeEnvPoints = computed(() => {
           <span>Double Speed</span>
           <span class="text-text-secondary text-[10px]">L</span>
         </button>
-        <div class="h-px bg-border my-1" />
+        <div class="h-px bg-white/10 my-1" />
         <button class="w-full text-left px-3 py-1.5 hover:bg-red-500/10 text-red-400 flex items-center justify-between" @click="deleteClip">
           <span>Delete</span>
           <span class="text-text-secondary text-[10px]">Del</span>

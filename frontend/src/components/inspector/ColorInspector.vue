@@ -417,35 +417,29 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col h-auto gap-4">
+  <div class="flex flex-col gap-2.5">
     <!-- Curves section -->
-    <div class="flex flex-col">
-      <div class="flex items-center justify-between mb-2">
-        <div class="text-xs font-semibold text-text-secondary">Curves</div>
+    <section class="ins-card">
+      <div class="ins-card-head">
+        <span class="ins-card-title">Curves</span>
         <div class="flex items-center gap-1">
-          <button class="p-1 rounded hover:bg-border text-text-secondary hover:text-text-primary" @click="addPoint" title="Add point">
-            <Plus :size="14" />
-          </button>
-          <button class="p-1 rounded hover:bg-border text-text-secondary hover:text-text-primary" @click="removePoint" title="Remove point">
-            <Minus :size="14" />
-          </button>
-          <button class="p-1 rounded hover:bg-border text-text-secondary hover:text-text-primary" @click="resetCurves" title="Reset">
-            <RotateCcw :size="14" />
-          </button>
+          <button class="ins-icon-btn" @click="addPoint" title="Add point" aria-label="Add curve point"><Plus :size="13" /></button>
+          <button class="ins-icon-btn" @click="removePoint" title="Remove point" aria-label="Remove curve point"><Minus :size="13" /></button>
+          <button class="ins-icon-btn" @click="resetCurves" title="Reset curves" aria-label="Reset curves"><RotateCcw :size="13" /></button>
         </div>
       </div>
       <div class="flex items-center gap-2 mb-2">
         <button
           v-for="ch in channelLabels"
           :key="ch"
-          class="text-[10px] px-2 py-0.5 rounded border transition-colors"
-          :class="selectedChannel === ch ? 'border-accent text-accent bg-accent/10' : 'border-border text-text-secondary hover:text-text-primary'"
+          class="ins-chip uppercase"
+          :class="selectedChannel === ch ? 'is-active' : ''"
           @click="selectedChannel = ch"
         >
           {{ ch.toUpperCase() }}
         </button>
       </div>
-      <div class="flex items-center justify-center bg-bg border border-border rounded p-1">
+      <div class="flex items-center justify-center bg-bg border border-white/10 rounded p-1">
         <canvas
           ref="canvasRef"
           :width="canvasSize.w"
@@ -458,25 +452,23 @@ onMounted(() => {
           @mouseleave="onMouseUp"
         />
       </div>
-    </div>
+    </section>
 
     <!-- 3D LUT Section -->
-    <div class="flex flex-col">
-      <div class="flex items-center justify-between mb-2">
-        <div class="text-xs font-semibold text-text-secondary flex items-center gap-1">
-          <FileText :size="14" class="text-accent" />
-          3D LUT Profile (.cube)
-        </div>
+    <section class="ins-card">
+      <div class="ins-card-head">
+        <span class="ins-card-title flex items-center gap-1.5"><FileText :size="12" class="text-accent" /> 3D LUT profile</span>
+        <span class="ins-eyebrow">.cube</span>
       </div>
       <div v-if="!lutPath" class="flex items-center">
         <button
-          class="flex items-center justify-center gap-1.5 text-xs px-3 py-1.5 rounded border border-dashed border-border hover:border-accent text-text-secondary hover:text-text-primary hover:bg-border/40 transition-colors w-full"
+          class="flex items-center justify-center gap-1.5 text-xs px-3 py-1.5 rounded border border-dashed border-white/10 hover:border-accent text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors w-full"
           @click="importLut"
         >
           <Upload :size="12" /> Import 3D LUT (.cube)
         </button>
       </div>
-      <div v-else class="flex items-center justify-between bg-bg/80 border border-border rounded px-2.5 py-1.5">
+      <div v-else class="flex items-center justify-between bg-bg/80 border border-white/10 rounded px-2.5 py-1.5">
         <div class="flex items-center gap-1.5 min-w-0">
           <FileText :size="12" class="text-accent shrink-0" />
           <div class="flex flex-col min-w-0">
@@ -485,23 +477,24 @@ onMounted(() => {
           </div>
         </div>
         <button
-          class="text-[10px] px-2 py-0.5 rounded border border-border text-text-secondary hover:text-danger hover:border-danger transition-colors shrink-0"
+          class="text-[10px] px-2 py-0.5 rounded border border-white/10 text-text-secondary hover:text-danger hover:border-danger transition-colors shrink-0"
           @click="clearLut"
         >
           Clear
         </button>
       </div>
-    </div>
+    </section>
 
     <!-- Chroma Key Section -->
-    <div class="flex flex-col">
-      <div class="flex items-center justify-between mb-2">
-        <div class="text-xs font-semibold text-text-secondary">Chroma Key</div>
+    <section class="ins-card">
+      <div class="ins-card-head">
+        <span class="ins-card-title">Chroma key</span>
+        <span class="ins-eyebrow">keyer</span>
       </div>
       <div class="flex items-center gap-2 mb-2">
         <button
           v-if="!chromaKeyColor"
-          class="text-xs px-3 py-1.5 rounded border border-border text-text-secondary hover:text-text-primary hover:bg-border transition-colors w-full"
+          class="text-xs px-3 py-1.5 rounded border border-white/10 text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors w-full"
           @click="updateChromaKey('chromaKeyColor', '#00ff00')"
         >
           Enable Chroma Key
@@ -511,10 +504,10 @@ onMounted(() => {
             type="color"
             :value="chromaKeyColor"
             @input="updateChromaKey('chromaKeyColor', $event.target.value)"
-            class="w-8 h-8 rounded cursor-pointer border border-border p-0"
+            class="w-8 h-8 rounded cursor-pointer border border-white/10 p-0"
           />
           <button
-            class="text-[10px] px-2 py-1 rounded border border-border text-text-secondary hover:text-text-primary"
+            class="text-[10px] px-2 py-1 rounded border border-white/10 text-text-secondary hover:text-text-primary"
             @click="updateChromaKey('chromaKeyColor', '')"
           >
             Clear
@@ -532,7 +525,7 @@ onMounted(() => {
             min="0.01" max="1.0" step="0.01"
             :value="chromaKeySimilarity"
             @input="updateChromaKey('chromaKeySimilarity', parseFloat($event.target.value))"
-            class="w-full accent-accent"
+            class="ins-range"
           />
         </div>
         <div>
@@ -545,21 +538,18 @@ onMounted(() => {
             min="0.0" max="1.0" step="0.01"
             :value="chromaKeyBlend"
             @input="updateChromaKey('chromaKeyBlend', parseFloat($event.target.value))"
-            class="w-full accent-accent"
+            class="ins-range"
           />
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- Histogram Section -->
-    <div class="flex flex-col">
-      <div class="flex items-center justify-between mb-2">
-        <div class="text-xs font-semibold text-text-secondary flex items-center gap-1">
-          <BarChart2 :size="14" class="text-accent" />
-          Real-time Histogram
-        </div>
+    <section class="ins-card">
+      <div class="ins-card-head">
+        <span class="ins-card-title flex items-center gap-1.5"><BarChart2 :size="12" class="text-accent" /> Real-time histogram</span>
         <button
-          class="text-[10px] px-1.5 py-0.5 rounded border border-border text-text-secondary hover:text-text-primary"
+          class="ins-chip"
           @click="showHistogram = !showHistogram"
         >
           {{ showHistogram ? 'Hide' : 'Show' }}
@@ -568,7 +558,7 @@ onMounted(() => {
       
       <div
         v-show="showHistogram"
-        class="flex items-center justify-center bg-bg/80 border border-border rounded p-2 relative h-32 overflow-hidden"
+        class="flex items-center justify-center bg-bg/80 border border-white/10 rounded p-2 relative h-32 overflow-hidden"
       >
         <canvas
           ref="histogramCanvasRef"
@@ -583,6 +573,6 @@ onMounted(() => {
           Import media / play timeline to analyze colors
         </div>
       </div>
-    </div>
+    </section>
   </div>
 </template>

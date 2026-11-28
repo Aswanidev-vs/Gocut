@@ -1,14 +1,14 @@
 <template>
   <div v-if="uiStore.isSettingsDialogOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm" @click.self="close">
-    <div class="w-[600px] h-[400px] bg-panel border border-border rounded-md shadow-2xl flex overflow-hidden">
+    <div class="w-[600px] h-[400px] bg-panel border border-white/10 rounded-md shadow-2xl flex overflow-hidden">
       
       <!-- Sidebar -->
-      <div class="w-48 border-r border-border bg-bg/50 p-4">
+      <div class="w-48 border-r border-white/10 bg-bg/50 p-4">
         <h3 class="text-sm font-semibold text-text-primary mb-4">Settings</h3>
         <div class="flex flex-col gap-1">
           <button 
             class="px-3 py-2 text-sm text-left rounded transition-colors"
-            :class="activeTab === 'shortcuts' ? 'bg-accent/10 text-accent font-medium' : 'text-text-secondary hover:bg-border/50'"
+            :class="activeTab === 'shortcuts' ? 'bg-accent/10 text-accent font-medium' : 'text-text-secondary hover:bg-white/12'"
             @click="activeTab = 'shortcuts'"
           >
             Keyboard Shortcuts
@@ -18,11 +18,11 @@
 
       <!-- Main Content -->
       <div class="flex-1 flex flex-col">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-border">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
           <h2 class="text-lg font-medium text-text-primary">
             {{ activeTab === 'shortcuts' ? 'Keyboard Shortcuts' : 'Settings' }}
           </h2>
-          <button class="p-1 rounded hover:bg-border text-text-secondary transition-colors" @click="close">
+          <button class="p-1 rounded hover:bg-white/10 text-text-secondary transition-colors" @click="close">
             <X :size="16" />
           </button>
         </div>
@@ -35,11 +35,11 @@
               <button class="text-xs text-accent hover:underline" @click="settings.resetToDefaults">Reset to Defaults</button>
             </div>
 
-            <div v-for="(label, action) in actionLabels" :key="action" class="flex items-center justify-between py-2 border-b border-border/50">
+            <div v-for="(label, action) in actionLabels" :key="action" class="flex items-center justify-between py-2 border-b border-white/16">
               <span class="text-sm text-text-primary">{{ label }}</span>
               <button 
                 class="px-3 py-1.5 min-w-[80px] rounded text-xs font-mono border transition-colors"
-                :class="recordingAction === action ? 'bg-accent text-bg border-accent animate-pulse' : 'bg-bg border-border text-text-secondary hover:border-text-secondary'"
+                :class="recordingAction === action ? 'bg-accent text-bg border-accent animate-pulse' : 'bg-bg border-white/10 text-text-secondary hover:border-text-secondary'"
                 @click="startRecording(action)"
               >
                 {{ recordingAction === action ? 'Press keys...' : formatCombo(settings.shortcuts[action]) }}

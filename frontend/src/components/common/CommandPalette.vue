@@ -2,8 +2,8 @@
   <Teleport to="body">
     <div v-if="open" class="fixed inset-0 z-[100] flex items-start justify-center pt-[12vh]">
       <div class="absolute inset-0 bg-surface-well/70 backdrop-blur-sm" @click="close" />
-      <div class="relative w-full max-w-xl bg-surface-panel border border-line rounded-lg shadow-2xl overflow-hidden">
-        <div class="flex items-center gap-2 px-3 py-2 border-b border-line">
+      <div class="relative w-full max-w-xl bg-surface-panel border border-white/10 rounded-lg shadow-2xl overflow-hidden">
+        <div class="flex items-center gap-2 px-3 py-2 border-b border-white/10">
           <input
             ref="inputRef"
             v-model="query"
@@ -15,7 +15,7 @@
             @keydown.down.prevent="move(1)"
             @keydown.up.prevent="move(-1)"
           />
-          <kbd class="text-[10px] text-text-muted bg-surface-raised border border-line px-1.5 py-0.5 rounded font-jetbrains-mono">Esc</kbd>
+          <kbd class="text-[10px] text-text-muted bg-surface-raised border border-white/10 px-1.5 py-0.5 rounded font-jetbrains-mono">Esc</kbd>
         </div>
         <div class="max-h-80 overflow-y-auto py-1">
           <button
@@ -57,7 +57,7 @@ const inputRef = ref(null)
 
 const commands = [
   { id: 'new-project', label: 'New Project', hint: 'Ctrl+N', run: () => uiStore.isNewProjectDialogOpen = true },
-  { id: 'open-project', label: 'Open Project', hint: 'Ctrl+O', run: async () => { /* handled by TopBar */ } },
+  { id: 'open-project', label: 'Open Project', hint: 'Ctrl+O', run: () => window.dispatchEvent(new CustomEvent('shortcut:openProject')) },
   { id: 'save', label: 'Save Project', hint: 'Ctrl+S', run: () => projectStore.saveProject() },
   { id: 'export', label: 'Export', hint: 'Ctrl+E', run: () => uiStore.isExportDialogOpen = true },
   { id: 'settings', label: 'Settings', run: () => uiStore.isSettingsDialogOpen = true },
