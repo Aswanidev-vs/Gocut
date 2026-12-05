@@ -7,7 +7,7 @@ import { nodeEvaluators } from '../../engine/nodeEvaluators'
 
 const props = defineProps({
   playheadTime: { type: Number, default: 0 },
-  safeFrames: { type: Boolean, default: false },
+  safeFrames: { type: Boolean, default: true },
 })
 
 const designStore = useDesignStore()

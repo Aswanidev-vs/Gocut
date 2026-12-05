@@ -135,7 +135,7 @@ export function useDesignHotkeys() {
       // Play/Pause
       case ' ':
         e.preventDefault()
-        // Dispatch to StudioWorkspace play toggle
+        // Dispatch to FusionWorkspace play toggle
         window.dispatchEvent(new CustomEvent('design:togglePlay'))
         break
 

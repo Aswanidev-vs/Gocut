@@ -20,7 +20,8 @@ import NewProjectDialog from './components/common/NewProjectDialog.vue'
 import ExportDialog from './components/export/ExportDialog.vue'
 import CommandPalette from './components/common/CommandPalette.vue'
 import ToastContainer from './components/common/ToastContainer.vue'
-import StudioWorkspace from './components/studio/StudioWorkspace.vue'
+import FusionWorkspace from './components/fusion/FusionWorkspace.vue'
+import ColorWorkspace from './components/color/ColorWorkspace.vue'
 
 const projectStore = useProjectStore()
 const uiStore = useUiStore()
@@ -310,15 +311,14 @@ function stopDrag() {
       <div class="flex-1 flex overflow-hidden">
         <!-- Design owns its own library rail; showing the media panel here as
              well gave new users two competing left-hand tool lists. -->
-        <template v-if="uiStore.activeWorkspace !== 'design'">
+        <template v-if="uiStore.activeWorkspace === 'edit' || uiStore.activeWorkspace === 'audio'">
           <LeftPanel :style="{ width: leftWidth + 'px' }" />
           <div class="w-1.5 cursor-col-resize hover:bg-accent/50 active:bg-accent/80 z-20 transition-colors" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'left')" />
         </template>
 
         <div class="flex-1 flex flex-col overflow-hidden bg-bg">
-          <template v-if="uiStore.activeWorkspace === 'design'">
-            <StudioWorkspace class="flex-1" />
-          </template>
+          <FusionWorkspace v-if="uiStore.activeWorkspace === 'design'" class="flex-1" />
+          <ColorWorkspace v-else-if="uiStore.activeWorkspace === 'color'" class="flex-1" />
           <template v-else>
             <PreviewPlayer class="flex-1" />
             <div class="h-1.5 cursor-row-resize hover:bg-accent/50 active:bg-accent/80 z-20 transition-colors" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'bottom')" />
@@ -326,7 +326,7 @@ function stopDrag() {
           </template>
         </div>
 
-        <template v-if="uiStore.activeWorkspace !== 'design'">
+        <template v-if="uiStore.activeWorkspace === 'edit' || uiStore.activeWorkspace === 'audio'">
           <div class="w-1.5 cursor-col-resize hover:bg-accent/50 active:bg-accent/80 z-20 transition-colors" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'right')" />
           <RightPanel :style="{ width: rightWidth + 'px' }" />
         </template>
@@ -350,7 +350,7 @@ function stopDrag() {
         </div>
         <div class="flex-1" />
         <span class="text-[9px] font-jetbrains-mono text-ink-faint hidden md:inline">
-          {{ uiStore.activeWorkspace === 'design' ? 'Fusion-style compositing' : 'Editing suite' }}
+          {{ uiStore.activeWorkspace === 'design' ? 'Node compositing' : uiStore.activeWorkspace === 'color' ? 'Primary grade and scopes' : 'Editing suite' }}
         </span>
       </div>
     </div>
