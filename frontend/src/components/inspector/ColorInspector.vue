@@ -419,7 +419,7 @@ onMounted(() => {
 <template>
   <div class="flex flex-col gap-2.5">
     <!-- Curves section -->
-    <section class="ins-card">
+    <section id="grade-curves" class="ins-card">
       <div class="ins-card-head">
         <span class="ins-card-title">Curves</span>
         <div class="flex items-center gap-1">
@@ -455,7 +455,7 @@ onMounted(() => {
     </section>
 
     <!-- 3D LUT Section -->
-    <section class="ins-card">
+    <section id="grade-lut" class="ins-card">
       <div class="ins-card-head">
         <span class="ins-card-title flex items-center gap-1.5"><FileText :size="12" class="text-accent" /> 3D LUT profile</span>
         <span class="ins-eyebrow">.cube</span>
@@ -486,7 +486,7 @@ onMounted(() => {
     </section>
 
     <!-- Chroma Key Section -->
-    <section class="ins-card">
+    <section id="grade-chroma" class="ins-card">
       <div class="ins-card-head">
         <span class="ins-card-title">Chroma key</span>
         <span class="ins-eyebrow">keyer</span>
@@ -545,7 +545,7 @@ onMounted(() => {
     </section>
 
     <!-- Histogram Section -->
-    <section class="ins-card">
+    <section id="grade-histogram" class="ins-card">
       <div class="ins-card-head">
         <span class="ins-card-title flex items-center gap-1.5"><BarChart2 :size="12" class="text-accent" /> Real-time histogram</span>
         <button

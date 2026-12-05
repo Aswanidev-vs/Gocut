@@ -7,7 +7,7 @@ import { nodeEvaluators } from '../../engine/nodeEvaluators'
 
 const props = defineProps({
   playheadTime: { type: Number, default: 0 },
-  safeFrames: { type: Boolean, default: false },
+  safeFrames: { type: Boolean, default: true },
 })
 
 const designStore = useDesignStore()
@@ -371,7 +371,7 @@ onUnmounted(() => { generation++; if (frameId) cancelAnimationFrame(frameId) })
 
 <template>
   <div class="h-full flex flex-col items-center justify-center min-h-0 min-w-0">
-    <div class="w-full max-w-full max-h-full aspect-video bg-surface-well border border-white/10 rounded-sm overflow-hidden flex flex-col shadow-xl shadow-black/30">
+    <div class="w-full max-w-full max-h-full aspect-video bg-surface-well border border-white/10 rounded-lg overflow-hidden flex flex-col shadow-xl shadow-black/30">
       <div class="h-7 flex-shrink-0 flex items-center justify-between px-2.5 bg-surface-panel border-b border-white/10">
         <div class="flex items-center gap-2 min-w-0">
           <span class="ins-kbd">Output</span>

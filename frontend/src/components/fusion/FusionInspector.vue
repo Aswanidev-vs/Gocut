@@ -57,14 +57,20 @@ function isDefault(p) {
   <div class="h-full flex flex-col overflow-hidden">
     <div class="h-9 flex-shrink-0 flex items-center justify-between px-3 bg-surface-raised border-b border-white/10">
       <span class="ins-eyebrow">Parameters</span>
-      <span v-if="node" class="ins-kbd">{{ type?.label }}</span>
+      <div v-if="node" class="flex items-center gap-1">
+        <button type="button" class="ins-chip !px-1.5 !py-0.5" :class="designStore.viewer1NodeId === node.id ? 'is-active' : ''"
+          title="Send to viewer A" aria-label="Send to viewer A" @click="designStore.setViewer1(node.id)">A</button>
+        <button type="button" class="ins-chip !px-1.5 !py-0.5" :class="designStore.viewer2NodeId === node.id ? 'is-active' : ''"
+          title="Send to viewer B" aria-label="Send to viewer B" @click="designStore.setViewer2(node.id)">B</button>
+        <span class="ins-kbd">{{ type?.label }}</span>
+      </div>
     </div>
 
     <div v-if="!node" class="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
-      <div class="w-12 h-12 rounded-md border border-white/10 bg-surface-well flex items-center justify-center text-ink-faint">
+      <div class="w-12 h-12 rounded-lg border border-white/10 bg-surface-well flex items-center justify-center text-ink-faint">
         <Diamond :size="20" />
       </div>
-      <div class="text-xs text-ink-dim">Select a layer to tune it.</div>
+      <div class="text-xs text-ink-dim">Select a node to tune it.</div>
       <div class="ins-hint">Its animated properties appear as diamonds below.</div>
     </div>
 
