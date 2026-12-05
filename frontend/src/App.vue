@@ -338,7 +338,7 @@ function stopDrag() {
           <button
             v-for="ws in WORKSPACES" :key="ws.id" type="button" role="tab"
             :title="ws.hint" :aria-selected="uiStore.activeWorkspace === ws.id"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-medium transition-colors"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-medium transition-colors"
             :class="uiStore.activeWorkspace === ws.id
               ? 'bg-accent/10 text-accent border border-accent/30'
               : 'text-ink-dim hover:text-ink hover:bg-white/10 border border-transparent'"

@@ -287,7 +287,7 @@ onUnmounted(() => {
     <canvas ref="canvasRef" class="w-full h-full cursor-crosshair" aria-label="Node graph"
       @mousedown="onDown" @mousemove="onMove" @mouseup="onUp" @mouseleave="onUp"
       @wheel.prevent="onWheel" @dblclick="onDblClick" @contextmenu="onContext" />
-    <div v-if="menu" class="fixed z-50 min-w-36 rounded-sm border border-white/10 bg-surface-panel py-1 shadow-xl"
+    <div v-if="menu" class="fixed z-50 min-w-36 rounded-md border border-white/10 bg-surface-panel py-1 shadow-xl"
       :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @mousedown.stop>
       <template v-if="menu.node">
         <button type="button" class="w-full flex items-center gap-2 px-3 py-1.5 text-[11px] text-ink hover:bg-white/10" @click="menuAction('visible')">

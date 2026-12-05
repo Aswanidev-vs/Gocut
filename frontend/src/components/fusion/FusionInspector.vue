@@ -67,7 +67,7 @@ function isDefault(p) {
     </div>
 
     <div v-if="!node" class="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
-      <div class="w-12 h-12 rounded-md border border-white/10 bg-surface-well flex items-center justify-center text-ink-faint">
+      <div class="w-12 h-12 rounded-lg border border-white/10 bg-surface-well flex items-center justify-center text-ink-faint">
         <Diamond :size="20" />
       </div>
       <div class="text-xs text-ink-dim">Select a node to tune it.</div>

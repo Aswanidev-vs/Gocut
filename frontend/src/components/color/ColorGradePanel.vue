@@ -92,7 +92,7 @@ function setBulk(values) {
         <div class="ins-card-head"><span class="ins-card-title">Looks</span><span class="ins-eyebrow">{{ presets.length }}</span></div>
         <div class="grid grid-cols-4 gap-1.5">
           <button v-for="p in presets" :key="p.name" type="button" class="ins-preset flex items-center justify-center" @click="apply(p)">
-            <span class="px-1 rounded-sm bg-surface-app/75 text-[9px]">{{ p.name }}</span>
+            <span class="px-1 rounded-md bg-surface-app/75 text-[9px]">{{ p.name }}</span>
           </button>
         </div>
       </section>

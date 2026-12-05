@@ -49,9 +49,9 @@ function enabled(id) {
       </div>
       <div class="space-y-1">
         <button v-for="(node, i) in nodes" :key="node.id" type="button"
-          class="w-full flex items-center gap-2 px-2 py-2 rounded-sm border border-white/10 hover:border-accent/40 text-left transition-colors"
+          class="w-full flex items-center gap-2 px-2 py-2 rounded-md border border-white/10 hover:border-accent/40 text-left transition-colors"
           @click="focus(node.id)">
-          <span class="w-5 h-5 rounded-sm border border-white/10 grid place-items-center text-[9px] font-jetbrains-mono text-ink-faint flex-shrink-0">{{ i + 1 }}</span>
+          <span class="w-5 h-5 rounded-md border border-white/10 grid place-items-center text-[9px] font-jetbrains-mono text-ink-faint flex-shrink-0">{{ i + 1 }}</span>
           <span class="flex-1 min-w-0">
             <span class="block text-[11px] text-ink">{{ node.label }}</span>
             <span class="block text-[10px] text-ink-faint truncate">{{ node.note }}</span>

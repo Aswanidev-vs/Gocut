@@ -52,7 +52,7 @@ defineExpose({ focusSearch })
       <div class="relative">
         <Search :size="13" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
         <input ref="searchRef" v-model="search" type="search" placeholder="Find a move or node" aria-label="Find a move or node"
-          class="w-full bg-surface-well border border-white/10 rounded-sm pl-8 pr-2.5 py-2 text-[11px] text-ink outline-none focus:border-accent placeholder:text-ink-faint" />
+          class="w-full bg-surface-well border border-white/10 rounded-md pl-8 pr-2.5 py-2 text-[11px] text-ink outline-none focus:border-accent placeholder:text-ink-faint" />
       </div>
     </div>
 
@@ -69,7 +69,7 @@ defineExpose({ focusSearch })
           </button>
           <div v-show="openGroups.has(group.name)" class="space-y-px">
             <button v-for="r in group.items" :key="r.id" type="button"
-              class="w-full text-left px-2 py-1.5 rounded-sm border-l-2 border-transparent hover:border-accent hover:bg-white/5 group"
+              class="w-full text-left px-2 py-1.5 rounded-md border-l-2 border-transparent hover:border-accent hover:bg-white/5 group"
               @click="emit('recipe', r.id)">
               <span class="block text-[11px] text-ink group-hover:text-accent">{{ r.name }}</span>
               <span class="block text-[10px] text-ink-faint leading-snug">{{ r.blurb }}</span>
@@ -90,7 +90,7 @@ defineExpose({ focusSearch })
             <div class="ins-eyebrow mb-1">{{ cat }}</div>
             <div class="grid grid-cols-2 gap-1">
               <button v-for="item in items" :key="item.type" type="button"
-                class="flex items-center gap-1.5 px-1.5 py-1 rounded-sm border border-white/10 hover:border-accent/40 text-left"
+                class="flex items-center gap-1.5 px-1.5 py-1 rounded-md border border-white/10 hover:border-accent/40 text-left"
                 :title="`Add ${item.label}`" @click="designStore.addNode(item.type)">
                 <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :style="{ background: item.col }" />
                 <span class="text-[10px] text-ink truncate">{{ item.label }}</span>
@@ -106,7 +106,7 @@ defineExpose({ focusSearch })
         </div>
         <div class="space-y-1">
           <div v-for="node in layers" :key="node.id"
-            class="group flex items-center gap-1.5 px-2 py-1.5 rounded-sm border border-white/10 cursor-pointer"
+            class="group flex items-center gap-1.5 px-2 py-1.5 rounded-md border border-white/10 cursor-pointer"
             :class="designStore.selectedNodeId === node.id ? 'border-accent/30 bg-accent/10' : 'hover:bg-white/5'"
             @click="designStore.toggleNodeSelection(node.id)">
             <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :style="{ background: getNodeType(node.type)?.color }" />
@@ -128,7 +128,7 @@ defineExpose({ focusSearch })
         </button>
         <div v-show="showLooks" class="px-3 pb-3 space-y-px">
           <div class="ins-hint mb-2">Inserts after the selected node.</div>
-          <button v-for="look in looks" :key="look.id" type="button" class="w-full text-left px-2 py-1.5 rounded-sm hover:bg-white/5 group" @click="runLook(look)">
+          <button v-for="look in looks" :key="look.id" type="button" class="w-full text-left px-2 py-1.5 rounded-md hover:bg-white/5 group" @click="runLook(look)">
             <span class="block text-[11px] text-ink group-hover:text-signal">{{ look.name }}</span>
             <span class="block text-[10px] text-ink-faint">{{ look.blurb }}</span>
           </button>

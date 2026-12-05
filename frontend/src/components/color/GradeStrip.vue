@@ -35,7 +35,7 @@ function select(clip) {
     <div class="flex-1 overflow-x-auto overflow-y-hidden p-2">
       <div class="flex gap-2 h-full min-w-max">
         <button v-for="clip in clips" :key="clip.id" type="button"
-          class="relative h-full min-w-28 rounded-sm border px-2 py-1.5 text-left overflow-hidden transition-colors"
+          class="relative h-full min-w-28 rounded-md border px-2 py-1.5 text-left overflow-hidden transition-colors"
           :style="{
             width: Math.max(112, ((clip.duration / total) * 900)) + 'px',
             background: `rgba(${color(clip)},0.28)`,

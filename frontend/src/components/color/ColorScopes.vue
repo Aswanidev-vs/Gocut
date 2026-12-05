@@ -91,7 +91,7 @@ onMounted(analyze)
 
 <template>
   <div class="grid grid-cols-3 gap-2">
-    <div class="rounded-sm border border-white/10 bg-surface-well overflow-hidden">
+    <div class="rounded-lg border border-white/10 bg-surface-well overflow-hidden">
       <div class="h-6 flex items-center justify-between px-2 bg-surface-panel border-b border-white/10">
         <span class="ins-eyebrow uppercase">Waveform</span>
         <span class="w-1.5 h-1.5 rounded-full" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
@@ -99,7 +99,7 @@ onMounted(analyze)
       <div class="relative h-24"><canvas ref="waveRef" width="280" height="120" class="w-full h-full block" aria-label="Waveform scope" />
         <div v-if="!hasFrame" class="absolute inset-0 grid place-items-center text-[10px] text-ink-faint bg-surface-well/85">Scrub to analyze</div></div>
     </div>
-    <div class="rounded-sm border border-white/10 bg-surface-well overflow-hidden">
+    <div class="rounded-lg border border-white/10 bg-surface-well overflow-hidden">
       <div class="h-6 flex items-center justify-between px-2 bg-surface-panel border-b border-white/10">
         <span class="ins-eyebrow uppercase">Vectorscope</span>
         <span class="w-1.5 h-1.5 rounded-full" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
@@ -107,7 +107,7 @@ onMounted(analyze)
       <div class="relative h-24"><canvas ref="vectorRef" width="280" height="120" class="w-full h-full block" aria-label="Vectorscope" />
         <div v-if="!hasFrame" class="absolute inset-0 grid place-items-center text-[10px] text-ink-faint bg-surface-well/85">Scrub to analyze</div></div>
     </div>
-    <div class="rounded-sm border border-white/10 bg-surface-well overflow-hidden">
+    <div class="rounded-lg border border-white/10 bg-surface-well overflow-hidden">
       <div class="h-6 flex items-center justify-between px-2 bg-surface-panel border-b border-white/10">
         <span class="ins-eyebrow uppercase">Histogram</span>
         <span class="w-1.5 h-1.5 rounded-full" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
