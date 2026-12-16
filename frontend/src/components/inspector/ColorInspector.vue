@@ -66,7 +66,6 @@ function updateChromaKey(key, value) {
     color.chromaKeySimilarity = 0.1
   }
   timelineStore.updateClip(clip.value.id, { color })
-  playerStore.invalidatePreview()
 }
 
 const channelColors = {

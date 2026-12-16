@@ -1,13 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { useTimelineStore } from '../../stores/timelineStore'
-import { usePlayerStore } from '../../stores/playerStore'
 import { useUiStore } from '../../stores/uiStore'
 import { RotateCcw, SlidersHorizontal } from 'lucide-vue-next'
 import ColorInspector from '../inspector/ColorInspector.vue'
 
 const timeline = useTimelineStore()
-const player = usePlayerStore()
 const ui = useUiStore()
 const clip = computed(() => timeline.selectedClips[0])
 const color = computed(() => clip.value?.color || {})
@@ -31,7 +29,9 @@ const presets = [
 function set(key, value) {
   if (!clip.value) return
   timeline.updateClipColor(clip.value.id, { [key]: value })
-  player.invalidatePreview()
+  // PreviewPlayer's deep clips watcher re-renders the still (coalesced).
+  // Do not invalidatePreview() here — that nulls the frame and blanks the
+  // preview until the next fetch lands.
 }
 function reset() {
   if (!clip.value) return
@@ -40,7 +40,6 @@ function reset() {
     highlights: 0, shadows: 0, sharpness: 0, vignette: 0, grain: 0, blur: 0,
     liftR: 0, liftG: 0, liftB: 0, gammaR: 0, gammaG: 0, gammaB: 0, gainR: 0, gainG: 0, gainB: 0,
   })
-  player.invalidatePreview()
 }
 function apply(p) {
   setBulk(p.values)
@@ -49,7 +48,6 @@ function apply(p) {
 function setBulk(values) {
   if (!clip.value) return
   timeline.updateClipColor(clip.value.id, values)
-  player.invalidatePreview()
 }
 </script>
 

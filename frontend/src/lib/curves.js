@@ -88,33 +88,110 @@ function getValuesFromPoints(points) {
   return vals
 }
 
-export function getCombinedTables(curvesStr) {
-  const parsed = parseCurvesFilter(curvesStr)
-  
+function combinedCurveValues(parsed) {
   const masterVals = getValuesFromPoints(parsed.master)
   const redVals = getValuesFromPoints(parsed.red)
   const greenVals = getValuesFromPoints(parsed.green)
   const blueVals = getValuesFromPoints(parsed.blue)
 
-  const finalRed = []
-  const finalGreen = []
-  const finalBlue = []
+  const pick = (vals) => vals.map(v => masterVals[Math.max(0, Math.min(255, Math.round(v * 255)))])
+  return { r: pick(redVals), g: pick(greenVals), b: pick(blueVals) }
+}
 
-  for (let i = 0; i < 256; i++) {
-    // Apply channel curve, then master curve
-    const rIdx = Math.round(redVals[i] * 255)
-    finalRed.push(masterVals[Math.max(0, Math.min(255, rIdx))].toFixed(4))
+export function getCombinedTables(curvesStr) {
+  const v = combinedCurveValues(parseCurvesFilter(curvesStr))
+  const toStr = (arr) => arr.map(n => n.toFixed(4)).join(' ')
+  return { r: toStr(v.r), g: toStr(v.g), b: toStr(v.b) }
+}
 
-    const gIdx = Math.round(greenVals[i] * 255)
-    finalGreen.push(masterVals[Math.max(0, Math.min(255, gIdx))].toFixed(4))
+// --- Realtime grade tables -------------------------------------------------
+// The backend still frame bakes the exact ffmpeg grade (colorbalance, curves,
+// LUT…). For live feedback on raw media — and as a delta over a stale still —
+// the frontend evaluates an approximation of the same grade as per-channel
+// lookup tables. Lift/gamma/gain map directly; temp/tint/highlights/shadows
+// fold into per-channel gain/lift offsets, close in spirit to ffmpeg's
+// colorbalance. Exactness still comes from the backend frame when it lands.
+const GRADE_PARAM_KEYS = [
+  'temp', 'tint', 'highlights', 'shadows',
+  'liftR', 'liftG', 'liftB', 'gammaR', 'gammaG', 'gammaB', 'gainR', 'gainG', 'gainB',
+]
 
-    const bIdx = Math.round(blueVals[i] * 255)
-    finalBlue.push(masterVals[Math.max(0, Math.min(255, bIdx))].toFixed(4))
+function pickGradeParams(color) {
+  const out = {}
+  if (!color) return out
+  for (const k of GRADE_PARAM_KEYS) if (color[k]) out[k] = color[k]
+  if (color.curves) out.curves = color.curves
+  return out
+}
+
+export function hasGradeTableParams(color) {
+  return Object.keys(pickGradeParams(color)).length > 0
+}
+
+function channelGrade(color, ch) {
+  const lift = (color['lift' + ch] || 0) / 100 + (color.shadows || 0) / 200
+  const gamma = Math.max(0.1, 1 + (color['gamma' + ch] || 0) / 100)
+  let gain = 1 + (color['gain' + ch] || 0) / 100 + (color.highlights || 0) / 400
+  const temp = (color.temp || 0) / 100
+  const tint = (color.tint || 0) / 100
+  if (ch === 'R') gain += temp * 0.3 - tint * 0.15
+  else if (ch === 'G') gain += tint * 0.3
+  else gain -= temp * 0.3 + tint * 0.15
+  return { lift, gamma, gain: Math.max(0, gain) }
+}
+
+export function getGradeTableValues(color) {
+  const base = combinedCurveValues(parseCurvesFilter(color?.curves))
+  const out = {}
+  for (const ch of ['R', 'G', 'B']) {
+    const { lift, gamma, gain } = channelGrade(color || {}, ch)
+    const exp = 1 / gamma
+    out[ch.toLowerCase()] = base[ch.toLowerCase()].map(x =>
+      Math.max(0, Math.min(1, gain * Math.pow(x, exp) + lift)))
   }
+  return out
+}
 
-  return {
-    r: finalRed.join(' '),
-    g: finalGreen.join(' '),
-    b: finalBlue.join(' ')
+function tableStrings(values) {
+  const toStr = (arr) => arr.map(n => n.toFixed(4)).join(' ')
+  return { r: toStr(values.r), g: toStr(values.g), b: toStr(values.b) }
+}
+
+export function getGradeTables(color) {
+  if (!hasGradeTableParams(color)) return null
+  return tableStrings(getGradeTableValues(color))
+}
+
+// Table T such that T(baked(x)) ~= current(x): a backend still graded with
+// `baked` params plus this table shows the current grade exactly once.
+// Returns null when baked and current grade params are identical.
+export function getDeltaGradeTables(baked, current) {
+  if (JSON.stringify(pickGradeParams(baked)) === JSON.stringify(pickGradeParams(current))) return null
+  const B = getGradeTableValues(baked || {})
+  const C = getGradeTableValues(current || {})
+  const out = {}
+  for (const ch of ['r', 'g', 'b']) {
+    const bArr = B[ch], cArr = C[ch]
+    const t = new Array(256)
+    for (let i = 0; i < 256; i++) {
+      const target = i / 255
+      let bestDiff = Infinity
+      for (let j = 0; j < 256; j++) {
+        const d = Math.abs(bArr[j] - target)
+        if (d < bestDiff) bestDiff = d
+      }
+      // Baked tables clamp at 0/1, creating flat runs where the inverse is
+      // ambiguous; the median of the run halves the worst-case error there.
+      let lo = 0, hi = 255
+      for (let j = 0; j < 256; j++) {
+        if (Math.abs(bArr[j] - target) <= bestDiff + 1e-9) { lo = j; break }
+      }
+      for (let j = 255; j >= 0; j--) {
+        if (Math.abs(bArr[j] - target) <= bestDiff + 1e-9) { hi = j; break }
+      }
+      t[i] = cArr[Math.round((lo + hi) / 2)]
+    }
+    out[ch] = t
   }
+  return tableStrings(out)
 }
