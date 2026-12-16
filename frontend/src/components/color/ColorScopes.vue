@@ -90,30 +90,36 @@ onMounted(analyze)
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-2">
-    <div class="rounded-lg border border-white/10 bg-surface-well overflow-hidden">
-      <div class="h-6 flex items-center justify-between px-2 bg-surface-panel border-b border-white/10">
-        <span class="ins-eyebrow uppercase">Waveform</span>
-        <span class="w-1.5 h-1.5 rounded-full" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
+  <div class="h-full grid grid-cols-3 gap-2 min-w-0">
+    <div class="min-w-0 min-h-0 flex flex-col rounded-md border border-white/10 bg-surface-well overflow-hidden p-2">
+      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+        <span class="text-[9px] font-jetbrains-mono uppercase tracking-[0.1em] text-ink-faint truncate">Waveform</span>
+        <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
       </div>
-      <div class="relative h-24"><canvas ref="waveRef" width="280" height="120" class="w-full h-full block" aria-label="Waveform scope" />
-        <div v-if="!hasFrame" class="absolute inset-0 grid place-items-center text-[10px] text-ink-faint bg-surface-well/85">Scrub to analyze</div></div>
+      <div class="relative flex-1 min-h-0 mt-1.5">
+        <canvas ref="waveRef" width="280" height="120" class="w-full h-full block" aria-label="Waveform scope" />
+        <div v-if="!hasFrame" class="absolute inset-0 grid place-items-center px-2 text-center text-[10px] text-ink-faint bg-surface-well/85">No preview frame</div>
+      </div>
     </div>
-    <div class="rounded-lg border border-white/10 bg-surface-well overflow-hidden">
-      <div class="h-6 flex items-center justify-between px-2 bg-surface-panel border-b border-white/10">
-        <span class="ins-eyebrow uppercase">Vectorscope</span>
-        <span class="w-1.5 h-1.5 rounded-full" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
+    <div class="min-w-0 min-h-0 flex flex-col rounded-md border border-white/10 bg-surface-well overflow-hidden p-2">
+      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+        <span class="text-[9px] font-jetbrains-mono uppercase tracking-[0.1em] text-ink-faint truncate">Vectorscope</span>
+        <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
       </div>
-      <div class="relative h-24"><canvas ref="vectorRef" width="280" height="120" class="w-full h-full block" aria-label="Vectorscope" />
-        <div v-if="!hasFrame" class="absolute inset-0 grid place-items-center text-[10px] text-ink-faint bg-surface-well/85">Scrub to analyze</div></div>
+      <div class="relative flex-1 min-h-0 mt-1.5 grid place-items-center">
+        <canvas ref="vectorRef" width="280" height="120" class="block h-full w-auto max-w-full" aria-label="Vectorscope" />
+        <div v-if="!hasFrame" class="absolute inset-0 grid place-items-center px-2 text-center text-[10px] text-ink-faint bg-surface-well/85">No preview frame</div>
+      </div>
     </div>
-    <div class="rounded-lg border border-white/10 bg-surface-well overflow-hidden">
-      <div class="h-6 flex items-center justify-between px-2 bg-surface-panel border-b border-white/10">
-        <span class="ins-eyebrow uppercase">Histogram</span>
-        <span class="w-1.5 h-1.5 rounded-full" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
+    <div class="min-w-0 min-h-0 flex flex-col rounded-md border border-white/10 bg-surface-well overflow-hidden p-2">
+      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+        <span class="text-[9px] font-jetbrains-mono uppercase tracking-[0.1em] text-ink-faint truncate">Histogram</span>
+        <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :class="hasFrame ? 'bg-success' : 'bg-ink-faint'" />
       </div>
-      <div class="relative h-24"><canvas ref="histRef" width="280" height="120" class="w-full h-full block" aria-label="Histogram scope" />
-        <div v-if="!hasFrame" class="absolute inset-0 grid place-items-center text-[10px] text-ink-faint bg-surface-well/85">Scrub to analyze</div></div>
+      <div class="relative flex-1 min-h-0 mt-1.5">
+        <canvas ref="histRef" width="280" height="120" class="w-full h-full block" aria-label="Histogram scope" />
+        <div v-if="!hasFrame" class="absolute inset-0 grid place-items-center px-2 text-center text-[10px] text-ink-faint bg-surface-well/85">No preview frame</div>
+      </div>
     </div>
   </div>
 </template>

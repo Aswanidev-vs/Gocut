@@ -45,48 +45,51 @@ function stopDrag() {
 
 <template>
   <div ref="rootRef" class="h-full flex flex-col bg-surface-well overflow-hidden select-none">
-    <div class="h-11 flex-shrink-0 flex items-center gap-3 px-3 bg-surface-panel border-b border-white/10">
-      <div class="flex items-baseline gap-2">
-        <span class="text-[12px] font-semibold text-ink">Color</span>
-        <span class="ins-eyebrow uppercase truncate max-w-52">{{ clipName }}</span>
+    <header class="ws-header">
+      <div class="flex items-baseline gap-2 min-w-0">
+        <span class="ins-title flex-shrink-0">Color</span>
+        <span class="ins-eyebrow truncate">{{ clipName }}</span>
       </div>
-      <span class="ins-kbd">{{ project.project?.resolution?.width }}×{{ project.project?.resolution?.height }}</span>
-      <span class="ins-kbd">{{ project.project?.fps || 30 }}fps</span>
-      <div class="flex items-center gap-0.5 ml-1">
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <span class="ins-kbd">{{ project.project?.resolution?.width }}×{{ project.project?.resolution?.height }}</span>
+        <span class="ins-kbd">{{ project.project?.fps || 30 }}fps</span>
+      </div>
+      <div class="flex items-center gap-0.5 flex-shrink-0">
         <button type="button" class="ins-icon-btn" :disabled="!history.canUndo" title="Undo (Ctrl+Z)" aria-label="Undo" @click="history.undo()"><Undo2 :size="13" /></button>
         <button type="button" class="ins-icon-btn" :disabled="!history.canRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" @click="history.redo()"><Redo2 :size="13" /></button>
       </div>
-      <div class="flex-1" />
-      <span class="ins-eyebrow">{{ clip ? 'clip selected' : 'no clip selected' }}</span>
-    </div>
+      <span class="ins-eyebrow ml-auto min-w-0 truncate text-right">{{ clip ? 'clip selected' : 'no clip selected' }}</span>
+    </header>
 
     <div class="flex-1 flex min-h-0">
-      <div class="flex-shrink-0 overflow-hidden bg-surface-panel" :style="{ width: leftWidth + 'px' }">
+      <aside class="flex-shrink-0 overflow-hidden bg-surface-panel border-r border-white/10" :style="{ width: leftWidth + 'px' }">
         <ColorNodeList />
-      </div>
-      <div class="w-1.5 cursor-col-resize hover:bg-accent/50 transition-colors flex-shrink-0 z-20" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'left')" />
+      </aside>
+      <div class="split-v" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'left')" />
 
-      <div class="flex-1 flex flex-col min-w-0 min-h-0">
-        <PreviewPlayer class="flex-1 min-h-0" />
-        <div class="px-2 pt-2 pb-1 bg-surface-panel border-t border-white/10">
+      <main class="flex-1 flex flex-col min-w-0 min-h-0">
+        <div class="flex-1 flex flex-col min-h-[280px] min-w-0">
+          <PreviewPlayer class="flex-1 min-h-0" />
+        </div>
+        <div class="h-[148px] flex-shrink-0 px-3 py-2 bg-surface-panel border-t border-white/10">
           <ColorScopes />
         </div>
-        <div class="h-1.5 cursor-row-resize hover:bg-accent/50 transition-colors flex-shrink-0 z-20" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'strip')" />
+        <div class="split-h" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'strip')" />
         <div class="flex-shrink-0 bg-surface-panel" :style="{ height: stripHeight + 'px' }">
           <GradeStrip />
         </div>
-      </div>
+      </main>
 
-      <div class="w-1.5 cursor-col-resize hover:bg-accent/50 transition-colors flex-shrink-0 z-20" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'right')" />
-      <div class="flex-shrink-0 overflow-hidden bg-surface-panel" :style="{ width: rightWidth + 'px' }">
+      <div class="split-v" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'right')" />
+      <aside class="flex-shrink-0 overflow-hidden bg-surface-panel border-l border-white/10" :style="{ width: rightWidth + 'px' }">
         <ColorGradePanel />
-      </div>
+      </aside>
     </div>
 
-    <div class="h-7 flex-shrink-0 flex items-center justify-between px-3 bg-surface-panel border-t border-white/10">
-      <span class="ins-eyebrow uppercase">Primary grade</span>
-      <span class="ins-eyebrow">Scopes read the live preview frame</span>
-      <span class="ins-kbd">Ctrl+S</span>
-    </div>
+    <footer class="ws-footer">
+      <span class="ins-eyebrow flex-shrink-0">Primary grade</span>
+      <span class="ins-eyebrow flex-1 min-w-0 text-center truncate">Scopes sample the preview frame</span>
+      <span class="ins-kbd flex-shrink-0">Ctrl+S</span>
+    </footer>
   </div>
 </template>

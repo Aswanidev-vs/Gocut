@@ -185,79 +185,88 @@ function fmtDur(seconds) {
     @dragleave="onDragLeave"
     @drop="handleFileDrop"
   >
-    <div class="flex items-center gap-1 px-2 pt-2 pb-2 flex-wrap">
+    <div class="flex items-center justify-between gap-2 h-9 px-3 border-b border-white/10 shrink-0">
+      <span class="ins-eyebrow">Media</span>
+      <div class="flex items-center gap-2">
+        <span class="ins-eyebrow">{{ filteredAssets.length }}</span>
+        <button
+          class="h-7 px-2 rounded-[6px] bg-accent text-surface-app text-[11px] font-medium hover:bg-accent-hover transition-colors flex items-center gap-1"
+          @click="pickAndImport"
+          :disabled="isImporting"
+          title="Import media" aria-label="Import media"
+        >
+          <Plus :size="11" /> Import
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1 px-3 pt-2 pb-2 flex-wrap shrink-0">
       <button
         v-for="f in filters"
         :key="f.id"
         class="ins-chip"
         :class="filter === f.id ? 'is-active' : ''"
+        :aria-pressed="filter === f.id"
         @click="filter = f.id"
       >
         {{ f.label }}
-      </button>
-      <div class="flex-1" />
-      <button
-        class="ins-chip is-active flex items-center gap-1"
-        @click="pickAndImport"
-        :disabled="isImporting"
-        title="Import media" aria-label="Import media"
-      >
-        <Plus :size="10" /> Import
       </button>
     </div>
 
     <div
       v-if="filteredAssets.length === 0"
-      class="flex-1 flex flex-col items-center justify-center px-4 py-6 text-center"
+      class="flex-1 flex flex-col items-center justify-center gap-3 px-6 py-6 text-center"
     >
-      <div class="w-12 h-12 rounded-md border border-accent/25 bg-accent/10 flex items-center justify-center mb-3">
-        <Upload :size="20" class="text-accent" />
+      <div class="p-3 rounded-md border border-white/10 bg-surface-well flex items-center justify-center">
+        <Upload :size="16" class="text-ink-faint" />
       </div>
-      <div class="text-sm text-text-primary mb-1">Import media to get started</div>
-      <div class="text-[11px] text-text-secondary mb-3">MP4, MOV, MKV, WebM, MP3, WAV, PNG, JPG</div>
+      <div>
+        <div class="text-[11px] text-ink mb-1">Import media to get started</div>
+        <div class="ins-sub">MP4, MOV, MKV, WebM, MP3, WAV, PNG, JPG</div>
+      </div>
       <button
-        class="px-3 py-1.5 rounded-md bg-accent text-surface-app text-xs font-semibold hover:bg-accent-hover transition-colors"
+        class="h-7 px-3 rounded-[6px] bg-accent text-surface-app text-[11px] font-medium hover:bg-accent-hover transition-colors"
         @click="pickAndImport"
         :disabled="isImporting"
       >
         {{ isImporting ? 'Importing…' : 'Choose Files' }}
       </button>
+      <div class="flex items-center gap-2">
+        <span class="ins-kbd">Double-click</span><span class="ins-hint">a card to add it</span>
+      </div>
     </div>
 
-    <div v-else class="flex-1 overflow-y-auto px-2 pb-2">
-      <div class="grid grid-cols-2 gap-1.5">
+    <div v-else class="flex-1 overflow-y-auto px-3 pb-3">
+      <div class="grid grid-cols-2 gap-2">
         <div
           v-for="asset in filteredAssets"
           :key="asset.id"
-          class="group rounded-md bg-surface-app border border-white/10 overflow-hidden hover:border-accent/40 transition-colors cursor-grab active:cursor-grabbing"
-          :class="{ 'opacity-50': draggingAssetId === asset.id }"
+          class="group rounded-md bg-surface-app border border-white/10 overflow-hidden hover:border-white/20 hover:bg-white/[0.03] transition-colors cursor-grab active:cursor-grabbing"
+          :class="{ 'opacity-50 border-accent/50': draggingAssetId === asset.id }"
           draggable="true"
           @dragstart="(e) => startDragAsset(e, asset)"
           @dragend="endDragAsset"
           @dblclick="addToTimeline(asset)"
         >
-          <div class="aspect-video bg-bg relative flex items-center justify-center overflow-hidden">
+          <div class="aspect-video bg-surface-well relative flex items-center justify-center overflow-hidden">
             <img
               v-if="asset.thumbnail"
               :src="`data:image/jpeg;base64,${asset.thumbnail}`"
               class="w-full h-full object-cover"
               :alt="fileName(asset.path)"
             />
-            <component v-else :is="assetIcon(asset.type)" :size="22" class="text-text-secondary" />
+            <component v-else :is="assetIcon(asset.type)" :size="20" class="text-ink-faint" />
             <div v-if="asset.duration" class="ins-kbd absolute bottom-1 right-1 bg-surface-app/85">
               {{ fmtDur(asset.duration) }}
             </div>
             <div class="ins-kbd absolute top-1 left-1 uppercase bg-surface-app/85">
               {{ asset.type }}
             </div>
-            <div class="absolute inset-0 bg-accent/0 group-hover:bg-accent/10 transition-colors flex items-center justify-center pointer-events-none">
-              <Plus :size="20" class="text-accent opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
           </div>
           <div class="px-1.5 py-1 flex items-center gap-1">
-            <span class="text-[10px] text-text-primary truncate flex-1" :title="fileName(asset.path)">{{ fileName(asset.path) }}</span>
+            <span class="text-[10px] text-ink truncate flex-1" :title="fileName(asset.path)">{{ fileName(asset.path) }}</span>
             <button
-              class="p-0.5 rounded-sm text-ink-faint hover:text-danger hover:bg-danger/10 transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+              class="ins-icon-btn w-5 h-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:!text-danger"
               @click.stop="removeAsset(asset.id)"
               title="Remove" aria-label="Remove asset"
             >

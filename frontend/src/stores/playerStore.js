@@ -123,6 +123,10 @@ export const usePlayerStore = defineStore('player', () => {
     lastCompletedPreviewTime = -1
     previewImage.value = null
     previewError.value = null
+    // An in-flight request superseded by this bump will bail on its
+    // requestId check without clearing the loading flag; clear it here so
+    // later non-force refreshes are not queued behind a zombie request.
+    isPreviewLoading.value = false
   }
 
   // Drops the "already rendered this timestamp" memo without clearing the

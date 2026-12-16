@@ -38,22 +38,29 @@ function applyPreset(preset) {
 </script>
 
 <template>
-  <div class="p-2 flex flex-col gap-2">
-    <div class="grid grid-cols-2 gap-1.5">
-      <button
-        v-for="(p, i) in FILTER_PRESETS"
-        :key="i"
-        class="rounded bg-bg/60 border border-white/20 hover:border-accent/50 transition-colors p-1.5"
-        @click="applyPreset(p)"
-      >
-        <div
-          class="aspect-video rounded mb-1 flex items-center justify-center"
-          :style="presetFilter(p)"
+  <div class="flex flex-col">
+    <div class="flex items-center justify-between gap-2 h-9 px-3 border-b border-white/10 shrink-0">
+      <span class="ins-eyebrow">Effects</span>
+      <span class="ins-eyebrow">{{ FILTER_PRESETS.length }}</span>
+    </div>
+
+    <div class="p-3 flex flex-col gap-2">
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          v-for="(p, i) in FILTER_PRESETS"
+          :key="i"
+          class="rounded-md bg-surface-app border border-white/10 hover:border-white/20 hover:bg-white/[0.03] transition-colors p-1.5"
+          @click="applyPreset(p)"
         >
-          <Sparkles :size="14" class="text-white drop-shadow" />
-        </div>
-        <div class="text-[10px] text-text-primary text-center">{{ p.name }}</div>
-      </button>
+          <div
+            class="aspect-video rounded mb-1 flex items-center justify-center"
+            :style="presetFilter(p)"
+          >
+            <Sparkles :size="14" class="text-white" />
+          </div>
+          <div class="text-[10px] text-ink text-center truncate">{{ p.name }}</div>
+        </button>
+      </div>
     </div>
   </div>
 </template>

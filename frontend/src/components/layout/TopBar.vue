@@ -61,10 +61,6 @@ const ffmpegLabel = computed(() => {
   return 'checking ffmpeg'
 })
 
-const ffmpegTone = computed(() => (
-  projectStore.ffmpegStatus === 'ready' ? 'ok' : 'warn'
-))
-
 const ffmpegTitle = computed(() => {
   if (projectStore.ffmpegStatus === 'ready') {
     return projectStore.ffmpegVersion || 'ffmpeg available'
@@ -129,59 +125,56 @@ function openSettings() {
 </script>
 
 <template>
-  <div class="h-11 bg-panel border-b border-white/10 flex items-center px-2 gap-1 select-none flex-shrink-0">
+  <div class="ws-header gap-2 select-none">
     <!-- Logo / Home -->
-    <button
-      class="flex items-center gap-1.5 px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="projectStore.closeProject()"
-      title="Back to home"
-    >
-      <!-- <div class="w-5 h-5 rounded bg-accent text-bg font-bold text-[11px] flex items-center justify-center">G</div> -->
+    <button class="ins-icon-btn" @click="projectStore.closeProject()" title="Back to home">
       <img src="../../assets/images/logo-universal.png" alt="Gocut Logo" class="w-5 h-5 rounded" />
     </button>
 
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="onNewProject"
-      title="New Project"
-    >
-      <FilePlus :size="14" />
-    </button>
+    <div class="h-5 w-px flex-shrink-0 bg-white/10" />
 
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="onOpenProject"
-      title="Open Project"
-    >
-      <FolderOpen :size="14" />
-    </button>
+    <!-- File operations -->
+    <div class="flex items-center gap-1">
+      <button class="ins-icon-btn" @click="onNewProject" title="New Project">
+        <FilePlus :size="14" />
+      </button>
+      <button class="ins-icon-btn" @click="onOpenProject" title="Open Project">
+        <FolderOpen :size="14" />
+      </button>
+      <button
+        v-if="projectStore.hasProject"
+        class="ins-icon-btn"
+        @click="onSelectSaveFolder"
+        :title="projectStore.project?.customSaveDirectory ? 'Save folder: ' + projectStore.project.customSaveDirectory : 'Select Save Folder'"
+      >
+        <FolderSymlink :size="14" />
+      </button>
+      <button class="ins-icon-btn" @click="onSave" title="Save Project (Ctrl+S)">
+        <Save :size="14" />
+      </button>
+    </div>
 
-    <button
-      v-if="projectStore.hasProject"
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="onSelectSaveFolder"
-      :title="projectStore.project?.customSaveDirectory ? 'Save folder: ' + projectStore.project.customSaveDirectory : 'Select Save Folder'"
-    >
-      <FolderSymlink :size="14" />
-    </button>
+    <div class="h-5 w-px flex-shrink-0 bg-white/10" />
 
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="onSave"
-      title="Save Project (Ctrl+S)"
-    >
-      <Save :size="14" />
-    </button>
+    <!-- Undo / Redo -->
+    <div class="flex items-center gap-1">
+      <button class="ins-icon-btn" title="Undo (Ctrl+Z)" @click="history.undo()">
+        <Undo2 :size="14" />
+      </button>
+      <button class="ins-icon-btn" title="Redo (Ctrl+Y)" @click="history.redo()">
+        <Redo2 :size="14" />
+      </button>
+    </div>
 
-    <div class="h-5 w-px bg-white/10 mx-1" />
+    <div class="h-5 w-px flex-shrink-0 bg-white/10" />
 
     <!-- Project name -->
-    <div class="flex items-center min-w-0 max-w-[280px]">
+    <div class="flex min-w-0 max-w-[280px] items-center">
       <template v-if="isEditingName">
         <input
           ref="renameInput"
           v-model="nameInput"
-          class="bg-bg border border-accent rounded px-2 py-1 text-sm text-text-primary outline-none w-full"
+          class="h-6 w-full min-w-0 rounded-[6px] border border-accent bg-surface-well px-2 text-[11px] text-ink outline-none"
           @keydown.enter.prevent.stop="commitRename"
           @keyup.esc="cancelRename"
           @blur="commitRename"
@@ -189,74 +182,44 @@ function openSettings() {
       </template>
       <button
         v-else
-        class="px-2 py-1 rounded text-sm text-text-primary hover:bg-white/10 transition-colors truncate max-w-[260px]"
+        class="block min-w-0 max-w-[260px] truncate rounded-[6px] px-2 py-1 text-[11px] font-medium text-ink transition-colors hover:bg-white/[0.06]"
         @dblclick="startRename"
         @click="startRename"
         :title="projectStore.projectName"
       >
-        {{ projectStore.projectName }}
-        <span v-if="projectStore.isDirty" class="text-accent">•</span>
+        {{ projectStore.projectName }}<span
+          v-if="projectStore.isDirty"
+          class="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle"
+          aria-hidden="true"
+        />
       </button>
     </div>
 
-    <div class="h-5 w-px bg-white/10 mx-1" />
-
-    <!-- Undo / Redo -->
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      title="Undo (Ctrl+Z)"
-      @click="history.undo()"
-    >
-      <Undo2 :size="14" />
-    </button>
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      title="Redo (Ctrl+Y)"
-      @click="history.redo()"
-    >
-      <Redo2 :size="14" />
-    </button>
-
     <div class="flex-1" />
 
-    <!-- FFmpeg status -->
+    <!-- FFmpeg status: quiet while it is fine, red only when it is not -->
     <div
-      class="flex items-center gap-1.5 px-2 py-1 rounded text-xs transition-colors"
-      :class="ffmpegTone === 'ok'
-        ? 'text-text-secondary'
-        : 'bg-red-400/10 text-red-400 border border-red-400/20'"
+      class="flex items-center gap-1.5 text-[10px]"
+      :class="projectStore.ffmpegStatus === 'missing' ? 'text-danger' : 'text-ink-faint'"
       :title="ffmpegTitle"
     >
-      <CheckCircle2 v-if="ffmpegTone === 'ok'" :size="12" />
-      <AlertCircle v-else :size="12" />
-      <span class="font-mono">{{ ffmpegLabel }}</span>
+      <AlertCircle v-if="projectStore.ffmpegStatus === 'missing'" :size="12" />
+      <CheckCircle2 v-else :size="12" />
+      <span class="font-jetbrains-mono">{{ ffmpegLabel }}</span>
     </div>
 
-    <div class="h-5 w-px bg-white/10 mx-1" />
-
-    <!-- <button
-      class="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="onSave"
-      title="Save (Ctrl+S)"
-    >
-      <Save :size="14" />
-      Save
-    </button> -->
+    <div class="h-5 w-px flex-shrink-0 bg-white/10" />
 
     <button
-      class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent text-bg text-xs font-medium hover:bg-accent-hover transition-colors"
+      class="flex h-7 flex-shrink-0 items-center gap-1.5 rounded-[6px] bg-accent px-2.5 text-[11px] font-medium text-surface-app transition-colors hover:bg-accent-hover"
       @click="openExport"
       title="Export"
     >
-      <Download :size="14" />
+      <Download :size="13" />
       Export
     </button>
 
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="openSettings"
-      title="Settings"
-    >
+    <button class="ins-icon-btn" @click="openSettings" title="Settings">
       <SettingsIcon :size="14" />
     </button>
     <SettingsDialog />

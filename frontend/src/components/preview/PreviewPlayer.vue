@@ -5,7 +5,7 @@ import { usePlayerStore } from '../../stores/playerStore'
 import { useTimelineStore, getInterpolatedProperty } from '../../stores/timelineStore'
 import { useUiStore } from '../../stores/uiStore'
 import { Play, Pause, SkipBack, SkipForward, Maximize2, Minimize2, Volume2, VolumeX, Repeat, Loader2, ImageOff } from 'lucide-vue-next'
-import { getCombinedTables } from '../../lib/curves'
+import { getGradeTables, getDeltaGradeTables } from '../../lib/curves'
 
 const projectStore = useProjectStore()
 const playerStore = usePlayerStore()
@@ -22,7 +22,7 @@ const isTickerUpdating = ref(false)
 onMounted(() => {
   playerStore.fetchMediaServerPort()
   startTicker()
-  setTimeout(() => playerStore.refreshPreview(false, timelineStore.currentTime).catch(() => {}), 100)
+  setTimeout(() => requestPreview(false, timelineStore.currentTime).catch(() => {}), 100)
   document.addEventListener('fullscreenchange', onFullscreenChange)
 })
 
@@ -293,7 +293,7 @@ watch(() => playerStore.isPlaying, (playing) => {
       const v = videoRef.value
       if (v) v.pause()
       // Switch back to ffmpeg frame after short delay so we show precise frame
-      playerStore.refreshPreview(true, timelineStore.currentTime).catch(() => {})
+      requestPreview(true, timelineStore.currentTime).catch(() => {})
       if (!uiStore.cropMode) setTimeout(() => { useVideoElement.value = false }, 50)
       syncAudioElements()
     }
@@ -408,14 +408,14 @@ watch(() => timelineStore.currentTime, (t) => {
 
     if (now - lastRefreshTime >= interval) {
       lastRefreshTime = now
-      playerStore.refreshPreview(false, t).catch(() => {})
+      requestPreview(false, t).catch(() => {})
     } else if (!pendingRefreshRAF) {
       // Schedule one more refresh after the throttle window
       const remaining = interval - (now - lastRefreshTime)
       pendingRefreshRAF = setTimeout(() => {
         pendingRefreshRAF = null
         lastRefreshTime = performance.now()
-        playerStore.refreshPreview(false, timelineStore.currentTime).catch(() => {})
+        requestPreview(false, timelineStore.currentTime).catch(() => {})
       }, remaining)
     }
   } catch (err) {
@@ -445,13 +445,13 @@ watch(() => timelineStore.clips, (newClips) => {
       // otherwise the previous frame can remain visible while a stale
       // request finishes in the background.
       playerStore.invalidatePreview()
-      playerStore.refreshPreview(true, timelineStore.currentTime).catch(() => {})
+      requestPreview(true, timelineStore.currentTime).catch(() => {})
     } else {
       // Drag/trim mutates clips on every mousemove. Forcing here would bypass
       // the store in-flight guard and pile up backend renders, so let the
       // store coalesce to one active plus one queued request.
       playerStore.markPreviewStale()
-      playerStore.refreshPreview(false, timelineStore.currentTime).catch(() => {})
+      requestPreview(false, timelineStore.currentTime).catch(() => {})
     }
   } catch (err) {
     console.error('Error syncing clips on change:', err)
@@ -460,7 +460,7 @@ watch(() => timelineStore.clips, (newClips) => {
 
 watch(() => projectStore.project?.id, () => {
   try {
-    setTimeout(() => playerStore.refreshPreview(false, timelineStore.currentTime).catch(() => {}), 100)
+    setTimeout(() => requestPreview(false, timelineStore.currentTime).catch(() => {}), 100)
   } catch (err) {
     console.error('Error on project ID change:', err)
   }
@@ -628,22 +628,30 @@ function getClipTransform(clip) {
   }
 }
 
-const livePreviewStyle = computed(() => {
+// The backend still frame already carries the exact ffmpeg grade, so color
+// filters must be applied exactly once: in full on raw media (video element,
+// direct image files), and as a delta table over the still when the current
+// grade has moved ahead of the baked one. Transform/opacity/transition
+// handling is shared. (Sharpness stays backend-only: ffmpeg unsharp owns it,
+// the old CSS contrast approximation double-applied on stills.)
+function buildPreviewStyle(still) {
   const clip = currentVisualClip.value
   if (!clip) return {}
 
   const c = clip.color || {}
   const tf = getClipTransform(clip)
 
-  // CSS filter chain from ColorGrade
   const filters = []
-  if (c.brightness) filters.push(`brightness(${1 + c.brightness / 100})`)
-  if (c.contrast) filters.push(`contrast(${1 + c.contrast / 100})`)
-  if (c.saturation) filters.push(`saturate(${1 + c.saturation / 100})`)
-  if (c.hue) filters.push(`hue-rotate(${c.hue}deg)`)
-  if (c.blur) filters.push(`blur(${c.blur}px)`)
-  if (c.sharpness) filters.push(`contrast(${1 + c.sharpness / 200})`)
-  if (c.curves) filters.push(`url(#preview-curves-filter)`)
+  if (!still) {
+    if (c.brightness) filters.push(`brightness(${1 + c.brightness / 100})`)
+    if (c.contrast) filters.push(`contrast(${1 + c.contrast / 100})`)
+    if (c.saturation) filters.push(`saturate(${1 + c.saturation / 100})`)
+    if (c.hue) filters.push(`hue-rotate(${c.hue}deg)`)
+    if (c.blur) filters.push(`blur(${c.blur}px)`)
+    if (gradeTables.value) filters.push(`url(#preview-grade-filter)`)
+  } else if (deltaGradeTables.value) {
+    filters.push(`url(#preview-grade-delta-filter)`)
+  }
 
   // CSS transform from Transform
   const transforms = []
@@ -712,12 +720,37 @@ const livePreviewStyle = computed(() => {
   if (transClipPath) style.clipPath = transClipPath
 
   return style
+}
+
+const livePreviewStyle = computed(() => buildPreviewStyle(false))
+const stillPreviewStyle = computed(() => buildPreviewStyle(true))
+
+// Full grade tables (curves + wheels) for raw media. Delta tables bridge the
+// gap between the grade baked into the current backend still and the clip's
+// current grade, so grading feedback is immediate and applied exactly once.
+const gradeTables = computed(() => {
+  const clip = currentVisualClip.value
+  if (!clip?.color) return null
+  return getGradeTables(clip.color)
 })
 
-const curvesSvgTables = computed(() => {
+const bakedGrade = ref(null)
+const pendingBakedGrade = ref(null)
+
+function requestPreview(force, t) {
   const clip = currentVisualClip.value
-  if (!clip || !clip.color || !clip.color.curves) return null
-  return getCombinedTables(clip.color.curves)
+  pendingBakedGrade.value = clip ? { clipId: clip.id, color: { ...(clip.color || {}) } } : null
+  return playerStore.refreshPreview(force, t)
+}
+
+watch(() => playerStore.previewImage, (img, prev) => {
+  if (img && img !== prev && pendingBakedGrade.value) bakedGrade.value = pendingBakedGrade.value
+})
+
+const deltaGradeTables = computed(() => {
+  const clip = currentVisualClip.value
+  if (!clip || !bakedGrade.value || bakedGrade.value.clipId !== clip.id) return null
+  return getDeltaGradeTables(bakedGrade.value.color, clip.color || {})
 })
 
 function exitFullscreen() {
@@ -1065,22 +1098,29 @@ watch(cropActive, (on) => {
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col bg-bg/50 min-h-0 overflow-hidden relative">
-    <svg v-if="curvesSvgTables" width="0" height="0" class="absolute pointer-events-none">
-      <filter id="preview-curves-filter" color-interpolation-filters="sRGB">
+  <div class="flex-1 flex flex-col bg-surface-app min-h-0 overflow-hidden relative">
+    <svg v-if="gradeTables || deltaGradeTables" width="0" height="0" class="absolute pointer-events-none">
+      <filter v-if="gradeTables" id="preview-grade-filter" color-interpolation-filters="sRGB">
         <feComponentTransfer>
-          <feFuncR type="table" :tableValues="curvesSvgTables.r" />
-          <feFuncG type="table" :tableValues="curvesSvgTables.g" />
-          <feFuncB type="table" :tableValues="curvesSvgTables.b" />
+          <feFuncR type="table" :tableValues="gradeTables.r" />
+          <feFuncG type="table" :tableValues="gradeTables.g" />
+          <feFuncB type="table" :tableValues="gradeTables.b" />
+        </feComponentTransfer>
+      </filter>
+      <filter v-if="deltaGradeTables" id="preview-grade-delta-filter" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="table" :tableValues="deltaGradeTables.r" />
+          <feFuncG type="table" :tableValues="deltaGradeTables.g" />
+          <feFuncB type="table" :tableValues="deltaGradeTables.b" />
         </feComponentTransfer>
       </filter>
     </svg>
 
     <!-- Aspect-ratio preview frame -->
-    <div class="flex-1 flex items-center justify-center p-4 min-h-0">
+    <div class="flex-1 flex items-center justify-center p-3 min-h-0">
       <div
         ref="previewFrameRef"
-        class="preview-frame relative bg-black rounded-md overflow-hidden ring-1 ring-white/10 max-h-full"
+        class="preview-frame relative bg-black rounded-[6px] overflow-hidden ring-1 ring-white/10 max-h-full"
         :style="{ ...aspectStyle, maxWidth: '100%', maxHeight: '100%', width: '100%' }"
         @pointerdown="onPreviewPointerDown"
       >
@@ -1119,7 +1159,7 @@ watch(cropActive, (on) => {
               v-show="!useVideoElement && previewSrc"
               :src="previewSrc"
               class="absolute inset-0 w-full h-full object-contain bg-black"
-              :style="livePreviewStyle"
+              :style="stillPreviewStyle"
               alt="preview"
             />
           </div>
@@ -1163,17 +1203,17 @@ watch(cropActive, (on) => {
 
         <div
           v-show="!useVideoElement && !previewSrc && !imageSrc"
-          class="absolute inset-0 flex flex-col items-center justify-center text-text-secondary text-sm gap-2"
+          class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[11px] text-ink-faint"
         >
           <ImageOff :size="32" class="opacity-40" />
-          <div v-if="playerStore.isPreviewLoading" class="flex items-center gap-2 text-xs">
+          <div v-if="playerStore.isPreviewLoading" class="flex items-center gap-2 text-[11px]">
             <Loader2 :size="14" class="animate-spin" />
             Loading frame…
           </div>
-          <div v-else-if="playerStore.previewError" class="text-xs text-red-400 max-w-md text-center px-4">
+          <div v-else-if="playerStore.previewError" class="text-[11px] text-danger max-w-md text-center px-4">
             {{ playerStore.previewError }}
           </div>
-          <div v-else class="text-xs">
+          <div v-else class="text-[11px]">
             {{ (projectStore.project?.assets || []).length === 0 ? 'Import media to see preview' : 'No clip at playhead' }}
           </div>
         </div>
@@ -1228,7 +1268,7 @@ watch(cropActive, (on) => {
         <!-- Exit fullscreen button -->
         <button
           v-if="isFullscreen"
-          class="absolute top-4 right-4 z-50 p-2.5 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm transition-all opacity-40 hover:opacity-100 focus:opacity-100"
+          class="absolute top-4 right-4 z-50 p-2.5 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm transition-colors opacity-40 hover:opacity-100 focus:opacity-100"
           @click="exitFullscreen"
           title="Exit Fullscreen (Esc)"
         >
@@ -1237,8 +1277,8 @@ watch(cropActive, (on) => {
       </div>
     </div>
 
-    <!-- Transport: three clear clusters — frame stepping, scrubber, output -->
-    <div class="px-3 py-2 flex items-center gap-3 border-t border-white/10 bg-panel flex-shrink-0">
+    <!-- Transport: three clusters — transport | timecode + scrubber | output -->
+    <div class="h-11 px-3 flex items-center gap-3 border-t border-white/10 bg-surface-panel flex-shrink-0">
       <div class="flex items-center gap-1 flex-shrink-0">
         <button class="ins-icon-btn" @click="playerStore.stepBackward()" title="Previous frame (←)" aria-label="Previous frame"><SkipBack :size="14" /></button>
         <button class="w-8 h-8 rounded-full bg-accent text-surface-app hover:bg-accent-hover transition-colors flex items-center justify-center flex-shrink-0"
@@ -1249,20 +1289,24 @@ watch(cropActive, (on) => {
         <button class="ins-icon-btn" @click="playerStore.stepForward()" title="Next frame (→)" aria-label="Next frame"><SkipForward :size="14" /></button>
       </div>
 
-      <div class="font-jetbrains-mono tabular-nums text-[11px] text-signal w-28 flex-shrink-0" aria-live="off">
-        {{ playerStore.formattedTime }}
-      </div>
+      <span class="w-px h-5 bg-white/10 flex-shrink-0" />
 
-      <div class="flex-1 relative min-w-0">
-        <input type="range" :min="0" :max="scrubMax" step="0.01" :value="timelineStore.currentTime"
-          @input="onScrub" class="ins-range w-full" aria-label="Timeline scrubber" />
-        <div class="absolute left-0 right-0 -bottom-0.5 flex justify-between pointer-events-none px-0.5">
-          <span v-for="i in 5" :key="i" class="w-px h-1 bg-white/15" />
+      <div class="flex items-center gap-2 flex-1 min-w-0">
+        <div class="w-28 flex-shrink-0 font-jetbrains-mono tabular-nums text-[11px] text-signal" aria-live="off">
+          {{ playerStore.formattedTime }}
         </div>
-      </div>
 
-      <div class="font-jetbrains-mono tabular-nums text-[10px] text-ink-faint w-28 text-right flex-shrink-0">
-        {{ timelineStore.duration ? playerStore.formatTimecode(timelineStore.duration) : '00:00:00.000' }}
+        <div class="relative flex-1 min-w-0">
+          <input type="range" :min="0" :max="scrubMax" step="0.01" :value="timelineStore.currentTime"
+            @input="onScrub" class="ins-range w-full" aria-label="Timeline scrubber" />
+          <div class="absolute left-0 right-0 -bottom-0.5 flex justify-between pointer-events-none px-0.5">
+            <span v-for="i in 5" :key="i" class="w-px h-1 bg-white/15" />
+          </div>
+        </div>
+
+        <div class="w-28 flex-shrink-0 text-right font-jetbrains-mono tabular-nums text-[10px] text-ink-faint">
+          {{ timelineStore.duration ? playerStore.formatTimecode(timelineStore.duration) : '00:00:00.000' }}
+        </div>
       </div>
 
       <span class="w-px h-5 bg-white/10 flex-shrink-0" />

@@ -4,3 +4,5 @@ frontend/dist
 .mimocode/
 .agents/
 reference/
+.opencode/
+.promo/

@@ -9,16 +9,20 @@
 A native cross-platform app built with Go + Wails and a Vue 3 frontend.
 Powered by FFmpeg, with zero cloud, zero telemetry, and zero account required.
 
-> ⚠️ **IMPORTANT NOTICE:** The **Design** tab/section is currently under active development. There is no point to visit it yet as features are being actively integrated.
-
-> Latest implementation note: the repo now includes a tag-driven GitHub release workflow for shipping the latest Windows build automatically.
-
-[![Status](https://img.shields.io/badge/status-v0.1.0%20MVP-00D4FF?style=flat-square)](#-roadmap)
+[![Status](https://img.shields.io/badge/status-v0.6.1-00D4FF?style=flat-square)](#-roadmap)
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?style=flat-square&logo=go)](https://go.dev)
 [![Wails](https://img.shields.io/badge/Wails-v2.12-FF7043?style=flat-square)](https://wails.io)
 [![Vue](https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs)](https://vuejs.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Win%20%7C%20macOS%20%7C%20Linux-lightgrey?style=flat-square)](#-platforms)
+
+</div>
+
+<div align="center">
+
+<video src="./assets/gocut-promo.mp4" controls width="860" poster="./assets/gocut-promo-poster.png"></video>
+
+**[▶ Watch the Gocut promo](./assets/gocut-promo.mp4)** — 36 seconds, 1080p, music by Kevin MacLeod (CC BY 4.0). No account required to watch either.
 
 </div>
 
@@ -33,25 +37,26 @@ else's server.
 
 -  **Multi-track timeline** — video, audio, text, and stickers on dedicated tracks
 -  **Live preview** — frame-accurate scrubbing via FFmpeg with a low-latency mode during playback
--  **DaVinci Resolve Fusion-style Node Compositor (Design Section)** — build graphics and animations via an interactive node graph:
-   - Drag wires or click-to-connect nodes with color-coded compatibility cues and port tooltips
+-  **Four workspaces** — Edit, Design, Color, and Audio, switchable from the bottom bar without losing your place
+-  **DaVinci Resolve Fusion-style Node Compositor (Design)** — build graphics and animations in a full node graph with a live viewer and spline editor:
+   - Drag wires or click-to-connect nodes with color-coded sockets and port tooltips
    - Auto-connect nodes inline upon creation when a parent node is selected
    - Insert nodes in-between connections by hovering and dropping onto the line
    - Detach nodes and heal/reconnect the remaining path automatically by holding **Left Shift** + dragging
    - Animate nodes (Text, Rectangles, Ellipses, Stars, Polygons, Gradients) with custom easing curves and keyframes
--  **Color grading** — brightness, contrast, saturation, hue, sharpness, vignette, grain, and blur
+-  **Dedicated Color page** — per-clip grading with color wheels (lift/gamma/gain), primaries, curves, looks, LUTs, chroma key, and live waveform / vectorscope / histogram scopes
 -  **Text overlays** — full styling (font, size, weight, color, stroke, shadow, background)
 -  **Stickers & overlays** — image-based overlays with transform, rotation, and opacity
 -  **Transitions** — 11 built-in `xfade` transitions (fade, dissolve, wipe, slide, zoom, …) with **live CSS preview** during playback
 -  **Visual clip indicators** — timeline clips show icons when transitions (↔) or color effects (🎨) are applied
--  **Audio engine** — per-clip volume, muting, and (in-progress) waveform visualization
+-  **Audio engine** — per-clip volume, muting, loudness normalization, noise reduction, ducking, and waveform visualization
 -  **Background export** — render MP4 (H.264 + AAC) or audio-only MP3 in a Go goroutine, with progress and cancel
 -  **Portable `.Gocut` projects** — save, load, and share your project as a single JSON file directly from the editor
 -  **Auto-assign FilePath** — auto-configures project file location to the first imported media asset's directory for seamless background autosaves
 -  **Auto-save** — transparently saves draft history to SQLite every 60 s, writing directly to the `.gocut` file once it is defined on disk
 -  **Manage Recents** — clean recent projects list on the Home screen showing readable file paths, with options to remove individual items or clear all projects from history
 
-> Gocut is currently in the **v0.1.0 MVP** milestone. See the [Roadmap](#-roadmap) below.
+> Gocut is currently at **v0.6.1**. See the [Roadmap](#-roadmap) below.
 
 ---
 
@@ -92,23 +97,29 @@ your data, runs anywhere.
 
 ## 📸 Screenshots
 
-> _Coming soon — UI in active development._
+<p align="center">
+  <img src="./assets/screenshot-home.png" alt="Gocut home screen" width="860" />
+</p>
+
+The home screen — create or open a project, everything else happens locally.
 
 The editor follows a familiar layout: a top bar, a left panel for assets &
 effects, a centered preview canvas with transport controls, a resizable
-timeline at the bottom, and a right-side inspector.
+timeline at the bottom, and a right-side inspector. Design and Color each
+open their own full-page workspace (node graph / scopes + grade controls).
 
 **Design tokens** (see `frontend/tailwind.config.js`):
 
 | Token        | Value                                    |
 | ------------ | ---------------------------------------- |
-| `bg`         | `#0F0F0F` — main background              |
-| `panel`      | `#1A1A1A` — panels, cards                |
-| `border`     | `#2A2A2A` — separators                   |
+| `surface-app` | `#161617` — main background             |
+| `surface-panel` | `#1D1D1F` — panels, cards             |
+| `surface-well` | `#0C0C0D` — wells, scopes             |
 | `accent`     | `#00D4FF` — primary cyan                 |
-| `text`       | `#E8E8E8` / `#888888`                    |
-| `font-dm-sans` | `DM Sans` (UI)                         |
-| `font-jetbrains-mono` | `JetBrains Mono` (timecode)     |
+| `signal`     | `#F0B429` — amber timecode / playhead    |
+| `text`       | `#E6E6E3` / `#B0B0AB` / `#8A8A86`        |
+| `font-ui`    | `IBM Plex Sans` (bundled, offline)       |
+| `font-mono`  | `IBM Plex Mono` (timecode, figures)       |
 
 ---
 
@@ -159,7 +170,7 @@ ffprobe -version
 ### Clone & run
 
 ```bash
-git clone https://github.com/<your-username>/Gocut.git
+git clone https://github.com/Aswanidev-vs/Gocut.git
 cd Gocut
 go install github.com/wailsapp/wails/v2/cmd/wails@latest
 cd frontend && npm install && cd ..
@@ -377,7 +388,7 @@ path that is not part of the current project's asset list.
 
 The full product spec lives in [`prd.md`](../prd.md) at the repo root.
 
-### ✅ v0.1.0 (current MVP)
+### ✅ v0.6.1 (current)
 
 - [x] Project create / save / load (`.Gocut` JSON files)
 - [x] Media import (video / audio / image) with format validation
@@ -388,6 +399,8 @@ The full product spec lives in [`prd.md`](../prd.md) at the repo root.
 - [x] Stickers & image overlays with transform
 - [ ] Stickers export to video (renders correctly in preview; export blocked — see `features.md` §2 #27)
 - [x] Color grading (brightness, contrast, saturation, hue, sharpness, vignette, grain, blur)
+- [x] Dedicated Color page — wheels, primaries, curves, looks, LUT import, chroma key, live scopes
+- [x] Design workspace — node graph compositor with keyframes, easing spline editor, and live viewer
 - [x] 11 transitions via FFmpeg `xfade`
 - [x] **Live CSS transition preview** — fade, dissolve, wipe, slide, zoom, flip, circle, pixelize, and blur transitions animate in real-time during playback (no FFmpeg round-trip needed)
 - [x] **Visual clip indicators** — timeline clips display transition (↔) and effect (🎨) icons so users can see at a glance which clips have modifications applied
@@ -408,21 +421,19 @@ The full product spec lives in [`prd.md`](../prd.md) at the repo root.
 - Live transition preview uses CSS approximations (clip-path, opacity, transform). The final exported video uses FFmpeg's native `xfade` filter for pixel-accurate transitions.
 - True cross-fade transitions (overlapping two clips) require complex filter graph chaining — currently transitions apply as intro animations on the incoming clip.
 - Render queue is single-worker by design (avoids CPU contention with FFmpeg).
-- Some PRD features (chroma key, LUTs, multi-cam, plugin marketplace, AI effects)
+- Some PRD features (multi-cam, plugin marketplace, AI effects)
   are intentionally **out of scope** for v1.0.
 
 ### 🛣️ v1.0 (planned)
 
 - [ ] All timeline niceties — snap, ripple delete, multi-select, razor tool
-- [ ] Full keyframe animation system (transform / opacity / volume)
-- [ ] Complete color suite + LUT import + 12 filter presets
+- [ ] Full keyframe animation system (transform / opacity / volume) on the timeline
 - [ ] Text animations (12 presets)
 - [ ] Built-in sticker library / asset pack
 - [ ] Audio waveform rendering in the timeline
 - [ ] Audio fade-out handles + per-clip volume keyframe envelope drawing (inspector UI)
-- [ ] Chroma key
-- [ ] Multi-job render queue
 - [ ] Multiple video + audio tracks
+- [ ] Multi-job render queue
 - [ ] Performance pass & cross-platform QA
 
 ---
@@ -505,6 +516,9 @@ Gocut stands on the shoulders of giants:
 
 And, of course, the open-source video editor community that proved this kind
 of project is worth building.
+
+The promo video's music bed was synthesized locally with FFmpeg for this
+release — royalty-free, generated in-project, no third-party track to license.
 
 ---
 

@@ -38,20 +38,20 @@ const activeComponent = computed(() => {
 
 <template>
   <div class="bg-panel border-r border-white/10 flex flex-col overflow-hidden flex-shrink-0">
-    <!-- Tab bar -->
-    <div class="flex items-center gap-0.5 p-1.5 border-b border-white/10 overflow-x-auto">
+    <!-- Tab bar: three columns × two rows, so no label truncates at 260px -->
+    <div class="grid grid-cols-3 gap-1 p-1.5 border-b border-white/10 flex-shrink-0">
       <button
         v-for="t in tabs"
         :key="t.id"
-        class="flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 rounded text-[10px] transition-colors min-w-[44px] flex-shrink-0"
+        class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-[6px] border border-transparent px-1 py-1.5 text-[10px] font-medium leading-none transition-colors"
         :class="uiStore.activePanelTab === t.id
-          ? 'bg-accent/10 text-accent'
-          : 'text-text-secondary hover:text-text-primary hover:bg-white/12'"
+          ? 'bg-accent/10 border-accent/30 text-accent'
+          : 'text-ink-faint hover:text-ink hover:bg-white/[0.06]'"
         :title="t.label"
         @click="uiStore.setActivePanelTab(t.id)"
       >
-        <component :is="t.icon" :size="14" />
-        <span class="leading-none">{{ t.label }}</span>
+        <component :is="t.icon" :size="14" class="flex-shrink-0" />
+        <span class="w-full truncate text-center leading-none">{{ t.label }}</span>
       </button>
     </div>
 
