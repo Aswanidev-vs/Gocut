@@ -48,8 +48,9 @@ function seekFromEvent(e) {
     class="absolute top-0 bottom-0 z-30 pointer-events-none"
     :style="{ left: leftPx + 'px', width: '1px' }"
   >
-    <div class="absolute -top-0 -left-1.5 w-3.5 h-3.5 bg-accent rotate-45 origin-center" style="transform: translateY(-3px) rotate(45deg);" />
-    <div class="absolute top-0 bottom-0 left-0 w-px bg-accent shadow-[0_0_6px_rgba(0,212,255,0.6)]" />
+    <!-- Small diamond head, no glow: amber, crisp at 1x -->
+    <div class="absolute -top-[3px] -left-[3.5px] h-2 w-2 bg-signal" style="transform: rotate(45deg);" />
+    <div class="absolute top-0 bottom-0 left-0 w-px bg-signal" />
     <!-- Wider hit area for click-to-seek at the top -->
     <div
       class="absolute -top-1 -left-3 w-7 h-7 cursor-ew-resize pointer-events-auto"

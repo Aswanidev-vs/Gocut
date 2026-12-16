@@ -196,7 +196,7 @@ const stats = computed(() => ({
 
 const leftWidth = ref(260)
 const rightWidth = ref(300)
-const bottomHeight = ref(256)
+const bottomHeight = ref(276)
 
 let activeDrag = null
 function startDrag(e, panel) {
@@ -282,7 +282,7 @@ function stopDrag() {
             <div
               v-for="rp in projectStore.recentProjects.slice(0, 6)"
               :key="rp.id || rp.path"
-              class="group relative flex items-center gap-3 px-4 py-3.5 rounded-lg bg-panel border border-white/10 hover:border-accent/30 hover:bg-panel/90 transition-all duration-150 text-left cursor-pointer shadow-sm hover:shadow-md hover:shadow-accent/5"
+              class="group relative flex items-center gap-3 px-4 py-3.5 rounded-lg bg-panel border border-white/10 hover:border-accent/30 hover:bg-white/[0.03] transition-colors text-left cursor-pointer"
               @click="openProject(rp.path)"
             >
               <div class="w-10 h-10 rounded bg-surface-raised border border-white/10 flex items-center justify-center flex-shrink-0">
@@ -293,7 +293,7 @@ function stopDrag() {
                 <div class="text-[10px] text-text-secondary truncate" :title="rp.path">{{ rp.path }}</div>
               </div>
               <button
-                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-danger/20 text-text-secondary hover:text-danger opacity-0 group-hover:opacity-100 transition-all z-10 focus-visible:opacity-100"
+                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-danger/20 text-text-secondary hover:text-danger opacity-0 group-hover:opacity-100 transition-opacity z-10 focus-visible:opacity-100"
                 @click.stop="deleteRecent(rp.id || rp.path)"
                 title="Remove from recents" aria-label="Remove from recents"
               >
@@ -313,7 +313,7 @@ function stopDrag() {
              well gave new users two competing left-hand tool lists. -->
         <template v-if="uiStore.activeWorkspace === 'edit' || uiStore.activeWorkspace === 'audio'">
           <LeftPanel :style="{ width: leftWidth + 'px' }" />
-          <div class="w-1.5 cursor-col-resize hover:bg-accent/50 active:bg-accent/80 z-20 transition-colors" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'left')" />
+          <div class="split-v" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'left')" />
         </template>
 
         <div class="flex-1 flex flex-col overflow-hidden bg-bg">
@@ -321,13 +321,13 @@ function stopDrag() {
           <ColorWorkspace v-else-if="uiStore.activeWorkspace === 'color'" class="flex-1" />
           <template v-else>
             <PreviewPlayer class="flex-1" />
-            <div class="h-1.5 cursor-row-resize hover:bg-accent/50 active:bg-accent/80 z-20 transition-colors" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'bottom')" />
+            <div class="split-h" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'bottom')" />
             <TimelinePanel :style="{ height: bottomHeight + 'px' }" />
           </template>
         </div>
 
         <template v-if="uiStore.activeWorkspace === 'edit' || uiStore.activeWorkspace === 'audio'">
-          <div class="w-1.5 cursor-col-resize hover:bg-accent/50 active:bg-accent/80 z-20 transition-colors" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'right')" />
+          <div class="split-v" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'right')" />
           <RightPanel :style="{ width: rightWidth + 'px' }" />
         </template>
       </div>
@@ -338,10 +338,8 @@ function stopDrag() {
           <button
             v-for="ws in WORKSPACES" :key="ws.id" type="button" role="tab"
             :title="ws.hint" :aria-selected="uiStore.activeWorkspace === ws.id"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-medium transition-colors"
-            :class="uiStore.activeWorkspace === ws.id
-              ? 'bg-accent/10 text-accent border border-accent/30'
-              : 'text-ink-dim hover:text-ink hover:bg-white/10 border border-transparent'"
+            class="ws-tab"
+            :class="uiStore.activeWorkspace === ws.id ? 'is-active' : ''"
             @click="uiStore.setActiveWorkspace(ws.id)"
           >
             <component :is="ws.icon" :size="12" />
@@ -349,7 +347,7 @@ function stopDrag() {
           </button>
         </div>
         <div class="flex-1" />
-        <span class="text-[9px] font-jetbrains-mono text-ink-faint hidden md:inline">
+        <span class="ins-eyebrow hidden md:inline">
           {{ uiStore.activeWorkspace === 'design' ? 'Node compositing' : uiStore.activeWorkspace === 'color' ? 'Primary grade and scopes' : 'Editing suite' }}
         </span>
       </div>

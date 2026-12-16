@@ -80,145 +80,146 @@ function resetSticker() {
 </script>
 
 <template>
-  <div v-if="stickerProps" class="flex flex-col gap-4">
+  <div v-if="stickerProps" class="flex flex-col">
     <!-- Position -->
-    <div>
-      <div class="flex items-center justify-between mb-2">
-        <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1">
-          <Move :size="11" /> Position
-        </h4>
-        <button class="p-0.5 rounded text-text-secondary hover:text-accent" @click="resetSticker" title="Reset sticker">
-          <RotateCcw :size="10" />
+    <section class="ins-card">
+      <div class="ins-card-head">
+        <span class="ins-card-title flex items-center gap-1.5"><Move :size="12" class="text-ink-faint" /> Position</span>
+        <button class="ins-icon-btn" @click="resetSticker" title="Reset sticker" aria-label="Reset sticker">
+          <RotateCcw :size="11" />
         </button>
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="text-[10px] text-text-secondary block mb-1">X (px)</label>
+      <div class="ins-grid-2">
+        <div class="ins-field">
+          <div class="ins-field-head"><span class="ins-label">X (px)</span></div>
           <input
             type="number"
             :value="getProp('x')"
             @input="(e) => setNumber('x', e.target.value)"
-            class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
+            class="ins-input"
+            aria-label="Sticker X offset"
           />
         </div>
-        <div>
-          <label class="text-[10px] text-text-secondary block mb-1">Y (px)</label>
+        <div class="ins-field">
+          <div class="ins-field-head"><span class="ins-label">Y (px)</span></div>
           <input
             type="number"
             :value="getProp('y')"
             @input="(e) => setNumber('y', e.target.value)"
-            class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
+            class="ins-input"
+            aria-label="Sticker Y offset"
           />
         </div>
       </div>
-    </div>
-
-    <hr class="border-white/10" />
+    </section>
 
     <!-- Size (scale) -->
-    <div>
-      <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1 mb-2">
-        <Maximize :size="11" /> Size
-      </h4>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="text-[10px] text-text-secondary block mb-1">Width</label>
+    <section class="ins-card">
+      <div class="ins-card-head">
+        <span class="ins-card-title flex items-center gap-1.5"><Maximize :size="12" class="text-ink-faint" /> Size</span>
+        <span class="ins-eyebrow">scale</span>
+      </div>
+      <div class="ins-grid-2">
+        <div class="ins-field">
+          <div class="ins-field-head"><span class="ins-label">Width</span></div>
           <input
             type="number" step="0.05" min="0.05"
             :value="getProp('width')"
             @input="(e) => setNumber('width', e.target.value)"
-            class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
+            class="ins-input"
+            aria-label="Sticker width"
           />
         </div>
-        <div>
-          <label class="text-[10px] text-text-secondary block mb-1">Height</label>
+        <div class="ins-field">
+          <div class="ins-field-head"><span class="ins-label">Height</span></div>
           <input
             type="number" step="0.05" min="0.05"
             :value="getProp('height')"
             @input="(e) => setNumber('height', e.target.value)"
-            class="w-full bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
+            class="ins-input"
+            aria-label="Sticker height"
           />
         </div>
       </div>
-    </div>
-
-    <hr class="border-white/10" />
+    </section>
 
     <!-- Rotation -->
-    <div>
-      <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1 mb-2">
-        <RotateCw :size="11" /> Rotation
-      </h4>
-      <div class="flex items-center gap-2">
+    <section class="ins-card">
+      <div class="ins-card-head">
+        <span class="ins-card-title flex items-center gap-1.5"><RotateCw :size="12" class="text-ink-faint" /> Rotation</span>
+        <span class="ins-num text-[10px]">{{ Math.round(getProp('rotation')) }}°</span>
+      </div>
+      <div class="ins-row">
         <input
           type="range" min="-180" max="180" step="1"
           :value="getProp('rotation')"
           @input="(e) => setProp('rotation', parseFloat(e.target.value))"
-          class="flex-1 accent-accent"
+          class="ins-range flex-1"
+          aria-label="Sticker rotation"
         />
         <input
           type="number"
           :value="getProp('rotation')"
           @input="(e) => setNumber('rotation', e.target.value)"
-          class="w-14 bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
+          class="ins-input w-[64px]"
+          aria-label="Sticker rotation value"
         />
       </div>
-    </div>
-
-    <hr class="border-white/10" />
+    </section>
 
     <!-- Opacity -->
-    <div>
-      <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1 mb-2">
-        <Droplets :size="11" /> Opacity
-      </h4>
-      <div class="flex items-center gap-2">
+    <section class="ins-card">
+      <div class="ins-card-head">
+        <span class="ins-card-title flex items-center gap-1.5"><Droplets :size="12" class="text-ink-faint" /> Opacity</span>
+        <span class="ins-num text-[10px]">{{ opacityPct }}%</span>
+      </div>
+      <div class="ins-row">
         <input
           type="range" min="0" max="100" step="1"
           :value="opacityPct"
           @input="(e) => setOpacityPct(e.target.value)"
-          class="flex-1 accent-accent"
+          class="ins-range flex-1"
+          aria-label="Sticker opacity"
         />
         <input
           type="number" min="0" max="100"
           :value="opacityPct"
           @input="(e) => setOpacityPct(e.target.value)"
-          class="w-14 bg-bg border border-white/10 rounded px-2 py-1 text-xs font-mono"
+          class="ins-input w-[64px]"
+          aria-label="Sticker opacity percent"
         />
       </div>
-    </div>
-
-    <hr class="border-white/10" />
+    </section>
 
     <!-- Flip -->
-    <div>
-      <h4 class="text-[10px] font-semibold text-text-secondary uppercase tracking-wider mb-2">Flip</h4>
-      <div class="flex items-center gap-2">
+    <section class="ins-card">
+      <div class="ins-card-head"><span class="ins-card-title">Flip</span></div>
+      <div class="ins-row">
         <button
-          class="px-2 py-1 rounded text-xs border transition-colors"
-          :class="getProp('flipH') ? 'border-accent text-accent bg-accent/10' : 'border-white/10 text-text-secondary'"
+          class="ins-chip flex-1"
+          :class="getProp('flipH') ? 'is-active' : ''"
+          :aria-pressed="!!getProp('flipH')"
           @click="toggleFlip('flipH')"
         >
           Flip H
         </button>
         <button
-          class="px-2 py-1 rounded text-xs border transition-colors"
-          :class="getProp('flipV') ? 'border-accent text-accent bg-accent/10' : 'border-white/10 text-text-secondary'"
+          class="ins-chip flex-1"
+          :class="getProp('flipV') ? 'is-active' : ''"
+          :aria-pressed="!!getProp('flipV')"
           @click="toggleFlip('flipV')"
         >
           Flip V
         </button>
       </div>
-    </div>
-
-    <hr class="border-white/10" />
+    </section>
 
     <!-- Reset -->
     <button
-      class="w-full py-1.5 rounded text-xs font-medium border border-white/10 text-text-secondary hover:text-accent hover:border-accent/50 transition-colors flex items-center justify-center gap-1.5"
+      class="ins-chip w-full flex items-center justify-center gap-1.5"
       @click="resetSticker"
     >
-      <RotateCcw :size="12" /> Reset Sticker
+      <RotateCcw :size="11" /> Reset sticker
     </button>
   </div>
 </template>

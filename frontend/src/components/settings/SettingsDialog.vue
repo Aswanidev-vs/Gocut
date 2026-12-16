@@ -39,7 +39,7 @@
               <span class="text-sm text-text-primary">{{ label }}</span>
               <button 
                 class="px-3 py-1.5 min-w-[80px] rounded text-xs font-mono border transition-colors"
-                :class="recordingAction === action ? 'bg-accent text-bg border-accent animate-pulse' : 'bg-bg border-white/10 text-text-secondary hover:border-text-secondary'"
+                :class="recordingAction === action ? 'bg-accent text-bg border-accent' : 'bg-bg border-white/10 text-text-secondary hover:border-text-secondary'"
                 @click="startRecording(action)"
               >
                 {{ recordingAction === action ? 'Press keys...' : formatCombo(settings.shortcuts[action]) }}

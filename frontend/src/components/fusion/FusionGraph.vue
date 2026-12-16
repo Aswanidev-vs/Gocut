@@ -68,28 +68,37 @@ function draw() {
   ctx.fillRect(0, 0, W, H)
 
   const grid = 28 * designStore.zoom
-  ctx.strokeStyle = 'rgba(255,255,255,0.035)'
+  const major = grid * 4
+  const ox = ((designStore.panX * designStore.zoom) % grid + grid) % grid
+  const oy = ((designStore.panY * designStore.zoom) % grid + grid) % grid
+  const tx = ((designStore.panX * designStore.zoom) % major + major) % major
+  const ty = ((designStore.panY * designStore.zoom) % major + major) % major
   ctx.lineWidth = 1
-  const ox = (designStore.panX * designStore.zoom) % grid
-  const oy = (designStore.panY * designStore.zoom) % grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)'
   for (let x = ox; x < W; x += grid) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke() }
   for (let y = oy; y < H; y += grid) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke() }
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)'
+  for (let x = tx; x < W; x += major) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke() }
+  for (let y = ty; y < H; y += major) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke() }
 
-  // Connections: one Bézier per wire, colour from the source socket role.
+  // Connections: neutral wires; a hovered socket lights its wire (the socket
+  // carries the role colour). selectedConnectionId is honoured if ever set.
   for (const conn of designStore.connections) {
     const from = designStore.nodes.find(n => n.id === conn.fromNode)
     const to = designStore.nodes.find(n => n.id === conn.toNode)
     if (!from || !to) continue
+    const hs = hoverSocket.value
+    const hot = designStore.selectedConnectionId === conn.id || (hs && (
+      (hs.kind === 'out' && hs.node === conn.fromNode && hs.port === conn.fromPort) ||
+      (hs.kind === 'in' && hs.node === conn.toNode && hs.port === conn.toPort)))
+    ctx.strokeStyle = hot ? 'rgba(0,212,255,0.7)' : 'rgba(255,255,255,0.25)'
+    ctx.lineWidth = hot ? 2 : 1.5
     const a = screen(from.x + NODE_WIDTH, from.y + NODE_HEIGHT / 2)
     const b = screen(to.x, to.y + NODE_HEIGHT / 2)
-    ctx.strokeStyle = SOCKET_COLORS[conn.fromPort] || '#94A3B8'
-    ctx.globalAlpha = 0.55
-    ctx.lineWidth = 1.5
     ctx.beginPath()
     ctx.moveTo(a.x, a.y)
     ctx.bezierCurveTo(a.x + (b.x - a.x) * 0.5, a.y, b.x - (b.x - a.x) * 0.5, b.y, b.x, b.y)
     ctx.stroke()
-    ctx.globalAlpha = 1
   }
 
   if (link.value) {
@@ -105,41 +114,78 @@ function draw() {
 
   const z = designStore.zoom
   for (const node of designStore.nodes) {
-    if (node.visible === false) continue
     const def = getNodeType(node.type)
     if (!def) continue
     const p = screen(node.x, node.y)
     const nw = NODE_WIDTH * z, nh = NODE_HEIGHT * z
     const selected = designStore.selectedNodeIds.has(node.id) || designStore.selectedNodeId === node.id
+    const radius = 6 * z
+    const keyed = Object.values(node.keyframes || {}).some(k => k.length)
+    // Hidden layers stay on the canvas at reduced opacity with a dashed
+    // border so their wiring remains readable (hit-testing still skips them).
+    const hidden = node.visible === false
+    ctx.save()
+    if (hidden) ctx.globalAlpha = 0.45
 
     ctx.save()
-    if (selected) { ctx.shadowColor = `${def.color}66`; ctx.shadowBlur = 14 }
-    ctx.fillStyle = '#17171B'
-    ctx.strokeStyle = selected ? def.color : '#303038'
-    ctx.lineWidth = selected ? 1.5 : 1
-    ctx.beginPath(); ctx.roundRect(p.x, p.y, nw, nh, 5 * z); ctx.fill(); ctx.stroke()
+    ctx.beginPath(); ctx.roundRect(p.x, p.y, nw, nh, radius)
+    ctx.fillStyle = selected ? 'rgba(0,212,255,0.12)' : '#17171B'
+    ctx.fill()
+    ctx.lineWidth = 1
+    if (hidden) ctx.setLineDash([4 * z, 3 * z])
+    ctx.strokeStyle = selected ? '#00D4FF' : 'rgba(255,255,255,0.10)'
+    ctx.stroke()
     ctx.restore()
 
-    ctx.fillStyle = `${def.color}22`
-    ctx.beginPath(); ctx.roundRect(p.x, p.y, nw, 20 * z, 5 * z); ctx.fill()
-    ctx.fillStyle = '#E6E6E3'
-    ctx.font = `600 ${Math.max(8, 10 * z)}px "IBM Plex Sans", sans-serif`
-    ctx.fillText(node.label || def.label, p.x + 8 * z, p.y + 14 * z)
+    ctx.save()
+    ctx.beginPath(); ctx.roundRect(p.x, p.y, nw, nh, radius); ctx.clip()
+    ctx.fillStyle = `${def.color}2E`
+    ctx.fillRect(p.x, p.y, nw, Math.min(nh, 18 * z))
+    ctx.restore()
 
-    if (Object.values(node.keyframes || {}).some(k => k.length)) {
+    ctx.textAlign = 'left'
+    ctx.fillStyle = def.color
+    ctx.font = `600 ${Math.max(8, 10 * z)}px "IBM Plex Sans", sans-serif`
+    ctx.fillText(fitText(ctx, node.label || def.label, nw - (keyed ? 28 : 16) * z), p.x + 8 * z, p.y + 12.5 * z)
+
+    if (keyed) {
       ctx.fillStyle = '#F0B429'
       ctx.font = `${Math.max(7, 9 * z)}px monospace`
-      ctx.fillText('◆', p.x + nw - 16 * z, p.y + 14 * z)
+      ctx.fillText('◆', p.x + nw - 16 * z, p.y + 12.5 * z)
+    }
+
+    if (nh > 32 * z) {
+      ctx.fillStyle = '#8A8A86'
+      ctx.font = `${Math.max(7, 9 * z)}px "IBM Plex Sans", sans-serif`
+      ctx.fillText(fitText(ctx, def.cat, nw - 16 * z), p.x + 8 * z, p.y + 32 * z)
     }
 
     for (const s of sockets(node)) {
       const q = screen(s.x, s.y)
       const hovered = hoverSocket.value?.node === s.node && hoverSocket.value?.port === s.port && hoverSocket.value?.kind === s.kind
       ctx.fillStyle = hovered ? '#FFFFFF' : (SOCKET_COLORS[s.kind === 'out' ? 'out' : s.port] || '#94A3B8')
-      ctx.strokeStyle = '#17171B'
-      ctx.lineWidth = 1.5
-      ctx.beginPath(); ctx.arc(q.x, q.y, 4.5 * z, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+      ctx.strokeStyle = '#0C0C0D'
+      ctx.lineWidth = 1
+      ctx.beginPath(); ctx.arc(q.x, q.y, (hovered ? 4 : 3) * z, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
     }
+    ctx.restore()
+  }
+
+  if (hoverSocket.value) {
+    const q = screen(hoverSocket.value.x, hoverSocket.value.y)
+    const label = hoverSocket.value.port
+    ctx.font = `${Math.max(8, 9 * z)}px "IBM Plex Mono", monospace`
+    const cw = ctx.measureText(label).width + 10, ch = 16
+    const cx = Math.max(4, Math.min(W - cw - 4, q.x - cw / 2))
+    const cy = q.y - 14 - ch < 4 ? q.y + 14 : q.y - 14 - ch
+    ctx.fillStyle = '#17171B'
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)'
+    ctx.lineWidth = 1
+    ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 4); ctx.fill(); ctx.stroke()
+    ctx.fillStyle = '#E6E6E3'
+    ctx.textAlign = 'center'
+    ctx.fillText(label, cx + cw / 2, cy + 11)
+    ctx.textAlign = 'left'
   }
 
   if (marquee.value) {
@@ -149,10 +195,18 @@ function draw() {
     const h = Math.abs(marquee.value.y1 - marquee.value.y0)
     ctx.fillStyle = 'rgba(0,212,255,0.08)'
     ctx.strokeStyle = 'rgba(0,212,255,0.5)'
-    ctx.setLineDash([4, 4])
+    ctx.lineWidth = 1
     ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h)
-    ctx.setLineDash([])
   }
+}
+
+function fitText(ctx, text, maxW) {
+  const s = String(text ?? '')
+  if (maxW <= 0) return ''
+  if (ctx.measureText(s).width <= maxW) return s
+  let out = s
+  while (out.length > 1 && ctx.measureText(out + '…').width > maxW) out = out.slice(0, -1)
+  return out + '…'
 }
 
 function schedule() {
@@ -287,28 +341,34 @@ onUnmounted(() => {
     <canvas ref="canvasRef" class="w-full h-full cursor-crosshair" aria-label="Node graph"
       @mousedown="onDown" @mousemove="onMove" @mouseup="onUp" @mouseleave="onUp"
       @wheel.prevent="onWheel" @dblclick="onDblClick" @contextmenu="onContext" />
-    <div v-if="menu" class="fixed z-50 min-w-36 rounded-md border border-white/10 bg-surface-panel py-1 shadow-xl"
+    <div v-if="menu" class="fixed z-50 min-w-[132px] rounded-[6px] border border-white/10 bg-surface-panel p-1 shadow-lg shadow-black/30"
       :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @mousedown.stop>
       <template v-if="menu.node">
-        <button type="button" class="w-full flex items-center gap-2 px-3 py-1.5 text-[11px] text-ink hover:bg-white/10" @click="menuAction('visible')">
-          <EyeOff v-if="menu.node.visible === false" :size="11" /><Eye v-else :size="11" /> {{ menu.node.visible === false ? 'Show' : 'Hide' }}
+        <button type="button" class="row-item w-full flex items-center gap-2 px-2 h-7 text-[11px]" @click="menuAction('visible')">
+          <EyeOff v-if="menu.node.visible === false" :size="12" /><Eye v-else :size="12" /> {{ menu.node.visible === false ? 'Show' : 'Hide' }}
         </button>
-        <button type="button" class="w-full flex items-center gap-2 px-3 py-1.5 text-[11px] text-ink hover:bg-white/10" @click="menuAction('lock')">
-          <Unlock v-if="menu.node.locked" :size="11" /><Lock v-else :size="11" /> {{ menu.node.locked ? 'Unlock' : 'Lock' }}
+        <button type="button" class="row-item w-full flex items-center gap-2 px-2 h-7 text-[11px]" @click="menuAction('lock')">
+          <Unlock v-if="menu.node.locked" :size="12" /><Lock v-else :size="12" /> {{ menu.node.locked ? 'Unlock' : 'Lock' }}
         </button>
-        <button type="button" class="w-full flex items-center gap-2 px-3 py-1.5 text-[11px] text-danger hover:bg-danger/10" @click="menuAction('delete')">
-          <Trash2 :size="11" /> Delete node
+        <button type="button" class="row-item w-full flex items-center gap-2 px-2 h-7 text-[11px] text-danger hover:bg-danger/10 hover:text-danger" @click="menuAction('delete')">
+          <Trash2 :size="12" /> Delete node
         </button>
       </template>
       <template v-else>
-        <button type="button" class="w-full px-3 py-1.5 text-left text-[11px] text-ink hover:bg-white/10" @click="menuAction('add')">Add text node</button>
-        <button type="button" class="w-full px-3 py-1.5 text-left text-[11px] text-ink hover:bg-white/10" @click="menuAction('fit')">Zoom to fit</button>
+        <button type="button" class="row-item w-full px-2 h-7 text-left text-[11px]" @click="menuAction('add')">Add text node</button>
+        <button type="button" class="row-item w-full px-2 h-7 text-left text-[11px]" @click="menuAction('fit')">Zoom to fit</button>
       </template>
     </div>
-    <div class="absolute bottom-2 left-3 flex items-center gap-2 text-[10px] text-ink-faint pointer-events-none">
-      <span class="ins-kbd">drag wire</span> connect
-      <span class="ins-kbd">shift+drag</span> marquee
-      <span class="ins-kbd">wheel</span> zoom
+    <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-3 font-jetbrains-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint pointer-events-none whitespace-nowrap overflow-hidden">
+      <div class="flex items-center gap-2">
+        <span class="flex items-center gap-1"><span class="ins-kbd">drag wire</span> connect</span>
+        <span class="flex items-center gap-1"><span class="ins-kbd">shift+drag</span> marquee</span>
+        <span class="flex items-center gap-1"><span class="ins-kbd">wheel</span> zoom</span>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span class="ins-kbd tabular-nums">{{ Math.round(designStore.zoom * 100) }}%</span>
+        <span class="ins-kbd tabular-nums">{{ designStore.nodes.length }} nodes</span>
+      </div>
     </div>
   </div>
 </template>

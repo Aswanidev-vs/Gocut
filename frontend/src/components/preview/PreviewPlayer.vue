@@ -1065,7 +1065,7 @@ watch(cropActive, (on) => {
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col bg-bg/50 min-h-0 overflow-hidden relative">
+  <div class="flex-1 flex flex-col bg-surface-app min-h-0 overflow-hidden relative">
     <svg v-if="curvesSvgTables" width="0" height="0" class="absolute pointer-events-none">
       <filter id="preview-curves-filter" color-interpolation-filters="sRGB">
         <feComponentTransfer>
@@ -1077,10 +1077,10 @@ watch(cropActive, (on) => {
     </svg>
 
     <!-- Aspect-ratio preview frame -->
-    <div class="flex-1 flex items-center justify-center p-4 min-h-0">
+    <div class="flex-1 flex items-center justify-center p-3 min-h-0">
       <div
         ref="previewFrameRef"
-        class="preview-frame relative bg-black rounded-md overflow-hidden ring-1 ring-white/10 max-h-full"
+        class="preview-frame relative bg-black rounded-[6px] overflow-hidden ring-1 ring-white/10 max-h-full"
         :style="{ ...aspectStyle, maxWidth: '100%', maxHeight: '100%', width: '100%' }"
         @pointerdown="onPreviewPointerDown"
       >
@@ -1163,17 +1163,17 @@ watch(cropActive, (on) => {
 
         <div
           v-show="!useVideoElement && !previewSrc && !imageSrc"
-          class="absolute inset-0 flex flex-col items-center justify-center text-text-secondary text-sm gap-2"
+          class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[11px] text-ink-faint"
         >
           <ImageOff :size="32" class="opacity-40" />
-          <div v-if="playerStore.isPreviewLoading" class="flex items-center gap-2 text-xs">
+          <div v-if="playerStore.isPreviewLoading" class="flex items-center gap-2 text-[11px]">
             <Loader2 :size="14" class="animate-spin" />
             Loading frame…
           </div>
-          <div v-else-if="playerStore.previewError" class="text-xs text-red-400 max-w-md text-center px-4">
+          <div v-else-if="playerStore.previewError" class="text-[11px] text-danger max-w-md text-center px-4">
             {{ playerStore.previewError }}
           </div>
-          <div v-else class="text-xs">
+          <div v-else class="text-[11px]">
             {{ (projectStore.project?.assets || []).length === 0 ? 'Import media to see preview' : 'No clip at playhead' }}
           </div>
         </div>
@@ -1228,7 +1228,7 @@ watch(cropActive, (on) => {
         <!-- Exit fullscreen button -->
         <button
           v-if="isFullscreen"
-          class="absolute top-4 right-4 z-50 p-2.5 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm transition-all opacity-40 hover:opacity-100 focus:opacity-100"
+          class="absolute top-4 right-4 z-50 p-2.5 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm transition-colors opacity-40 hover:opacity-100 focus:opacity-100"
           @click="exitFullscreen"
           title="Exit Fullscreen (Esc)"
         >
@@ -1237,8 +1237,8 @@ watch(cropActive, (on) => {
       </div>
     </div>
 
-    <!-- Transport: three clear clusters — frame stepping, scrubber, output -->
-    <div class="px-3 py-2 flex items-center gap-3 border-t border-white/10 bg-panel flex-shrink-0">
+    <!-- Transport: three clusters — transport | timecode + scrubber | output -->
+    <div class="h-11 px-3 flex items-center gap-3 border-t border-white/10 bg-surface-panel flex-shrink-0">
       <div class="flex items-center gap-1 flex-shrink-0">
         <button class="ins-icon-btn" @click="playerStore.stepBackward()" title="Previous frame (←)" aria-label="Previous frame"><SkipBack :size="14" /></button>
         <button class="w-8 h-8 rounded-full bg-accent text-surface-app hover:bg-accent-hover transition-colors flex items-center justify-center flex-shrink-0"
@@ -1249,20 +1249,24 @@ watch(cropActive, (on) => {
         <button class="ins-icon-btn" @click="playerStore.stepForward()" title="Next frame (→)" aria-label="Next frame"><SkipForward :size="14" /></button>
       </div>
 
-      <div class="font-jetbrains-mono tabular-nums text-[11px] text-signal w-28 flex-shrink-0" aria-live="off">
-        {{ playerStore.formattedTime }}
-      </div>
+      <span class="w-px h-5 bg-white/10 flex-shrink-0" />
 
-      <div class="flex-1 relative min-w-0">
-        <input type="range" :min="0" :max="scrubMax" step="0.01" :value="timelineStore.currentTime"
-          @input="onScrub" class="ins-range w-full" aria-label="Timeline scrubber" />
-        <div class="absolute left-0 right-0 -bottom-0.5 flex justify-between pointer-events-none px-0.5">
-          <span v-for="i in 5" :key="i" class="w-px h-1 bg-white/15" />
+      <div class="flex items-center gap-2 flex-1 min-w-0">
+        <div class="w-28 flex-shrink-0 font-jetbrains-mono tabular-nums text-[11px] text-signal" aria-live="off">
+          {{ playerStore.formattedTime }}
         </div>
-      </div>
 
-      <div class="font-jetbrains-mono tabular-nums text-[10px] text-ink-faint w-28 text-right flex-shrink-0">
-        {{ timelineStore.duration ? playerStore.formatTimecode(timelineStore.duration) : '00:00:00.000' }}
+        <div class="relative flex-1 min-w-0">
+          <input type="range" :min="0" :max="scrubMax" step="0.01" :value="timelineStore.currentTime"
+            @input="onScrub" class="ins-range w-full" aria-label="Timeline scrubber" />
+          <div class="absolute left-0 right-0 -bottom-0.5 flex justify-between pointer-events-none px-0.5">
+            <span v-for="i in 5" :key="i" class="w-px h-1 bg-white/15" />
+          </div>
+        </div>
+
+        <div class="w-28 flex-shrink-0 text-right font-jetbrains-mono tabular-nums text-[10px] text-ink-faint">
+          {{ timelineStore.duration ? playerStore.formatTimecode(timelineStore.duration) : '00:00:00.000' }}
+        </div>
       </div>
 
       <span class="w-px h-5 bg-white/10 flex-shrink-0" />

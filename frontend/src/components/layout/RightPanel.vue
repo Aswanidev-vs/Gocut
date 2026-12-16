@@ -454,9 +454,9 @@ function applyCustomAnimation() {
     <!-- Creative Studio — only mounted in the Design workspace -->
     <template v-if="uiStore.activeWorkspace === 'design'">
       <div class="flex flex-col h-full">
-        <div class="ins-identity">
-          <span class="w-8 h-8 rounded-sm bg-accent/10 border border-accent/25 flex items-center justify-center text-accent flex-shrink-0">
-            <Wand2 :size="14" />
+        <div class="ins-identity shrink-0">
+          <span class="w-[42px] h-[42px] rounded-md bg-surface-well border border-white/10 flex items-center justify-center text-accent shrink-0">
+            <Wand2 :size="15" />
           </span>
           <div class="flex-1 min-w-0">
             <div class="ins-eyebrow">Creative studio</div>
@@ -464,9 +464,9 @@ function applyCustomAnimation() {
           </div>
         </div>
 
-        <div class="ins-tabs" role="tablist" aria-label="Creative studio tools">
+        <div class="ins-tabs shrink-0" role="tablist" aria-label="Creative studio tools">
           <button v-for="s in [{ id: 'shapes', label: 'Shapes' }, { id: 'animations', label: 'Animations' }]" :key="s.id"
-            type="button" role="tab" class="ins-tab flex-1" :class="designSubTab === s.id ? 'is-active' : ''"
+            type="button" role="tab" class="ins-tab flex-1 px-2.5 text-center whitespace-nowrap" :class="designSubTab === s.id ? 'is-active' : ''"
             :aria-selected="designSubTab === s.id" @click="designSubTab = s.id">{{ s.label }}</button>
         </div>
 
@@ -525,12 +525,12 @@ function applyCustomAnimation() {
                 <span class="ins-card-title">Vector preview</span>
                 <span class="ins-eyebrow">SVG</span>
               </div>
-              <div class="h-28 rounded-sm border border-white/10 bg-black/40 flex items-center justify-center" v-html="customShapeSvg" />
+              <div class="h-28 rounded-md border border-white/10 bg-surface-well flex items-center justify-center" v-html="customShapeSvg" />
             </section>
 
             <button type="button" @click="addCustomShape"
-              class="w-full py-2.5 rounded-md bg-accent text-surface-app text-xs font-semibold hover:bg-accent-hover transition-colors flex items-center justify-center gap-1.5">
-              <Plus :size="13" /> Add shape to timeline
+              class="w-full h-7 rounded-[6px] bg-accent text-surface-app text-[11px] font-semibold hover:bg-accent-hover transition-colors flex items-center justify-center gap-1.5">
+              <Plus :size="12" /> Add shape to timeline
             </button>
           </template>
 
@@ -562,8 +562,8 @@ function applyCustomAnimation() {
             </section>
             <div class="ins-hint mb-3">Applies keyframes to the selected clip on the timeline.</div>
             <button type="button" @click="applyCustomAnimation"
-              class="w-full py-2.5 rounded-md border border-dashed border-accent/40 bg-accent/5 hover:bg-accent/15 text-accent text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
-              <Wand2 :size="13" /> Apply animation to selection
+              class="w-full h-7 rounded-md border border-accent/40 bg-accent/10 text-accent text-[11px] font-medium hover:bg-accent/15 transition-colors flex items-center justify-center gap-1.5">
+              <Wand2 :size="12" /> Apply animation to selection
             </button>
           </template>
         </div>
@@ -572,12 +572,12 @@ function applyCustomAnimation() {
 
     <!-- Editor / Color / Audio inspectors -->
     <template v-else>
-      <div v-if="!hasSelection" class="flex-1 flex flex-col items-center justify-center gap-4 px-7 text-center">
-        <div class="w-12 h-12 rounded-md border border-white/10 bg-surface-well flex items-center justify-center text-ink-faint">
-          <component :is="uiStore.activeWorkspace === 'color' ? Palette : uiStore.activeWorkspace === 'audio' ? Headphones : ChevronRight" :size="20" />
+      <div v-if="!hasSelection" class="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
+        <div class="p-3 rounded-md border border-white/10 bg-surface-well flex items-center justify-center text-ink-faint">
+          <component :is="uiStore.activeWorkspace === 'color' ? Palette : uiStore.activeWorkspace === 'audio' ? Headphones : ChevronRight" :size="16" />
         </div>
         <div>
-          <div class="text-xs text-ink-dim mb-1">
+          <div class="text-[11px] text-ink-dim mb-1">
             <template v-if="uiStore.activeWorkspace === 'color'">Select a video or text clip to grade it.</template>
             <template v-else-if="uiStore.activeWorkspace === 'audio'">Select an audio or video clip to adjust its sound.</template>
             <template v-else>Select a clip on the timeline to inspect it.</template>
@@ -592,25 +592,29 @@ function applyCustomAnimation() {
 
       <div v-else class="flex flex-col h-full">
         <!-- Selected clip identity -->
-        <div class="ins-identity">
+        <div class="ins-identity shrink-0">
           <img v-if="asset?.thumbnail" class="ins-thumb" :src="`data:image/jpeg;base64,${asset.thumbnail}`" alt="" />
           <div v-else class="ins-thumb flex items-center justify-center text-accent">
             <component :is="isText ? Type : isAudio ? Music : isSticker ? Smile : FilmIcon" :size="16" />
           </div>
           <div class="flex-1 min-w-0">
-            <div class="ins-eyebrow">{{ asset?.type || (isText ? 'Text' : isSticker ? 'Sticker' : 'Clip') }}</div>
+            <div class="ins-eyebrow truncate">{{ asset?.type || (isText ? 'Text' : isSticker ? 'Sticker' : 'Clip') }}</div>
             <div class="ins-title truncate">{{ isText ? selectedClip.textProps.text : fileName(asset?.path || '') }}</div>
-            <div class="ins-sub">{{ (selectedClip.duration || 0).toFixed(2) }}s · {{ asset?.width && asset?.height ? `${asset.width}×${asset.height}` : 'media' }}</div>
+            <div class="ins-sub flex items-center gap-1.5 min-w-0">
+              <span class="font-jetbrains-mono tabular-nums">{{ (selectedClip.duration || 0).toFixed(2) }}s</span>
+              <span aria-hidden="true">·</span>
+              <span class="font-jetbrains-mono tabular-nums truncate">{{ asset?.width && asset?.height ? `${asset.width}×${asset.height}` : 'media' }}</span>
+            </div>
           </div>
-          <div class="ins-row flex-shrink-0">
+          <div class="ins-row shrink-0">
             <button type="button" class="ins-icon-btn" @click="duplicateSelected" title="Duplicate clip" aria-label="Duplicate clip"><Copy :size="13" /></button>
             <button type="button" class="ins-icon-btn hover:!text-danger" @click="deleteSelected" title="Delete clip" aria-label="Delete clip"><Trash2 :size="13" /></button>
           </div>
         </div>
 
-        <div class="ins-tabs" role="tablist" aria-label="Inspector sections">
+        <div class="ins-tabs shrink-0" role="tablist" aria-label="Inspector sections">
           <button v-for="s in tabs" :key="s.id" type="button" role="tab"
-            class="ins-tab" :class="activeTab === s.id ? 'is-active' : ''"
+            class="ins-tab flex-1 px-2.5 text-center whitespace-nowrap" :class="activeTab === s.id ? 'is-active' : ''"
             :aria-selected="activeTab === s.id" @click="activeTab = s.id">{{ s.label }}</button>
         </div>
 
@@ -677,7 +681,7 @@ function applyCustomAnimation() {
             <section v-if="isVideo || isImage" class="ins-card">
               <div class="ins-row justify-between">
                 <div><div class="ins-label">Loop media</div><div class="ins-hint mt-0.5">Repeat the source for the full clip duration.</div></div>
-                <button type="button" class="ins-switch" :class="selectedClip.loop ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.loop" aria-label="Loop media" @click="updateClipField('loop', !selectedClip.loop)" />
+                <button type="button" class="ins-switch hover:border-white/25" :class="selectedClip.loop ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.loop" aria-label="Loop media" @click="updateClipField('loop', !selectedClip.loop)" />
               </div>
             </section>
 
@@ -716,7 +720,7 @@ function applyCustomAnimation() {
                 <input type="number" class="ins-input w-[58px]" :value="selectedClip.speed" min="0.1" step="0.1" aria-label="Speed value" @input="(e) => updateClipField('speed', parseFloat(e.target.value) || 1)" />
               </div>
               <div class="ins-row mt-3 flex-wrap">
-                <button v-for="sp in [0.25, 0.5, 1, 1.5, 2, 4]" :key="sp" type="button" class="ins-chip" :class="selectedClip.speed === sp ? 'is-active' : ''" @click="updateClipField('speed', sp)">{{ sp }}×</button>
+                <button v-for="sp in [0.25, 0.5, 1, 1.5, 2, 4]" :key="sp" type="button" class="ins-chip" :class="selectedClip.speed === sp ? 'is-active' : ''" :aria-pressed="selectedClip.speed === sp" @click="updateClipField('speed', sp)">{{ sp }}×</button>
               </div>
             </section>
 
@@ -739,7 +743,7 @@ function applyCustomAnimation() {
           <template v-if="activeTab === 'color'">
             <ColorInspector />
 
-            <section class="ins-card mt-3">
+            <section class="ins-card">
               <div class="ins-card-head">
                 <span class="ins-card-title">Primary adjustments</span>
                 <button type="button" class="ins-icon-btn" @click="resetColor" title="Reset all color" aria-label="Reset all color"><RotateCcw :size="11" /></button>
@@ -772,10 +776,10 @@ function applyCustomAnimation() {
 
             <section class="ins-card">
               <div class="ins-card-head"><span class="ins-card-title">Filter presets</span><span class="ins-eyebrow">{{ filterPresets.length }}</span></div>
-              <div class="grid grid-cols-3 gap-1.5">
+              <div class="grid grid-cols-3 gap-2">
                 <button v-for="p in filterPresets" :key="p.name" type="button" class="ins-preset flex items-center justify-center"
                   :style="{ background: 'linear-gradient(135deg, ' + (((p.color.temp || 0) > 0 ? '#F59E0B' : (p.color.temp || 0) < 0 ? '#3B82F6' : '#888')) + ', ' + (((p.color.saturation || 0) < -50 ? '#888' : (p.color.saturation || 0) > 50 ? '#EC4899' : '#00D4FF')) + ')' }"
-                  @click="applyPreset(p)" :title="p.name"><span class="bg-surface-app/75 px-1 rounded-sm">{{ p.name }}</span></button>
+                  @click="applyPreset(p)" :title="p.name"><span class="bg-surface-app/75 px-1 rounded">{{ p.name }}</span></button>
               </div>
             </section>
           </template>
@@ -806,25 +810,25 @@ function applyCustomAnimation() {
                 <input type="number" class="ins-input w-[64px]" :value="selectedClip.speed" min="0.1" step="0.1" aria-label="Speed value" @input="(e) => updateClipField('speed', parseFloat(e.target.value) || 1)" />
               </div>
               <div class="ins-row mt-3 flex-wrap">
-                <button v-for="sp in [0.25, 0.5, 1, 1.5, 2, 4]" :key="sp" type="button" class="ins-chip" :class="selectedClip.speed === sp ? 'is-active' : ''" @click="updateClipField('speed', sp)">{{ sp }}×</button>
+                <button v-for="sp in [0.25, 0.5, 1, 1.5, 2, 4]" :key="sp" type="button" class="ins-chip" :class="selectedClip.speed === sp ? 'is-active' : ''" :aria-pressed="selectedClip.speed === sp" @click="updateClipField('speed', sp)">{{ sp }}×</button>
               </div>
             </section>
 
             <section class="ins-card">
               <div class="ins-row justify-between mb-3">
                 <div><div class="ins-label">Loudness normalization</div><div class="ins-hint mt-0.5">EBU R128 · I −16 · TP −1.5 · LRA 11</div></div>
-                <button type="button" class="ins-switch" :class="selectedClip.normalize ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.normalize" aria-label="Loudness normalization" @click="updateClipField('normalize', !selectedClip.normalize)" />
+                <button type="button" class="ins-switch hover:border-white/25" :class="selectedClip.normalize ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.normalize" aria-label="Loudness normalization" @click="updateClipField('normalize', !selectedClip.normalize)" />
               </div>
               <div class="ins-row justify-between">
                 <div><div class="ins-label">Noise reduction</div><div class="ins-hint mt-0.5">FFT based · afftdn nf=−25</div></div>
-                <button type="button" class="ins-switch" :class="selectedClip.noiseReduction ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.noiseReduction" aria-label="Noise reduction" @click="updateClipField('noiseReduction', !selectedClip.noiseReduction)" />
+                <button type="button" class="ins-switch hover:border-white/25" :class="selectedClip.noiseReduction ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.noiseReduction" aria-label="Noise reduction" @click="updateClipField('noiseReduction', !selectedClip.noiseReduction)" />
               </div>
             </section>
 
             <section v-if="asset && asset.waveform && asset.waveform.length" class="ins-card">
               <div class="ins-card-head"><span class="ins-card-title">Waveform</span><span class="ins-eyebrow">{{ asset.waveform.length }} samples</span></div>
               <div class="ins-meter flex items-center gap-px">
-                <div v-for="(v, i) in asset.waveform" :key="i" class="flex-1 bg-accent/60 rounded-sm" :style="{ height: Math.max(2, Math.abs(v) * 100) + '%' }" />
+                <div v-for="(v, i) in asset.waveform" :key="i" class="flex-1 bg-accent/60 rounded" :style="{ height: Math.max(2, Math.abs(v) * 100) + '%' }" />
               </div>
             </section>
 
@@ -857,8 +861,8 @@ function applyCustomAnimation() {
                 <button type="button" class="ins-icon-btn" :class="showEmoji ? 'is-active' : ''" @click="showEmoji = !showEmoji" title="Insert emoji" aria-label="Insert emoji"><Smile :size="13" /></button>
               </div>
               <textarea ref="textAreaRef" rows="3" class="ins-input !h-auto py-2 resize-none font-sans" :value="selectedClip.textProps.text" aria-label="Text content" @input="(e) => setTextProp('text', e.target.value)" />
-              <div v-if="showEmoji" class="mt-2 grid grid-cols-8 gap-1 rounded-sm border border-white/10 bg-surface-well p-2">
-                <button v-for="(em, i) in commonEmojis" :key="i" type="button" class="text-base leading-none py-1 rounded-sm hover:bg-accent/15 transition-colors" @click="insertEmoji(em)">{{ em }}</button>
+              <div v-if="showEmoji" class="mt-2 grid grid-cols-8 gap-1 rounded-md border border-white/10 bg-surface-well p-2">
+                <button v-for="(em, i) in commonEmojis" :key="i" type="button" class="text-base leading-none py-1 rounded hover:bg-accent/15 transition-colors" @click="insertEmoji(em)">{{ em }}</button>
               </div>
             </section>
 

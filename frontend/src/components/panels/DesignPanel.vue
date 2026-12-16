@@ -273,282 +273,292 @@ function updateClipColor(key, val) {
 </script>
 
 <template>
-  <div class="p-3 space-y-4 text-text-primary select-none max-w-full">
-    <!-- Header/Selector tab bar -->
-    <div class="rounded-xl border border-white/10 bg-panel p-2 shadow-lg shadow-black/30">
-      <div class="flex items-center gap-2 mb-2 text-[10px] uppercase tracking-[0.2em] text-text-secondary font-bold px-1">
-        <Sparkles :size="12" class="text-accent" />
-        Fusion Inspector
-      </div>
-      <div class="grid grid-cols-4 gap-1">
-        <button
-          v-for="kit in kits"
-          :key="kit.id"
-          class="rounded-lg py-1.5 text-[11px] font-medium transition-all text-center truncate"
-          :class="activeSection === kit.id
-            ? 'bg-accent/15 text-accent border border-accent/20'
-            : 'text-text-secondary hover:text-text-primary hover:bg-white/14 border border-transparent'"
-          @click="activeSection = kit.id"
-          :title="kit.hint"
-        >
-          {{ kit.label }}
-        </button>
-      </div>
+  <div class="flex flex-col">
+    <div class="flex items-center justify-between gap-2 h-9 px-3 border-b border-white/10 shrink-0">
+      <span class="ins-eyebrow">Design</span>
+      <span class="ins-eyebrow">Fusion</span>
     </div>
 
-    <!-- 0. NODE INSPECTOR TAB -->
-    <div v-if="activeSection === 'node_props'" class="space-y-3">
-      <div class="rounded-xl border border-white/10 bg-bg/50 p-3">
-        <div class="flex items-center gap-2 mb-3">
-          <component
-            :is="activeNode.type === 'transform' ? Compass : activeNode.type === 'color' ? Sliders : Settings"
-            :size="14"
-            class="text-accent"
-          />
-          <h3 class="text-xs font-bold text-text-primary">{{ activeNode.label }} <span class="text-[9px] font-normal text-text-secondary uppercase">({{ activeNode.type }})</span></h3>
+    <div class="p-3 space-y-3 text-ink select-none max-w-full">
+      <!-- Header/Selector tab bar -->
+      <div class="rounded-md border border-white/10 bg-surface-app p-2">
+        <div class="flex items-center gap-1.5 mb-2 px-0.5">
+          <Sparkles :size="11" class="text-ink-faint" />
+          <span class="ins-eyebrow">Fusion inspector</span>
         </div>
-
-        <div v-if="!selectedClip" class="text-center py-6 text-[10px] text-text-secondary">
-          No active media clip selected to modify.
-        </div>
-
-        <!-- Transform Node Settings -->
-        <div v-else-if="activeNode.type === 'transform'" class="space-y-3 text-[11px]">
-          <div>
-            <div class="flex justify-between text-text-secondary mb-1"><span>Center X</span><span>{{ selectedClip.transform?.x || 0 }}px</span></div>
-            <input type="range" min="-1000" max="1000" :value="selectedClip.transform?.x || 0" @input="(e) => updateClipTransform('x', e.target.value)" class="w-full accent-accent" />
-          </div>
-          <div>
-            <div class="flex justify-between text-text-secondary mb-1"><span>Center Y</span><span>{{ selectedClip.transform?.y || 0 }}px</span></div>
-            <input type="range" min="-1000" max="1000" :value="selectedClip.transform?.y || 0" @input="(e) => updateClipTransform('y', e.target.value)" class="w-full accent-accent" />
-          </div>
-          <div>
-            <div class="flex justify-between text-text-secondary mb-1"><span>Size (Scale)</span><span>{{ selectedClip.transform?.scaleX || 1.0 }}</span></div>
-            <input type="range" min="0.1" max="4.0" step="0.05" :value="selectedClip.transform?.scaleX || 1.0" @input="(e) => { updateClipTransform('scaleX', e.target.value); updateClipTransform('scaleY', e.target.value) }" class="w-full accent-accent" />
-          </div>
-          <div>
-            <div class="flex justify-between text-text-secondary mb-1"><span>Angle (Rotation)</span><span>{{ selectedClip.transform?.rotation || 0 }}°</span></div>
-            <input type="range" min="-180" max="180" :value="selectedClip.transform?.rotation || 0" @input="(e) => updateClipTransform('rotation', e.target.value)" class="w-full accent-accent" />
-          </div>
-        </div>
-
-        <!-- Color Node Settings -->
-        <div v-else-if="activeNode.type === 'color'" class="space-y-3 text-[11px]">
-          <div>
-            <div class="flex justify-between text-text-secondary mb-1"><span>Brightness</span><span>{{ selectedClip.color?.brightness || 0 }}</span></div>
-            <input type="range" min="-100" max="100" :value="selectedClip.color?.brightness || 0" @input="(e) => updateClipColor('brightness', e.target.value)" class="w-full accent-accent" />
-          </div>
-          <div>
-            <div class="flex justify-between text-text-secondary mb-1"><span>Contrast</span><span>{{ selectedClip.color?.contrast || 0 }}</span></div>
-            <input type="range" min="-100" max="100" :value="selectedClip.color?.contrast || 0" @input="(e) => updateClipColor('contrast', e.target.value)" class="w-full accent-accent" />
-          </div>
-          <div>
-            <div class="flex justify-between text-text-secondary mb-1"><span>Saturation</span><span>{{ selectedClip.color?.saturation || 0 }}</span></div>
-            <input type="range" min="-100" max="100" :value="selectedClip.color?.saturation || 0" @input="(e) => updateClipColor('saturation', e.target.value)" class="w-full accent-accent" />
-          </div>
-          <div>
-            <div class="flex justify-between text-text-secondary mb-1"><span>Blur Filter</span><span>{{ selectedClip.color?.blur || 0 }}px</span></div>
-            <input type="range" min="0" max="30" :value="selectedClip.color?.blur || 0" @input="(e) => updateClipColor('blur', e.target.value)" class="w-full accent-accent" />
-          </div>
-        </div>
-
-        <!-- Default Settings / Info -->
-        <div v-else class="text-[10px] text-text-secondary space-y-2">
-          <p>This node processes active video/graphics layering composition in real-time.</p>
-          <div class="flex items-center gap-1 bg-white/6 p-2 rounded border border-white/12">
-            <Info :size="12" class="text-accent" />
-            <span>Settings auto-bind to the active media properties on selection.</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 1. PRESETS WORKSPACE -->
-    <div v-else-if="activeSection === 'presets'" class="space-y-3">
-      <div class="rounded-xl border border-white/10 bg-bg/50 p-3">
-        <h3 class="text-xs font-semibold text-text-primary mb-1">Creative Animations</h3>
-        <p class="text-[10px] text-text-secondary mb-3">Apply easing curves and keyframe motion styles instantly to your selection.</p>
-        
-        <div class="space-y-2">
+        <div class="grid grid-cols-2 gap-1">
           <button
-            v-for="anim in presetAnimations.filter(a => a.type === 'motion')"
-            :key="anim.id"
-            class="w-full text-left rounded-lg border border-white/10 bg-panel/40 p-2.5 hover:bg-accent/5 hover:border-accent/30 transition-all flex items-start gap-2.5"
-            @click="applyAnimationPreset(anim)"
+            v-for="kit in kits"
+            :key="kit.id"
+            class="ins-chip text-center truncate"
+            :class="activeSection === kit.id ? 'is-active' : ''"
+            :aria-pressed="activeSection === kit.id"
+            @click="activeSection = kit.id"
+            :title="kit.hint"
           >
-            <div class="p-1.5 rounded bg-accent/10 text-accent mt-0.5">
-              <Move3D :size="13" />
-            </div>
-            <div>
-              <div class="text-[11px] font-bold text-text-primary flex items-center gap-1.5">
-                {{ anim.name }}
-                <span class="text-[8px] uppercase font-mono px-1 rounded bg-accent/20 text-accent">Keyframes</span>
-              </div>
-              <p class="text-[10px] text-text-secondary mt-0.5">{{ anim.desc }}</p>
-            </div>
+            {{ kit.label }}
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- 2. SHAPES / GRAPHICS -->
-    <div v-else-if="activeSection === 'shapes'" class="space-y-3">
-      <!-- Styling Customizer -->
-      <div class="rounded-xl border border-white/10 bg-bg/50 p-3 space-y-3">
-        <h3 class="text-xs font-semibold text-text-primary">Shape Properties</h3>
-        
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-[10px] text-text-secondary block mb-1">Fill Color</label>
-            <div class="flex items-center gap-1.5">
-              <input type="color" v-model="shapeColor" class="w-7 h-6 rounded border border-white/10 bg-transparent cursor-pointer" />
-              <input type="text" v-model="shapeColor" class="w-full bg-panel border border-white/10 rounded px-1.5 py-0.5 text-[10px] font-mono" />
+      <!-- 0. NODE INSPECTOR TAB -->
+      <div v-if="activeSection === 'node_props'" class="space-y-3">
+        <section class="rounded-md border border-white/10 bg-surface-app p-3">
+          <div class="flex items-center gap-2 mb-3">
+            <component
+              :is="activeNode.type === 'transform' ? Compass : activeNode.type === 'color' ? Sliders : Settings"
+              :size="12"
+              class="text-ink-faint"
+            />
+            <span class="ins-card-title">{{ activeNode.label }}</span>
+            <span class="ins-eyebrow">({{ activeNode.type }})</span>
+          </div>
+
+          <div v-if="!selectedClip" class="text-center py-6 ins-hint">
+            No active media clip selected to modify.
+          </div>
+
+          <!-- Transform Node Settings -->
+          <div v-else-if="activeNode.type === 'transform'" class="space-y-2">
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Center X</span><span class="ins-num text-[10px]">{{ selectedClip.transform?.x || 0 }}px</span></div>
+              <input type="range" min="-1000" max="1000" :value="selectedClip.transform?.x || 0" @input="(e) => updateClipTransform('x', e.target.value)" class="ins-range" />
+            </div>
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Center Y</span><span class="ins-num text-[10px]">{{ selectedClip.transform?.y || 0 }}px</span></div>
+              <input type="range" min="-1000" max="1000" :value="selectedClip.transform?.y || 0" @input="(e) => updateClipTransform('y', e.target.value)" class="ins-range" />
+            </div>
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Size (scale)</span><span class="ins-num text-[10px]">{{ selectedClip.transform?.scaleX || 1.0 }}</span></div>
+              <input type="range" min="0.1" max="4.0" step="0.05" :value="selectedClip.transform?.scaleX || 1.0" @input="(e) => { updateClipTransform('scaleX', e.target.value); updateClipTransform('scaleY', e.target.value) }" class="ins-range" />
+            </div>
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Angle (rotation)</span><span class="ins-num text-[10px]">{{ selectedClip.transform?.rotation || 0 }}°</span></div>
+              <input type="range" min="-180" max="180" :value="selectedClip.transform?.rotation || 0" @input="(e) => updateClipTransform('rotation', e.target.value)" class="ins-range" />
             </div>
           </div>
-          <div>
-            <label class="text-[10px] text-text-secondary block mb-1">Stroke Color</label>
-            <div class="flex items-center gap-1.5">
-              <input type="color" v-model="shapeStrokeColor" class="w-7 h-6 rounded border border-white/10 bg-transparent cursor-pointer" />
-              <input type="text" v-model="shapeStrokeColor" class="w-full bg-panel border border-white/10 rounded px-1.5 py-0.5 text-[10px] font-mono" />
+
+          <!-- Color Node Settings -->
+          <div v-else-if="activeNode.type === 'color'" class="space-y-2">
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Brightness</span><span class="ins-num text-[10px]">{{ selectedClip.color?.brightness || 0 }}</span></div>
+              <input type="range" min="-100" max="100" :value="selectedClip.color?.brightness || 0" @input="(e) => updateClipColor('brightness', e.target.value)" class="ins-range" />
+            </div>
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Contrast</span><span class="ins-num text-[10px]">{{ selectedClip.color?.contrast || 0 }}</span></div>
+              <input type="range" min="-100" max="100" :value="selectedClip.color?.contrast || 0" @input="(e) => updateClipColor('contrast', e.target.value)" class="ins-range" />
+            </div>
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Saturation</span><span class="ins-num text-[10px]">{{ selectedClip.color?.saturation || 0 }}</span></div>
+              <input type="range" min="-100" max="100" :value="selectedClip.color?.saturation || 0" @input="(e) => updateClipColor('saturation', e.target.value)" class="ins-range" />
+            </div>
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Blur filter</span><span class="ins-num text-[10px]">{{ selectedClip.color?.blur || 0 }}px</span></div>
+              <input type="range" min="0" max="30" :value="selectedClip.color?.blur || 0" @input="(e) => updateClipColor('blur', e.target.value)" class="ins-range" />
             </div>
           </div>
-        </div>
 
-        <div>
-          <div class="flex justify-between text-[10px] text-text-secondary mb-1">
-            <span>Stroke Width</span>
-            <span class="font-mono">{{ shapeStrokeWidth }}px</span>
+          <!-- Default Settings / Info -->
+          <div v-else class="space-y-2">
+            <p class="ins-hint">This node processes active video/graphics layering composition in real-time.</p>
+            <div class="flex items-center gap-1.5 rounded-md border border-white/10 bg-surface-well p-2">
+              <Info :size="11" class="text-ink-faint shrink-0" />
+              <span class="ins-hint">Settings auto-bind to the active media properties on selection.</span>
+            </div>
           </div>
-          <input type="range" min="0" max="15" step="1" v-model.number="shapeStrokeWidth" class="w-full accent-accent" />
-        </div>
+        </section>
       </div>
 
-      <!-- Preset Shapes -->
-      <div class="grid grid-cols-2 gap-2">
-        <button
-          v-for="shape in presetShapes"
-          :key="shape.id"
-          class="rounded-xl border border-white/10 bg-panel p-2.5 text-left hover:bg-accent/5 hover:border-accent/30 transition-all flex flex-col justify-between h-24"
-          @click="addShapeToTimeline(shape)"
-        >
-          <div class="w-full flex justify-between items-start">
-            <span class="text-[10px] font-bold text-text-primary truncate max-w-[70%]">{{ shape.name }}</span>
-            <span class="p-1 rounded bg-accent/10 text-accent"><Plus :size="10" /></span>
-          </div>
-          <div class="w-full flex items-center justify-center my-1.5 h-10 overflow-hidden" v-html="shape.svg(shapeColor, shapeStrokeColor, shapeStrokeWidth)"></div>
-          <span class="text-[8px] text-text-secondary block truncate">{{ shape.desc }}</span>
-        </button>
-      </div>
-    </div>
+      <!-- 1. PRESETS WORKSPACE -->
+      <div v-else-if="activeSection === 'presets'" class="space-y-3">
+        <section class="rounded-md border border-white/10 bg-surface-app p-3">
+          <div class="ins-card-head"><span class="ins-card-title">Creative animations</span></div>
+          <p class="ins-hint mb-3">Apply easing curves and keyframe motion styles instantly to your selection.</p>
 
-    <!-- 3. KEYFRAME GRAPH EDITOR -->
-    <div v-else-if="activeSection === 'keyframes'" class="space-y-3">
-      <div class="rounded-xl border border-white/10 bg-bg/50 p-3">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-semibold text-text-primary flex items-center gap-1.5">
-            <Key :size="12" class="text-accent" />
-            Keyframe Curves
-          </h3>
-          <button
-            @click="addKeyframeAtPlayhead"
-            class="px-2 py-0.5 rounded bg-accent/20 text-accent hover:bg-accent/30 text-[10px] font-medium flex items-center gap-1"
-            :disabled="!selectedClip"
-            :class="!selectedClip ? 'opacity-50 cursor-not-allowed' : ''"
-          >
-            <Plus :size="10" /> Add Key
-          </button>
-        </div>
-
-        <div class="flex gap-1.5 flex-wrap mb-3">
-          <button
-            v-for="prop in ['x', 'y', 'scaleX', 'scaleY', 'rotation', 'opacity']"
-            :key="prop"
-            class="px-2 py-1 rounded text-[10px] font-mono transition-colors capitalize border"
-            :class="selectedProperty === prop
-              ? 'border-accent text-accent bg-accent/10'
-              : 'border-white/10 text-text-secondary hover:text-text-primary'"
-            @click="selectedProperty = prop"
-          >
-            {{ prop }}
-          </button>
-        </div>
-
-        <!-- Keyframe List -->
-        <div v-if="!selectedClip" class="text-center py-6 text-[10px] text-text-secondary">
-          No clip selected. Choose a clip on the timeline to inspect keyframes.
-        </div>
-        <div v-else-if="getClipKfs.length === 0" class="text-center py-6 text-[10px] text-text-secondary">
-          No keyframes for <strong class="text-text-primary font-bold">{{ selectedProperty }}</strong>. Click Add Key to set one at the current frame.
-        </div>
-        <div v-else class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-          <div
-            v-for="(kf, idx) in getClipKfs"
-            :key="kf.id"
-            class="flex items-center gap-2 bg-panel/60 border border-white/20 rounded px-2 py-1 text-[10px]"
-          >
-            <span class="text-text-secondary font-mono w-5">#{{ idx + 1 }}</span>
-            
-            <div class="flex items-center gap-1 flex-1">
-              <span class="text-[9px] text-text-secondary font-mono">T:</span>
-              <input
-                type="number"
-                step="0.05"
-                min="0"
-                :max="selectedClip.duration"
-                :value="kf.time.toFixed(2)"
-                @input="(e) => updateKeyframeTime(kf, e.target.value)"
-                class="w-12 bg-bg border border-white/10 rounded px-1 text-[9px] font-mono"
-              />
-            </div>
-
-            <div class="flex items-center gap-1 flex-1">
-              <span class="text-[9px] text-text-secondary font-mono">V:</span>
-              <input
-                type="number"
-                step="0.1"
-                :value="kf.value"
-                @input="(e) => updateKeyframeVal(kf, e.target.value)"
-                class="w-14 bg-bg border border-white/10 rounded px-1 text-[9px] font-mono"
-              />
-            </div>
-
-            <div class="flex items-center gap-1">
-              <select
-                :value="kf.easing || 'linear'"
-                @change="(e) => updateKeyframeEasing(kf, e.target.value)"
-                class="bg-bg border border-white/10 rounded text-[9px] px-1"
-              >
-                <option value="linear">Linear</option>
-                <option value="ease-in">Ease In</option>
-                <option value="ease-out">Ease Out</option>
-                <option value="ease-in-out">Ease I/O</option>
-              </select>
-            </div>
-
+          <div class="space-y-2">
             <button
-              @click="removeKeyframe(kf.id)"
-              class="p-1 rounded text-text-secondary hover:text-red-400 hover:bg-white/12"
+              v-for="anim in presetAnimations.filter(a => a.type === 'motion')"
+              :key="anim.id"
+              class="w-full text-left rounded-md border border-white/10 bg-surface-app p-2 hover:border-white/20 hover:bg-white/[0.03] transition-colors flex items-start gap-2"
+              @click="applyAnimationPreset(anim)"
             >
-              <Trash2 :size="10" />
+              <span class="p-1 rounded bg-surface-well text-ink-faint mt-0.5">
+                <Move3D :size="12" />
+              </span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-ink flex items-center gap-1.5">
+                  {{ anim.name }}
+                  <span class="text-[9px] uppercase font-mono px-1 rounded bg-white/10 text-ink-dim">Keyframes</span>
+                </div>
+                <p class="ins-hint mt-0.5">{{ anim.desc }}</p>
+              </div>
             </button>
           </div>
+        </section>
+      </div>
+
+      <!-- 2. SHAPES / GRAPHICS -->
+      <div v-else-if="activeSection === 'shapes'" class="space-y-3">
+        <!-- Styling Customizer -->
+        <section class="rounded-md border border-white/10 bg-surface-app p-3 space-y-3">
+          <div class="ins-card-head mb-0"><span class="ins-card-title">Shape properties</span></div>
+
+          <div class="flex flex-col gap-2">
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Fill color</span></div>
+              <div class="ins-row">
+                <input type="color" v-model="shapeColor" class="ins-swatch w-8 shrink-0" aria-label="Fill color" />
+                <input type="text" v-model="shapeColor" class="ins-input flex-1 min-w-0" aria-label="Fill color value" />
+              </div>
+            </div>
+            <div class="ins-field">
+              <div class="ins-field-head"><span class="ins-label">Stroke color</span></div>
+              <div class="ins-row">
+                <input type="color" v-model="shapeStrokeColor" class="ins-swatch w-8 shrink-0" aria-label="Stroke color" />
+                <input type="text" v-model="shapeStrokeColor" class="ins-input flex-1 min-w-0" aria-label="Stroke color value" />
+              </div>
+            </div>
+          </div>
+
+          <div class="ins-field">
+            <div class="ins-field-head">
+              <span class="ins-label">Stroke width</span>
+              <span class="ins-num text-[10px]">{{ shapeStrokeWidth }}px</span>
+            </div>
+            <input type="range" min="0" max="15" step="1" v-model.number="shapeStrokeWidth" class="ins-range" />
+          </div>
+        </section>
+
+        <!-- Preset Shapes -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            v-for="shape in presetShapes"
+            :key="shape.id"
+            class="rounded-md border border-white/10 bg-surface-app p-2 text-left hover:border-white/20 hover:bg-white/[0.03] transition-colors flex flex-col justify-between h-24"
+            @click="addShapeToTimeline(shape)"
+          >
+            <div class="w-full flex justify-between items-start gap-1">
+              <span class="text-[10px] font-semibold text-ink truncate">{{ shape.name }}</span>
+              <span class="text-ink-faint shrink-0"><Plus :size="10" /></span>
+            </div>
+            <div class="w-full flex items-center justify-center my-1.5 h-10 overflow-hidden" v-html="shape.svg(shapeColor, shapeStrokeColor, shapeStrokeWidth)"></div>
+            <span class="text-[9px] text-ink-faint block truncate">{{ shape.desc }}</span>
+          </button>
         </div>
       </div>
-    </div>
 
-    <!-- FUSION USER QUICK GUIDE (Low Learning Curve) -->
-    <div class="rounded-xl border border-white/10 bg-accent/5 p-3 space-y-2.5">
-      <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-accent">
-        <HelpCircle :size="12" />
-        Fusion Quick Guide
+      <!-- 3. KEYFRAME GRAPH EDITOR -->
+      <div v-else-if="activeSection === 'keyframes'" class="space-y-3">
+        <section class="rounded-md border border-white/10 bg-surface-app p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="ins-card-title flex items-center gap-1.5">
+              <Key :size="11" class="text-ink-faint" />
+              Keyframe curves
+            </span>
+            <button
+              @click="addKeyframeAtPlayhead"
+              class="ins-chip flex items-center gap-1"
+              :disabled="!selectedClip"
+            >
+              <Plus :size="10" /> Add key
+            </button>
+          </div>
+
+          <div class="flex gap-1 flex-wrap mb-3">
+            <button
+              v-for="prop in ['x', 'y', 'scaleX', 'scaleY', 'rotation', 'opacity']"
+              :key="prop"
+              class="ins-chip font-mono capitalize"
+              :class="selectedProperty === prop ? 'is-active' : ''"
+              :aria-pressed="selectedProperty === prop"
+              @click="selectedProperty = prop"
+            >
+              {{ prop }}
+            </button>
+          </div>
+
+          <!-- Keyframe List -->
+          <div v-if="!selectedClip" class="text-center py-6 ins-hint">
+            No clip selected. Choose a clip on the timeline to inspect keyframes.
+          </div>
+          <div v-else-if="getClipKfs.length === 0" class="text-center py-6 ins-hint">
+            No keyframes for <strong class="text-ink font-semibold">{{ selectedProperty }}</strong>. Click Add key to set one at the current frame.
+          </div>
+          <div v-else class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+            <div
+              v-for="(kf, idx) in getClipKfs"
+              :key="kf.id"
+              class="flex flex-col gap-1.5 bg-surface-well border border-white/10 rounded-md px-2 py-1.5"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="ins-num text-[9px] w-4 shrink-0">#{{ idx + 1 }}</span>
+
+                <div class="flex items-center gap-1 flex-1 min-w-0">
+                  <span class="ins-eyebrow shrink-0">T</span>
+                  <input
+                    type="number"
+                    step="0.05"
+                    min="0"
+                    :max="selectedClip.duration"
+                    :value="kf.time.toFixed(2)"
+                    @input="(e) => updateKeyframeTime(kf, e.target.value)"
+                    class="ins-input flex-1 min-w-0"
+                    aria-label="Keyframe time"
+                  />
+                </div>
+
+                <div class="flex items-center gap-1 flex-1 min-w-0">
+                  <span class="ins-eyebrow shrink-0">V</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    :value="kf.value"
+                    @input="(e) => updateKeyframeVal(kf, e.target.value)"
+                    class="ins-input flex-1 min-w-0"
+                    aria-label="Keyframe value"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <select
+                  :value="kf.easing || 'linear'"
+                  @change="(e) => updateKeyframeEasing(kf, e.target.value)"
+                  class="ins-input flex-1 min-w-0"
+                  aria-label="Keyframe easing"
+                >
+                  <option value="linear">Linear</option>
+                  <option value="ease-in">Ease in</option>
+                  <option value="ease-out">Ease out</option>
+                  <option value="ease-in-out">Ease I/O</option>
+                </select>
+                <button
+                  @click="removeKeyframe(kf.id)"
+                  class="ins-icon-btn hover:!text-danger shrink-0"
+                  title="Remove keyframe" aria-label="Remove keyframe"
+                >
+                  <Trash2 :size="10" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-      <ul class="space-y-1.5 text-[10px] text-text-secondary list-disc pl-3">
-        <li><strong>Connect Nodes</strong>: Click output port (colored dot) of Node A, then click input port (dark dot) of Node B.</li>
-        <li><strong>Detach Node</strong>: Hold <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-[8px] font-mono border border-zinc-700">Left Shift</kbd> and drag a node to unplug it and heal the pipeline gap.</li>
-        <li><strong>Add Shapes</strong>: Use the "Shapes" tab or the "Custom SVG" designer in the Right Panel to build manga shape overlays.</li>
-        <li><strong>Animate</strong>: Select `Transform1` node, go to Keyframes tab, set properties (X, Y, Scale) at different times, and click "Add Key".</li>
-        <li><strong>Direct Timeline Use</strong>: Switch back to "Edit" workspace at bottom to see all shapes/animations directly on the timeline!</li>
-      </ul>
+
+      <!-- FUSION USER QUICK GUIDE (Low Learning Curve) -->
+      <section class="rounded-md border border-white/10 bg-surface-app p-3 space-y-2">
+        <div class="flex items-center gap-1.5">
+          <HelpCircle :size="11" class="text-ink-faint" />
+          <span class="ins-eyebrow">Fusion quick guide</span>
+        </div>
+        <ul class="space-y-1.5 ins-hint list-disc pl-3">
+          <li><strong class="text-ink font-semibold">Connect nodes</strong>: Click output port (colored dot) of Node A, then click input port (dark dot) of Node B.</li>
+          <li><strong class="text-ink font-semibold">Detach node</strong>: Hold <span class="ins-kbd">Left Shift</span> and drag a node to unplug it and heal the pipeline gap.</li>
+          <li><strong class="text-ink font-semibold">Add shapes</strong>: Use the "Shapes" tab or the "Custom SVG" designer in the Right Panel to build manga shape overlays.</li>
+          <li><strong class="text-ink font-semibold">Animate</strong>: Select `Transform1` node, go to Keyframes tab, set properties (X, Y, Scale) at different times, and click "Add key".</li>
+          <li><strong class="text-ink font-semibold">Direct timeline use</strong>: Switch back to "Edit" workspace at bottom to see all shapes/animations directly on the timeline!</li>
+        </ul>
+      </section>
     </div>
   </div>
 </template>

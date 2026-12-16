@@ -354,12 +354,18 @@ function rgb(hex) {
 
 function guides(ctx, w, h) {
   ctx.save()
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)'
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)'
   ctx.setLineDash([5, 5])
   ctx.lineWidth = 1
   ctx.strokeRect(w * 0.05, h * 0.05, w * 0.9, h * 0.9)
-  ctx.strokeStyle = 'rgba(240,180,41,0.28)'
   ctx.strokeRect(w * 0.1, h * 0.1, w * 0.8, h * 0.8)
+  ctx.setLineDash([])
+  const cx = Math.round(w / 2), cy = Math.round(h / 2)
+  const arm = Math.max(6, Math.round(Math.min(w, h) * 0.02))
+  ctx.beginPath()
+  ctx.moveTo(cx - arm, cy); ctx.lineTo(cx + arm, cy)
+  ctx.moveTo(cx, cy - arm); ctx.lineTo(cx, cy + arm)
+  ctx.stroke()
   ctx.restore()
 }
 
@@ -370,21 +376,20 @@ onUnmounted(() => { generation++; if (frameId) cancelAnimationFrame(frameId) })
 </script>
 
 <template>
-  <div class="h-full flex flex-col items-center justify-center min-h-0 min-w-0">
-    <div class="w-full max-w-full max-h-full aspect-video bg-surface-well border border-white/10 rounded-lg overflow-hidden flex flex-col shadow-xl shadow-black/30">
-      <div class="h-7 flex-shrink-0 flex items-center justify-between px-2.5 bg-surface-panel border-b border-white/10">
+  <div class="h-full w-full flex items-center justify-center min-h-0 min-w-0 p-2">
+    <div class="relative w-full max-w-full max-h-full aspect-video bg-surface-well border border-white/10 rounded-[6px] overflow-hidden flex flex-col">
+      <div class="h-7 flex-shrink-0 flex items-center justify-between gap-2 px-2.5 bg-surface-panel border-b border-white/10">
         <div class="flex items-center gap-2 min-w-0">
           <span class="ins-kbd">Output</span>
           <span v-if="status" class="text-[10px] text-signal truncate">{{ status }}</span>
         </div>
-        <div class="flex items-center gap-2 ins-eyebrow">
-          <span>{{ designStore.composition.width }}×{{ designStore.composition.height }}</span>
-          <span v-if="compositingStore.renderTime > 0">{{ compositingStore.renderTime.toFixed(1) }}ms</span>
-        </div>
+        <span v-if="compositingStore.renderTime > 0" class="ins-eyebrow flex-shrink-0">{{ compositingStore.renderTime.toFixed(1) }}ms</span>
       </div>
-      <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden p-2">
+      <div class="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden p-2">
         <canvas ref="canvasRef" :width="designStore.composition.width" :height="designStore.composition.height"
-          class="max-w-full max-h-full object-contain border border-white/10" aria-label="Composition preview" />
+          class="max-w-full max-h-full object-contain" aria-label="Composition preview" />
+        <span class="absolute bottom-1.5 left-1.5 rounded bg-surface-panel/80 px-1.5 py-0.5 font-jetbrains-mono tabular-nums text-[9px] text-ink-faint pointer-events-none">{{ designStore.composition.width }}×{{ designStore.composition.height }}</span>
+        <span class="absolute bottom-1.5 right-1.5 rounded bg-surface-panel/80 px-1.5 py-0.5 font-jetbrains-mono tabular-nums text-[9px] text-ink-faint pointer-events-none">{{ playheadTime.toFixed(2) }}s</span>
       </div>
     </div>
   </div>

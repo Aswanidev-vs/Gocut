@@ -56,42 +56,49 @@ function addPreset(p) {
 </script>
 
 <template>
-  <div class="p-2 flex flex-col gap-2">
-    <button
-      class="flex items-center justify-center gap-1.5 w-full py-2 rounded bg-accent text-bg text-xs font-medium hover:bg-accent-hover transition-colors"
-      @click="addPreset({ name: 'Heading', text: 'New Text', size: 48, weight: 'bold', color: '#FFFFFF', bgColor: 'transparent' })"
-    >
-      <Plus :size="12" /> Add Text
-    </button>
+  <div class="flex flex-col">
+    <div class="flex items-center justify-between gap-2 h-9 px-3 border-b border-white/10 shrink-0">
+      <span class="ins-eyebrow">Text</span>
+      <span class="ins-eyebrow">{{ presets.length }}</span>
+    </div>
 
-    <div class="grid grid-cols-1 gap-1.5">
+    <div class="p-3 flex flex-col gap-2">
       <button
-        v-for="(p, i) in presets"
-        :key="i"
-        class="rounded bg-bg/60 border border-white/20 hover:border-accent/50 transition-colors p-2 text-left"
-        @click="addPreset(p)"
+        class="h-7 px-2 rounded-[6px] bg-accent text-surface-app text-[11px] font-medium hover:bg-accent-hover transition-colors flex items-center justify-center gap-1.5 w-full"
+        @click="addPreset({ name: 'Heading', text: 'New Text', size: 48, weight: 'bold', color: '#FFFFFF', bgColor: 'transparent' })"
       >
-        <div
-          class="truncate"
-          :style="{
-            color: p.color,
-            background: p.bgColor,
-            fontSize: Math.min(p.size / 2.5, 24) + 'px',
-            fontWeight: p.weight,
-            fontStyle: p.weight === 'italic' ? 'italic' : 'normal',
-            padding: p.bgColor === 'transparent' ? '0' : '2px 8px',
-            borderRadius: p.bgColor === 'transparent' ? '0' : '4px',
-            lineHeight: 1.1,
-            textShadow: p.effect === 'glow' || p.effect === 'neon' ? '0 0 10px rgba(56, 189, 248, 0.7), 0 0 18px rgba(236, 72, 153, 0.25)' : p.effect === 'spotlight' ? '0 2px 8px rgba(15, 23, 42, 0.85)' : 'none',
-            boxShadow: p.effect === 'panel' ? 'inset 0 0 0 1px rgba(255,255,255,0.08)' : 'none',
-            filter: p.effect === 'gradient' ? 'drop-shadow(0 4px 10px rgba(251, 146, 60, 0.35))' : 'none',
-            animation: p.animation === 'pulse' ? 'textPulse 1.8s ease-in-out infinite' : p.animation === 'float' ? 'textFloat 2.4s ease-in-out infinite' : 'none',
-          }"
-        >
-          {{ p.text }}
-        </div>
-        <div class="text-[10px] text-text-secondary mt-1">{{ p.name }}</div>
+        <Plus :size="11" /> Add text
       </button>
+
+      <div class="grid grid-cols-1 gap-2">
+        <button
+          v-for="(p, i) in presets"
+          :key="i"
+          class="rounded-md bg-surface-app border border-white/10 hover:border-white/20 hover:bg-white/[0.03] transition-colors p-2 text-left"
+          @click="addPreset(p)"
+        >
+          <div
+            class="truncate"
+            :style="{
+              color: p.color,
+              background: p.bgColor,
+              fontSize: Math.min(p.size / 2.5, 24) + 'px',
+              fontWeight: p.weight,
+              fontStyle: p.weight === 'italic' ? 'italic' : 'normal',
+              padding: p.bgColor === 'transparent' ? '0' : '2px 8px',
+              borderRadius: p.bgColor === 'transparent' ? '0' : '4px',
+              lineHeight: 1.1,
+              textShadow: p.effect === 'glow' || p.effect === 'neon' ? '0 0 10px rgba(56, 189, 248, 0.7), 0 0 18px rgba(236, 72, 153, 0.25)' : p.effect === 'spotlight' ? '0 2px 8px rgba(15, 23, 42, 0.85)' : 'none',
+              boxShadow: p.effect === 'panel' ? 'inset 0 0 0 1px rgba(255,255,255,0.08)' : 'none',
+              filter: p.effect === 'gradient' ? 'drop-shadow(0 4px 10px rgba(251, 146, 60, 0.35))' : 'none',
+              animation: p.animation === 'pulse' ? 'textPulse 1.8s ease-in-out infinite' : p.animation === 'float' ? 'textFloat 2.4s ease-in-out infinite' : 'none',
+            }"
+          >
+            {{ p.text }}
+          </div>
+          <div class="ins-sub mt-1">{{ p.name }}</div>
+        </button>
+      </div>
     </div>
   </div>
 </template>

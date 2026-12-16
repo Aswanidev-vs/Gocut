@@ -182,7 +182,7 @@ const marqueeStyle = computed(() => {
   <div
     v-if="track"
     class="h-14 relative"
-    :class="{ 'bg-accent/10 border-accent/50 border-t border-b': isDragOver }"
+    :class="{ 'bg-accent/10': isDragOver }"
     @mousedown="onTrackMouseDown"
     @dragover.prevent="onDragOver"
     @dragleave="onDragLeave"
@@ -203,7 +203,7 @@ const marqueeStyle = computed(() => {
     <!-- Marquee drag-select rectangle -->
     <div
       v-if="marquee && marquee.leftPx !== undefined"
-      class="absolute top-1 bottom-1 z-20 pointer-events-none border border-accent bg-accent/10 rounded-sm"
+      class="absolute top-1 bottom-1 z-20 pointer-events-none border border-accent bg-accent/10 rounded"
       :style="marqueeStyle"
     />
   </div>

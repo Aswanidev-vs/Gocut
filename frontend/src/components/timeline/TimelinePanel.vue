@@ -174,94 +174,103 @@ const typeIcons = {
 </script>
 
 <template>
-  <div class="bg-panel border-t border-white/10 flex flex-col flex-shrink-0 select-none">
-    <!-- Toolbar -->
-    <div class="h-10 bg-panel border-b border-white/10 flex items-center px-2 gap-1 flex-shrink-0">
-      <div class="flex items-center gap-0.5">
+  <div class="bg-surface-panel border-t border-white/10 flex flex-col flex-shrink-0 select-none">
+    <!-- Toolbar: add-track | edit tools | zoom | toggles | clip count -->
+    <div class="h-9 bg-surface-panel border-b border-white/10 flex items-center gap-2 px-2 flex-shrink-0">
+      <div class="flex items-center gap-0.5 flex-shrink-0">
         <button
-          v-for="(type, i) in trackOrder"
+          v-for="type in trackOrder"
           :key="type"
-          class="flex items-center gap-1 px-1.5 py-1 rounded text-[10px] text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
+          class="ins-chip flex items-center gap-0.5 !px-1 !py-0.5"
           :title="`Add ${type} track`" :aria-label="`Add ${type} track`"
           @click="addTrackOfType(type)"
         >
-          <component :is="typeIcons[type]" :size="11" />
-          <Plus :size="9" />
+          <component :is="typeIcons[type]" :size="10" />
+          <Plus :size="8" />
         </button>
       </div>
 
-      <div class="h-5 w-px bg-white/10 mx-1" />
+      <div class="h-4 w-px flex-shrink-0 bg-white/10" />
 
-      <button
-        class="flex items-center gap-1 px-2 py-1 rounded text-[10px] text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-        @click="splitSelectedAtPlayhead"
-        title="Split at playhead"
-      >
-        <Scissors :size="11" /> Split
-      </button>
-      <button
-        class="flex items-center gap-1 px-2 py-1 rounded text-[10px] transition-colors"
-        :class="timelineStore.activeTool === 'razor' ? 'text-accent bg-accent/10' : 'text-text-secondary hover:text-text-primary hover:bg-white/10'"
-        @click="timelineStore.setActiveTool(timelineStore.activeTool === 'razor' ? 'select' : 'razor')"
-        title="Razor Tool (C)"
-      >
-        <Scissors :size="11" /> Razor
-      </button>
-      <button
-        class="flex items-center gap-1 px-2 py-1 rounded text-[10px] text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-        @click="deleteSelected"
-        title="Delete (Del)"
-      >
-        <Trash2 :size="11" /> Delete
-      </button>
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button
+          class="ins-chip flex items-center gap-1"
+          @click="splitSelectedAtPlayhead"
+          title="Split at playhead"
+        >
+          <Scissors :size="11" /> Split
+        </button>
+        <button
+          class="ins-chip flex items-center gap-1"
+          :class="timelineStore.activeTool === 'razor' ? 'is-active' : ''"
+          :aria-pressed="timelineStore.activeTool === 'razor'"
+          @click="timelineStore.setActiveTool(timelineStore.activeTool === 'razor' ? 'select' : 'razor')"
+          title="Razor Tool (C)"
+        >
+          <Scissors :size="11" /> Razor
+        </button>
+        <button
+          class="ins-chip flex items-center gap-1"
+          @click="deleteSelected"
+          title="Delete (Del)"
+        >
+          <Trash2 :size="11" /> Delete
+        </button>
+      </div>
 
-      <div class="h-5 w-px bg-white/10 mx-1" />
+      <div class="h-4 w-px flex-shrink-0 bg-white/10" />
 
-      <button
-        class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-        @click="timelineStore.setZoom(timelineStore.zoom - 10)"
-        title="Zoom out"
-      >
-        <ZoomOut :size="12" />
-      </button>
-      <div class="font-jetbrains-mono text-[10px] tabular-nums text-signal w-14 text-center">{{ Math.round(timelineStore.zoom) }}px/s</div>
-      <button
-        class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-        @click="timelineStore.setZoom(timelineStore.zoom + 10)"
-        title="Zoom in"
-      >
-        <ZoomIn :size="12" />
-      </button>
-      <button
-        class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-        @click="timelineStore.setZoom(50)"
-        title="Zoom to fit"
-      >
-        <Maximize2 :size="12" />
-      </button>
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button
+          class="ins-icon-btn"
+          @click="timelineStore.setZoom(timelineStore.zoom - 10)"
+          title="Zoom out"
+        >
+          <ZoomOut :size="13" />
+        </button>
+        <div class="w-12 text-center font-jetbrains-mono text-[10px] tabular-nums text-ink-dim">{{ Math.round(timelineStore.zoom) }}px/s</div>
+        <button
+          class="ins-icon-btn"
+          @click="timelineStore.setZoom(timelineStore.zoom + 10)"
+          title="Zoom in"
+        >
+          <ZoomIn :size="13" />
+        </button>
+        <button
+          class="ins-icon-btn"
+          @click="timelineStore.setZoom(50)"
+          title="Zoom to fit"
+        >
+          <Maximize2 :size="13" />
+        </button>
+      </div>
 
-      <div class="h-5 w-px bg-white/10 mx-1" />
+      <div class="h-4 w-px flex-shrink-0 bg-white/10" />
 
-      <button
-        class="p-1 rounded transition-colors"
-        :class="timelineStore.snapEnabled ? 'text-accent bg-accent/10' : 'text-text-secondary hover:text-text-primary hover:bg-white/10'"
-        @click="timelineStore.snapEnabled = !timelineStore.snapEnabled"
-        title="Snap (S)"
-      >
-        <Magnet :size="12" />
-      </button>
-      <button
-        class="p-1 rounded transition-colors"
-        :class="timelineStore.rippleDelete ? 'text-accent bg-accent/10' : 'text-text-secondary hover:text-text-primary hover:bg-white/10'"
-        @click="timelineStore.rippleDelete = !timelineStore.rippleDelete"
-        title="Ripple delete"
-      >
-        <Link2 :size="12" />
-      </button>
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button
+          class="ins-icon-btn"
+          :class="timelineStore.snapEnabled ? 'is-active' : ''"
+          :aria-pressed="timelineStore.snapEnabled"
+          @click="timelineStore.snapEnabled = !timelineStore.snapEnabled"
+          title="Snap (S)"
+        >
+          <Magnet :size="13" />
+        </button>
+        <button
+          class="ins-icon-btn"
+          :class="timelineStore.rippleDelete ? 'is-active' : ''"
+          :aria-pressed="timelineStore.rippleDelete"
+          @click="timelineStore.rippleDelete = !timelineStore.rippleDelete"
+          title="Ripple delete"
+        >
+          <Link2 :size="13" />
+        </button>
+      </div>
 
       <div class="flex-1" />
 
-      <div class="text-[10px] text-ink-faint font-jetbrains-mono tabular-nums">
+      <div class="min-w-0 truncate text-[10px] text-ink-faint font-jetbrains-mono tabular-nums">
         {{ timelineStore.clips.length }} clips · {{ timelineStore.tracks.length }} tracks
       </div>
     </div>
@@ -278,32 +287,32 @@ const typeIcons = {
              stack vertically when multiple tracks of the same type exist. -->
     <div class="flex-1 flex overflow-hidden">
       <!-- Track headers column -->
-      <div class="w-28 bg-bg/40 border-r border-white/10 flex-shrink-0 flex flex-col">
+      <div class="w-36 bg-bg/40 border-r border-white/10 flex-shrink-0 flex flex-col">
         <div class="h-7 border-b border-white/10 flex-shrink-0 flex items-center px-2">
-          <span class="text-[9px] uppercase tracking-[0.14em] text-ink-faint font-jetbrains-mono">Tracks</span>
+          <span class="ins-eyebrow leading-none">Tracks</span>
         </div>
         <div
           v-for="type in trackOrder"
           :key="type"
-          class="relative flex items-center gap-1.5 px-2 border-b border-white/10 text-[10px] text-text-secondary whitespace-nowrap overflow-hidden flex-shrink-0"
+          class="relative flex items-center gap-1 px-1.5 border-b border-white/10 text-[10px] text-ink-dim whitespace-nowrap overflow-hidden flex-shrink-0"
           :style="{ height: rowHeight(type) + 'px' }"
         >
           <span class="absolute inset-y-0 left-0 w-[2px]" :style="{ background: TYPE_HUES[type] }" />
-          <component :is="typeIcons[type]" :size="12" :style="{ color: TYPE_HUES[type] }" class="flex-shrink-0 ml-0.5" />
+          <component :is="typeIcons[type]" :size="12" :style="{ color: TYPE_HUES[type] }" class="flex-shrink-0" />
           <span class="capitalize truncate">{{ type }}</span>
-          <span class="ins-kbd text-[8px] px-1 flex-shrink-0">{{ tracksByType[type]?.length || 0 }}</span>
-          <div v-if="tracksByType[type]?.length" class="ml-auto flex items-center gap-0.5 flex-shrink-0">
-            <button type="button" class="ins-icon-btn !w-5 !h-5" :class="isTypeMuted(type) ? 'text-danger' : ''"
+          <span class="ins-kbd flex-shrink-0">{{ tracksByType[type]?.length || 0 }}</span>
+          <div v-if="tracksByType[type]?.length" class="ml-auto flex items-center flex-shrink-0">
+            <button type="button" class="ins-icon-btn" :class="isTypeMuted(type) ? 'text-danger' : ''"
               :title="isTypeMuted(type) ? `Unmute ${type}` : `Mute ${type}`" :aria-label="`Mute ${type} tracks`"
               @click="toggleTypeMute(type)">
-              <VolumeX v-if="isTypeMuted(type)" :size="11" />
-              <Volume2 v-else :size="11" />
+              <VolumeX v-if="isTypeMuted(type)" :size="12" />
+              <Volume2 v-else :size="12" />
             </button>
-            <button type="button" class="ins-icon-btn !w-5 !h-5" :class="isTypeLocked(type) ? 'is-active' : ''"
+            <button type="button" class="ins-icon-btn" :class="isTypeLocked(type) ? 'is-active' : ''"
               :title="isTypeLocked(type) ? `Unlock ${type}` : `Lock ${type}`" :aria-label="`Lock ${type} tracks`"
               @click="toggleTypeLock(type)">
-              <Lock v-if="isTypeLocked(type)" :size="11" />
-              <Unlock v-else :size="11" />
+              <Lock v-if="isTypeLocked(type)" :size="12" />
+              <Unlock v-else :size="12" />
             </button>
           </div>
         </div>
@@ -339,7 +348,7 @@ const typeIcons = {
               />
               <div
                 v-if="!tracksByType[type]?.length"
-                class="h-full flex items-center justify-center text-[10px] text-text-secondary/40 italic transition-colors"
+                class="h-full flex items-center justify-center text-[10px] text-ink-faint text-center px-3 transition-colors"
                 :class="emptyRowDragOver === type ? 'bg-accent/10 text-accent' : ''"
                 @dragover="(e) => onEmptyRowDragOver(e, type)"
                 @dragleave="onEmptyRowDragLeave(type)"
@@ -352,7 +361,7 @@ const typeIcons = {
             <!-- Snap indicator shown while dragging a clip that snapped -->
             <div
               v-if="timelineStore.snapGuideTime !== null"
-              class="absolute top-0 bottom-0 z-30 pointer-events-none w-px bg-signal shadow-[0_0_6px_rgba(240,180,41,0.6)]"
+              class="absolute top-0 bottom-0 z-30 pointer-events-none w-px bg-signal"
               :style="{ left: timelineStore.snapGuideTime * timelineStore.zoom + 'px' }"
             />
           </div>

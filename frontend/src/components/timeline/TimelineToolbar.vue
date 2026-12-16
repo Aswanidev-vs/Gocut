@@ -16,62 +16,49 @@ const uiStore = useUiStore()
 </script>
 
 <template>
-  <div class="h-10 bg-panel border-b border-white/10 flex items-center px-2 gap-2">
-    <button
-      class="flex items-center gap-1 px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="timelineStore.initializeDefaultTracks()"
-      title="Add Track"
-    >
-      <Plus :size="14" />
-      Track
-    </button>
-    <div class="h-5 w-px bg-white/10" />
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="timelineStore.setZoom(timelineStore.zoom - 10)"
-      title="Zoom Out"
-    >
-      <ZoomOut :size="14" />
-    </button>
-    <span class="text-xs text-text-secondary w-12 text-center font-mono">
-      {{ timelineStore.zoom }}
-    </span>
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="timelineStore.setZoom(timelineStore.zoom + 10)"
-      title="Zoom In"
-    >
-      <ZoomIn :size="14" />
-    </button>
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      @click="timelineStore.setZoom(50)"
-      title="Zoom to Fit"
-    >
-      <Maximize :size="14" />
-    </button>
-    <div class="h-5 w-px bg-white/10" />
-    <button
-      class="p-1.5 rounded transition-colors"
-      :class="timelineStore.snapEnabled
-        ? 'bg-accent/10 text-accent'
-        : 'text-text-secondary hover:text-text-primary hover:bg-white/10'"
-      @click="timelineStore.snapEnabled = !timelineStore.snapEnabled"
-      title="Snap (S)"
-    >
-      <Link :size="14" />
-    </button>
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      title="Razor Tool"
-    >
-      <Scissors :size="14" />
-    </button>
-    <button
-      class="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-      title="Ripple Delete"
-    >
-      <Trash2 :size="14" />
-    </button>
+  <div class="h-9 bg-surface-panel border-b border-white/10 flex items-center gap-2 px-2">
+    <div class="flex items-center gap-1 flex-shrink-0">
+      <button class="ins-chip flex items-center gap-1" @click="timelineStore.initializeDefaultTracks()" title="Add Track">
+        <Plus :size="12" />
+        Track
+      </button>
+    </div>
+
+    <div class="h-4 w-px flex-shrink-0 bg-white/10" />
+
+    <div class="flex items-center gap-1 flex-shrink-0">
+      <button class="ins-icon-btn" @click="timelineStore.setZoom(timelineStore.zoom - 10)" title="Zoom Out">
+        <ZoomOut :size="13" />
+      </button>
+      <span class="w-12 text-center text-[10px] text-ink-faint font-jetbrains-mono tabular-nums">
+        {{ timelineStore.zoom }}
+      </span>
+      <button class="ins-icon-btn" @click="timelineStore.setZoom(timelineStore.zoom + 10)" title="Zoom In">
+        <ZoomIn :size="13" />
+      </button>
+      <button class="ins-icon-btn" @click="timelineStore.setZoom(50)" title="Zoom to Fit">
+        <Maximize :size="13" />
+      </button>
+    </div>
+
+    <div class="h-4 w-px flex-shrink-0 bg-white/10" />
+
+    <div class="flex items-center gap-1 flex-shrink-0">
+      <button
+        class="ins-icon-btn"
+        :class="timelineStore.snapEnabled ? 'is-active' : ''"
+        :aria-pressed="timelineStore.snapEnabled"
+        @click="timelineStore.snapEnabled = !timelineStore.snapEnabled"
+        title="Snap (S)"
+      >
+        <Link :size="13" />
+      </button>
+      <button class="ins-icon-btn" title="Razor Tool">
+        <Scissors :size="13" />
+      </button>
+      <button class="ins-icon-btn" title="Ripple Delete">
+        <Trash2 :size="13" />
+      </button>
+    </div>
   </div>
 </template>

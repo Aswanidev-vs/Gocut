@@ -97,58 +97,65 @@ function removeCustomSticker(index) {
 </script>
 
 <template>
-  <div class="p-2 flex flex-col gap-2">
-    <!-- Import button -->
-    <button
-      class="flex items-center justify-center gap-1.5 w-full py-2 rounded bg-accent text-bg text-xs font-medium hover:bg-accent-hover transition-colors"
-      @click="importSticker"
-    >
-      <Upload :size="12" /> Import Sticker
-    </button>
-
-    <!-- Custom stickers section -->
-    <div v-if="customStickers.length > 0" class="flex flex-col gap-1.5">
-      <div class="text-[10px] text-text-secondary uppercase tracking-wider px-1">Custom</div>
-      <div class="grid grid-cols-3 gap-1.5">
-        <div
-          v-for="(s, i) in customStickers"
-          :key="'custom-' + i"
-          class="aspect-square rounded bg-bg/60 border border-white/20 hover:border-accent/50 transition-colors flex items-center justify-center group relative"
-        >
-          <img
-            :src="'file:///' + s.imagePath"
-            :alt="s.name"
-            class="w-10 h-10 object-contain"
-            @error="(e) => e.target.style.display = 'none'"
-          />
-          <button
-            class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-bg border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/20 hover:border-red-500/50"
-            @click.stop="removeCustomSticker(i)"
-          >
-            <X :size="8" class="text-text-secondary" />
-          </button>
-          <button
-            class="absolute inset-0"
-            @click="addSticker(s)"
-            :title="s.name"
-          />
-        </div>
-      </div>
+  <div class="flex flex-col">
+    <div class="flex items-center justify-between gap-2 h-9 px-3 border-b border-white/10 shrink-0">
+      <span class="ins-eyebrow">Stickers</span>
+      <span class="ins-eyebrow">{{ stickers.length + customStickers.length }}</span>
     </div>
 
-    <!-- Built-in stickers -->
-    <div class="flex flex-col gap-1.5">
-      <div class="text-[10px] text-text-secondary uppercase tracking-wider px-1">Built-in</div>
-      <div class="grid grid-cols-3 gap-1.5">
-        <button
-          v-for="(s, i) in stickers"
-          :key="i"
-          class="aspect-square rounded bg-bg/60 border border-white/20 hover:border-accent/50 transition-colors flex items-center justify-center group"
-          @click="addSticker(s)"
-          :title="s.name"
-        >
-          <svg viewBox="0 0 100 100" class="w-10 h-10" v-html="s.svg" />
-        </button>
+    <div class="p-3 flex flex-col gap-3">
+      <!-- Import button -->
+      <button
+        class="h-7 px-2 rounded-[6px] bg-accent text-surface-app text-[11px] font-medium hover:bg-accent-hover transition-colors flex items-center justify-center gap-1.5 w-full"
+        @click="importSticker"
+      >
+        <Upload :size="11" /> Import sticker
+      </button>
+
+      <!-- Custom stickers section -->
+      <div v-if="customStickers.length > 0" class="flex flex-col gap-2">
+        <div class="ins-eyebrow">Custom</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div
+            v-for="(s, i) in customStickers"
+            :key="'custom-' + i"
+            class="aspect-square rounded-md bg-surface-well border border-white/10 hover:border-white/20 hover:bg-white/[0.03] transition-colors flex items-center justify-center group relative"
+          >
+            <img
+              :src="'file:///' + s.imagePath"
+              :alt="s.name"
+              class="w-10 h-10 object-contain"
+              @error="(e) => e.target.style.display = 'none'"
+            />
+            <button
+              class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-surface-app border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:!text-danger hover:border-danger/50"
+              @click.stop="removeCustomSticker(i)"
+            >
+              <X :size="8" class="text-ink-faint" />
+            </button>
+            <button
+              class="absolute inset-0"
+              @click="addSticker(s)"
+              :title="s.name"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Built-in stickers -->
+      <div class="flex flex-col gap-2">
+        <div class="ins-eyebrow">Built-in</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            v-for="(s, i) in stickers"
+            :key="i"
+            class="aspect-square rounded-md bg-surface-well border border-white/10 hover:border-white/20 hover:bg-white/[0.03] transition-colors flex items-center justify-center group"
+            @click="addSticker(s)"
+            :title="s.name"
+          >
+            <svg viewBox="0 0 100 100" class="w-10 h-10" v-html="s.svg" />
+          </button>
+        </div>
       </div>
     </div>
   </div>

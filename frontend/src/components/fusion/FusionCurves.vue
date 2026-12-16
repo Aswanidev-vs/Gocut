@@ -46,7 +46,8 @@ function draw() {
   const px = (t) => pad.l + ((t - b.minT) / (b.maxT - b.minT)) * pw
   const py = (v) => pad.t + (1 - (v - b.minV) / (b.maxV - b.minV)) * ph
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)'
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)'
+  ctx.lineWidth = 1
   ctx.fillStyle = '#8A8A86'
   ctx.font = '9px "IBM Plex Mono", monospace'
   for (let i = 0; i <= 4; i++) {
@@ -62,15 +63,20 @@ function draw() {
     ctx.fillText((b.minT + (i / 8) * (b.maxT - b.minT)).toFixed(1), x, H - 5)
   }
 
+  if (b.minV <= 0 && b.maxV >= 0) {
+    const zeroY = py(0)
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)'
+    ctx.beginPath(); ctx.moveTo(pad.l, zeroY); ctx.lineTo(W - pad.r, zeroY); ctx.stroke()
+  }
+
   if (props.playheadTime >= b.minT && props.playheadTime <= b.maxT) {
     ctx.strokeStyle = '#F0B429'
-    ctx.lineWidth = 1.5
-    ctx.beginPath(); ctx.moveTo(px(props.playheadTime), pad.t); ctx.lineTo(px(props.playheadTime), H - pad.b); ctx.stroke()
     ctx.lineWidth = 1
+    ctx.beginPath(); ctx.moveTo(px(props.playheadTime), pad.t); ctx.lineTo(px(props.playheadTime), H - pad.b); ctx.stroke()
   }
 
   ctx.strokeStyle = '#00D4FF'
-  ctx.lineWidth = 2
+  ctx.lineWidth = 1.5
   ctx.beginPath()
   const steps = 120
   for (let i = 0; i <= steps; i++) {
@@ -92,11 +98,13 @@ function draw() {
 
   for (const k of keys) {
     const x = px(k.time), y = py(k.value)
-    ctx.fillStyle = '#00D4FF'
-    ctx.strokeStyle = '#FFFFFF'
-    ctx.beginPath()
-    ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y)
-    ctx.closePath(); ctx.fill(); ctx.stroke()
+    const active = Math.abs(k.time - props.playheadTime) < 0.02
+    ctx.beginPath(); ctx.arc(x, y, active ? 4 : 3, 0, Math.PI * 2)
+    ctx.fillStyle = active ? '#00D4FF' : '#0C0C0D'
+    ctx.fill()
+    ctx.lineWidth = active ? 2 : 1.5
+    ctx.strokeStyle = active ? '#0C0C0D' : '#00D4FF'
+    ctx.stroke()
   }
 }
 
@@ -134,22 +142,22 @@ onUnmounted(() => observer?.disconnect())
 
 <template>
   <div class="h-full flex flex-col">
-    <div class="h-8 flex-shrink-0 flex items-center gap-2 px-3 bg-surface-raised border-b border-white/10">
+    <div class="h-8 flex-shrink-0 flex items-center gap-2 px-3 border-b border-white/10">
       <span class="ins-card-title">Spline</span>
       <span v-if="node" class="ins-eyebrow uppercase truncate">{{ node.label }}</span>
       <select v-if="tracks.length" v-model="activeParam" aria-label="Animated parameter"
-        class="ins-input !w-40 !h-6 font-sans text-[10px]">
+        class="ins-input !w-36 !h-6 font-sans">
         <option v-for="[id] in tracks" :key="id" :value="id">{{ id }}</option>
       </select>
       <div class="flex-1" />
-      <select v-if="tracks.length" aria-label="Easing for all keyframes" class="ins-input !w-28 !h-6 font-sans text-[10px]" @change="setEasing">
+      <select v-if="tracks.length" aria-label="Easing for all keyframes" class="ins-input !w-28 !h-6 font-sans" @change="setEasing">
         <option value="">Easing…</option>
         <option v-for="e in EASING_TYPES" :key="e.id" :value="e.id">{{ e.label }}</option>
       </select>
     </div>
     <div class="flex-1 min-h-0 relative">
       <canvas ref="canvasRef" class="w-full h-full cursor-crosshair" aria-label="Spline editor" @click="onSeek" />
-      <div v-if="!tracks.length" class="absolute inset-0 grid place-items-center text-[10px] text-ink-faint pointer-events-none">
+      <div v-if="!tracks.length" class="absolute inset-0 grid place-items-center ins-hint pointer-events-none">
         Select a node with keyframed parameters
       </div>
     </div>

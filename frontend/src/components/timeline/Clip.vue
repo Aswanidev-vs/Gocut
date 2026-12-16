@@ -195,39 +195,47 @@ const volumeEnvPoints = computed(() => {
 
 <template>
   <div
-    class="absolute top-1 bottom-1 rounded overflow-hidden select-none group"
-    :class="[timelineStore.activeTool === 'razor' ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing', { 'ring-2 ring-accent z-10': selected }]"
+    class="group absolute top-1 bottom-1 rounded overflow-hidden select-none"
+    :class="[timelineStore.activeTool === 'razor' ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing', selected ? 'z-10' : '']"
     :style="{
       left: leftPx + 'px',
       width: widthPx + 'px',
-      background: trackColor + '30',
-      borderLeft: '2px solid ' + trackColor,
-      borderRight: '2px solid ' + trackColor,
+      background: trackColor + '2A',
+      border: '1px solid ' + (selected ? 'rgb(var(--accent))' : trackColor + '4D'),
     }"
     @mousedown="(e) => onMouseDown(e, 'move')"
     @dblclick.stop="timelineStore.selectClip(clip.id)"
     @contextmenu.prevent="onContextMenu"
   >
+    <!-- Hover: fill lifts one step without changing the clip hue -->
+    <div class="pointer-events-none absolute inset-0 transition-colors group-hover:bg-white/[0.06]" />
+
+    <!-- Muted or locked track: neutral wash instead of a colour change -->
     <div
-      class="px-1.5 py-0.5 truncate text-[10px] font-medium pointer-events-none flex items-center gap-1"
+      v-if="timelineStore.tracks.some(t => t.id === clip.trackId && (t.muted || t.locked))"
+      class="pointer-events-none absolute inset-0 bg-surface-well/45"
+    />
+
+    <div
+      class="relative px-1 py-0.5 flex items-center gap-1 text-[10px] font-medium leading-tight pointer-events-none"
       :style="{ color: trackColor }"
     >
-      {{ fileName }}
-      <div v-if="hasTransition || hasEffects" class="flex items-center gap-0.5 ml-1 opacity-80">
+      <span class="min-w-0 truncate">{{ fileName }}</span>
+      <span v-if="hasTransition || hasEffects" class="flex flex-shrink-0 items-center gap-0.5 opacity-80">
         <ArrowRightLeft v-if="hasTransition" :size="9" title="Transition applied" />
         <Palette v-if="hasEffects" :size="9" title="Effects applied" />
-      </div>
+      </span>
     </div>
 
-    <!-- Waveform (audio/video) -->
+    <!-- Waveform (audio/video): even 2px bars, capped at 60% -->
     <div
       v-if="asset?.waveform?.length"
-      class="absolute left-0 right-0 bottom-0 top-4 flex items-center gap-px px-0.5 overflow-hidden pointer-events-none opacity-70"
+      class="absolute left-0 right-0 bottom-0 top-4 flex items-center gap-px overflow-hidden pointer-events-none opacity-60"
     >
       <div
         v-for="(v, i) in asset.waveform.slice(0, Math.max(8, Math.floor(widthPx / 2)))"
         :key="i"
-        class="flex-1 rounded-sm"
+        class="flex-1 rounded-[1px]"
         :style="{ height: Math.max(2, Math.abs(v) * 100) + '%', background: trackColor }"
       />
     </div>
@@ -235,7 +243,7 @@ const volumeEnvPoints = computed(() => {
     <!-- Thumbnail strip (video) -->
     <div
       v-if="trackType === 'video' && asset?.thumbnail"
-      class="absolute right-1 top-0.5 bottom-0.5 w-8 rounded-sm overflow-hidden pointer-events-none opacity-60"
+      class="absolute right-1 top-1 bottom-1 w-8 rounded overflow-hidden pointer-events-none opacity-60"
     >
       <img :src="`data:image/jpeg;base64,${asset.thumbnail}`" class="w-full h-full object-cover" />
     </div>
@@ -264,17 +272,19 @@ const volumeEnvPoints = computed(() => {
            @mousedown.stop="(e) => onKeyframeMouseDown(e, kf)"
            @dblclick.stop="timelineStore.removeKeyframe(clip.id, kf.id)"
            :title="`${kf.property}: ${kf.value}`">
-        <div class="w-1.5 h-1.5 bg-accent rotate-45 mb-1 group-hover/kf:scale-150 transition-transform"></div>
+        <div class="w-1.5 h-1.5 bg-accent/80 group-hover/kf:bg-accent mb-1 rotate-45 transition-colors"></div>
       </div>
     </div>
 
-    <!-- Edge handles -->
+    <!-- Edge handles: only on hover or selection -->
     <div
-      class="absolute top-0 bottom-0 left-0 w-1.5 cursor-ew-resize hover:bg-text-primary/30"
+      class="absolute top-0 bottom-0 left-0 w-1.5 cursor-ew-resize bg-accent/60 transition-opacity"
+      :class="selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'"
       @mousedown.stop="(e) => onMouseDown(e, 'left')"
     />
     <div
-      class="absolute top-0 bottom-0 right-0 w-1.5 cursor-ew-resize hover:bg-white/30"
+      class="absolute top-0 bottom-0 right-0 w-1.5 cursor-ew-resize bg-accent/60 transition-opacity"
+      :class="selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'"
       @mousedown.stop="(e) => onMouseDown(e, 'right')"
     />
 

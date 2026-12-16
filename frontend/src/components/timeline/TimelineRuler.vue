@@ -94,11 +94,11 @@ function onMouseDown(e) {
     >
       <div
         class="absolute bottom-0 w-px"
-        :class="tick.major ? 'h-2.5 bg-text-secondary' : 'h-1.5 bg-white/10'"
+        :class="tick.major ? 'h-2.5 bg-ink-faint' : 'h-1 bg-white/10'"
       />
       <div
         v-if="tick.label"
-        class="absolute top-0.5 left-1 text-[9px] text-text-secondary font-mono whitespace-nowrap"
+        class="absolute top-0.5 left-1 text-[10px] text-ink-faint font-jetbrains-mono tabular-nums whitespace-nowrap"
       >
         {{ tick.label }}
       </div>

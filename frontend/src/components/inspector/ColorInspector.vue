@@ -417,7 +417,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2.5">
+  <div class="flex flex-col">
     <!-- Curves section -->
     <section id="grade-curves" class="ins-card">
       <div class="ins-card-head">
@@ -434,12 +434,13 @@ onMounted(() => {
           :key="ch"
           class="ins-chip uppercase"
           :class="selectedChannel === ch ? 'is-active' : ''"
+          :aria-pressed="selectedChannel === ch"
           @click="selectedChannel = ch"
         >
           {{ ch.toUpperCase() }}
         </button>
       </div>
-      <div class="flex items-center justify-center bg-bg border border-white/10 rounded p-1">
+      <div class="flex items-center justify-center bg-surface-well border border-white/10 rounded-md p-1">
         <canvas
           ref="canvasRef"
           :width="canvasSize.w"
@@ -457,27 +458,27 @@ onMounted(() => {
     <!-- 3D LUT Section -->
     <section id="grade-lut" class="ins-card">
       <div class="ins-card-head">
-        <span class="ins-card-title flex items-center gap-1.5"><FileText :size="12" class="text-accent" /> 3D LUT profile</span>
+        <span class="ins-card-title flex items-center gap-1.5"><FileText :size="12" class="text-ink-faint" /> 3D LUT profile</span>
         <span class="ins-eyebrow">.cube</span>
       </div>
       <div v-if="!lutPath" class="flex items-center">
         <button
-          class="flex items-center justify-center gap-1.5 text-xs px-3 py-1.5 rounded border border-dashed border-white/10 hover:border-accent text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors w-full"
+          class="ins-chip flex items-center justify-center gap-1.5 w-full"
           @click="importLut"
         >
-          <Upload :size="12" /> Import 3D LUT (.cube)
+          <Upload :size="11" /> Import 3D LUT (.cube)
         </button>
       </div>
-      <div v-else class="flex items-center justify-between bg-bg/80 border border-white/10 rounded px-2.5 py-1.5">
+      <div v-else class="flex items-center justify-between bg-surface-well border border-white/10 rounded-md px-2 py-1.5">
         <div class="flex items-center gap-1.5 min-w-0">
-          <FileText :size="12" class="text-accent shrink-0" />
+          <FileText :size="12" class="text-ink-faint shrink-0" />
           <div class="flex flex-col min-w-0">
-            <span v-if="lutTitle" class="text-xs font-semibold text-text-primary truncate leading-tight">{{ lutTitle }}</span>
-            <span class="text-[10px] font-mono text-text-secondary truncate leading-tight">{{ lutFileName }}</span>
+            <span v-if="lutTitle" class="text-[11px] font-semibold text-ink truncate leading-tight">{{ lutTitle }}</span>
+            <span class="text-[10px] font-mono text-ink-faint truncate leading-tight">{{ lutFileName }}</span>
           </div>
         </div>
         <button
-          class="text-[10px] px-2 py-0.5 rounded border border-white/10 text-text-secondary hover:text-danger hover:border-danger transition-colors shrink-0"
+          class="ins-chip shrink-0 hover:!text-danger"
           @click="clearLut"
         >
           Clear
@@ -494,7 +495,7 @@ onMounted(() => {
       <div class="flex items-center gap-2 mb-2">
         <button
           v-if="!chromaKeyColor"
-          class="text-xs px-3 py-1.5 rounded border border-white/10 text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors w-full"
+          class="ins-chip flex items-center justify-center w-full"
           @click="updateChromaKey('chromaKeyColor', '#00ff00')"
         >
           Enable Chroma Key
@@ -504,10 +505,10 @@ onMounted(() => {
             type="color"
             :value="chromaKeyColor"
             @input="updateChromaKey('chromaKeyColor', $event.target.value)"
-            class="w-8 h-8 rounded cursor-pointer border border-white/10 p-0"
+            class="ins-swatch w-8"
           />
           <button
-            class="text-[10px] px-2 py-1 rounded border border-white/10 text-text-secondary hover:text-text-primary"
+            class="ins-chip"
             @click="updateChromaKey('chromaKeyColor', '')"
           >
             Clear
@@ -516,9 +517,9 @@ onMounted(() => {
       </div>
       <div v-if="chromaKeyColor" class="flex flex-col gap-2">
         <div>
-          <div class="flex justify-between text-[10px] text-text-secondary mb-1">
+          <div class="flex justify-between items-center ins-label mb-1">
             <span>Similarity</span>
-            <span class="font-mono">{{ chromaKeySimilarity.toFixed(2) }}</span>
+            <span class="ins-num text-[10px]">{{ chromaKeySimilarity.toFixed(2) }}</span>
           </div>
           <input
             type="range"
@@ -526,12 +527,13 @@ onMounted(() => {
             :value="chromaKeySimilarity"
             @input="updateChromaKey('chromaKeySimilarity', parseFloat($event.target.value))"
             class="ins-range"
+            aria-label="Chroma key similarity"
           />
         </div>
         <div>
-          <div class="flex justify-between text-[10px] text-text-secondary mb-1">
+          <div class="flex justify-between items-center ins-label mb-1">
             <span>Blend</span>
-            <span class="font-mono">{{ chromaKeyBlend.toFixed(2) }}</span>
+            <span class="ins-num text-[10px]">{{ chromaKeyBlend.toFixed(2) }}</span>
           </div>
           <input
             type="range"
@@ -539,6 +541,7 @@ onMounted(() => {
             :value="chromaKeyBlend"
             @input="updateChromaKey('chromaKeyBlend', parseFloat($event.target.value))"
             class="ins-range"
+            aria-label="Chroma key blend"
           />
         </div>
       </div>
@@ -547,9 +550,11 @@ onMounted(() => {
     <!-- Histogram Section -->
     <section id="grade-histogram" class="ins-card">
       <div class="ins-card-head">
-        <span class="ins-card-title flex items-center gap-1.5"><BarChart2 :size="12" class="text-accent" /> Real-time histogram</span>
+        <span class="ins-card-title flex items-center gap-1.5"><BarChart2 :size="12" class="text-ink-faint" /> Real-time histogram</span>
         <button
           class="ins-chip"
+          :class="showHistogram ? 'is-active' : ''"
+          :aria-pressed="showHistogram"
           @click="showHistogram = !showHistogram"
         >
           {{ showHistogram ? 'Hide' : 'Show' }}
@@ -558,7 +563,7 @@ onMounted(() => {
       
       <div
         v-show="showHistogram"
-        class="flex items-center justify-center bg-bg/80 border border-white/10 rounded p-2 relative h-32 overflow-hidden"
+        class="flex items-center justify-center bg-surface-well border border-white/10 rounded-md p-2 relative h-32 overflow-hidden"
       >
         <canvas
           ref="histogramCanvasRef"
@@ -568,7 +573,7 @@ onMounted(() => {
         />
         <div
           v-if="!playerStore.previewImage"
-          class="absolute inset-0 flex items-center justify-center text-[10px] text-text-secondary bg-bg/90"
+          class="absolute inset-0 flex items-center justify-center text-[10px] text-ink-faint bg-surface-well/95"
         >
           Import media / play timeline to analyze colors
         </div>

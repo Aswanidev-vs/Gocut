@@ -1,4 +1,5 @@
 @import './styles/tokens.css';
+@import './styles/fonts.css';
 
 @tailwind base;
 @tailwind components;
@@ -75,6 +76,60 @@ select option {
 /* Inspector "instrument panel" primitives. One small vocabulary shared by the
    edit / color / audio / text inspectors and the design parameters panel. */
 @layer components {
+  /* ---- Workspace chrome ---------------------------------------------------
+     One set of heights for every workspace, so Edit, Design, Color and Audio
+     change content without the frame moving underneath. */
+  .ws-header {
+    height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: 12px;
+    padding: 0 12px; background: rgb(var(--surface-panel));
+    border-bottom: 1px solid rgb(var(--line) / 0.08);
+  }
+  .ws-footer {
+    height: 28px; flex-shrink: 0; display: flex; align-items: center;
+    justify-content: space-between; gap: 12px; padding: 0 12px;
+    background: rgb(var(--surface-panel));
+    border-top: 1px solid rgb(var(--line) / 0.08);
+  }
+
+  /* Split handles: a 6px grab zone that only shows a line while you are on it.
+     Panels already carry their own 1px seam, so a resting line would double. */
+  .split-v { position: relative; z-index: 20; width: 6px; flex-shrink: 0; cursor: col-resize; }
+  .split-h { position: relative; z-index: 20; height: 6px; flex-shrink: 0; cursor: row-resize; }
+  .split-v::after, .split-h::after {
+    content: ''; position: absolute; background: transparent;
+    transition: background-color 0.12s ease;
+  }
+  .split-v::after { top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%); }
+  .split-h::after { left: 0; right: 0; top: 50%; height: 2px; transform: translateY(-50%); }
+  .split-v:hover::after, .split-v:active::after,
+  .split-h:hover::after, .split-h:active::after { background: rgb(var(--accent) / 0.55); }
+
+  /* Workspace switcher tab. */
+  .ws-tab {
+    display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
+    border-radius: 6px; border: 1px solid transparent; font-size: 11px; font-weight: 500;
+    color: rgb(var(--text-secondary));
+    transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+  }
+  .ws-tab:hover { color: rgb(var(--text-primary)); background: rgb(var(--line) / 0.08); }
+  .ws-tab.is-active {
+    color: rgb(var(--accent)); background: rgb(var(--accent) / 0.1);
+    border-color: rgb(var(--accent) / 0.32);
+  }
+
+  /* List row shared by the layer list, node list, grade strip and asset pool. */
+  .row-item {
+    border: 1px solid transparent; border-radius: 6px;
+    color: rgb(var(--text-secondary));
+    transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+  }
+  .row-item:hover { color: rgb(var(--text-primary)); background: rgb(var(--line) / 0.06); }
+  .row-item.is-selected {
+    color: rgb(var(--text-primary)); background: rgb(var(--accent) / 0.1);
+    border-color: rgb(var(--accent) / 0.32);
+  }
+  .row-item:focus-visible { outline: 1px solid rgb(var(--accent) / 0.8); outline-offset: -1px; }
+
   .ins-scroll { padding: 12px; }
   .ins-identity {
     display: flex; align-items: center; gap: 12px; padding: 12px;
@@ -86,7 +141,7 @@ select option {
     border: 1px solid rgb(var(--line) / 0.14); background: rgb(var(--surface-well));
   }
   .ins-eyebrow {
-    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+    font-family: var(--font-mono); font-size: 10px; line-height: 1; letter-spacing: 0.1em;
     text-transform: uppercase; color: rgb(var(--text-muted));
   }
   .ins-title { font-size: 12px; font-weight: 600; color: rgb(var(--text-primary)); }
@@ -142,8 +197,10 @@ select option {
   }
   .ins-range::-webkit-slider-runnable-track {
     height: 3px; border-radius: 2px;
-    background: linear-gradient(90deg, rgb(var(--accent) / 0.5), rgb(var(--line) / 0.14));
+    background: rgb(var(--line) / 0.16);
+    transition: background-color 0.12s ease;
   }
+  .ins-range:hover::-webkit-slider-runnable-track { background: rgb(var(--line) / 0.24); }
   .ins-range::-webkit-slider-thumb {
     -webkit-appearance: none; width: 11px; height: 11px; margin-top: -4px;
     border-radius: 50%; border: 2px solid rgb(var(--surface-panel)); background: rgb(var(--accent));

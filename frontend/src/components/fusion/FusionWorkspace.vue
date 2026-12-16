@@ -21,7 +21,7 @@ const uiStore = useUiStore()
 const rootRef = ref(null)
 const libraryWidth = ref(232)
 const inspectorWidth = ref(304)
-const viewerHeight = ref(300)
+const viewerHeight = ref(336)
 const curvesHeight = ref(170)
 const showCurves = ref(false)
 const showInspector = ref(true)
@@ -83,9 +83,9 @@ function startDrag(e, panel) {
 function onDrag(e) {
   if (!activeDrag || !rootRef.value) return
   const box = rootRef.value.getBoundingClientRect()
-  if (activeDrag === 'library') libraryWidth.value = Math.max(180, Math.min(e.clientX - box.left, 400))
-  else if (activeDrag === 'inspector') inspectorWidth.value = Math.max(240, Math.min(box.right - e.clientX, 460))
-  else if (activeDrag === 'viewer') viewerHeight.value = Math.max(160, Math.min(e.clientY - box.top - 44, box.height - 260))
+  if (activeDrag === 'library') libraryWidth.value = Math.max(200, Math.min(e.clientX - box.left, 320))
+  else if (activeDrag === 'inspector') inspectorWidth.value = Math.max(280, Math.min(box.right - e.clientX, 400))
+  else if (activeDrag === 'viewer') viewerHeight.value = Math.max(180, Math.min(e.clientY - box.top - 44, box.height - 332 - (showCurves.value ? curvesHeight.value + 6 : 0)))
   else if (activeDrag === 'curves') curvesHeight.value = Math.max(96, Math.min(box.bottom - e.clientY, 320))
 }
 function stopDrag() {
@@ -136,18 +136,21 @@ onUnmounted(() => {
 
 <template>
   <div ref="rootRef" class="h-full flex flex-col bg-surface-well overflow-hidden select-none">
-    <div class="h-11 flex-shrink-0 flex items-center gap-3 px-3 bg-surface-panel border-b border-white/10">
-      <div class="flex items-baseline gap-2">
+    <div class="ws-header">
+      <div class="flex items-center gap-2 min-w-0">
         <span class="text-[12px] font-semibold text-ink">Design</span>
-        <span class="ins-eyebrow uppercase">{{ designStore.composition.name }}</span>
+        <span class="ins-eyebrow truncate max-w-[180px]" :title="designStore.composition.name">{{ designStore.composition.name }}</span>
+        <span class="ins-kbd">{{ designStore.composition.width }}×{{ designStore.composition.height }}</span>
+        <span class="ins-kbd">{{ fps }}fps</span>
       </div>
-      <span class="ins-kbd">{{ designStore.composition.width }}×{{ designStore.composition.height }}</span>
-      <span class="ins-kbd">{{ fps }}fps</span>
-      <div class="flex items-center gap-0.5 ml-1">
-        <button type="button" class="ins-icon-btn" :disabled="!history.canUndo" title="Undo (Ctrl+Z)" aria-label="Undo" @click="history.undo()"><Undo2 :size="13" /></button>
-        <button type="button" class="ins-icon-btn" :disabled="!history.canRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" @click="history.redo()"><Redo2 :size="13" /></button>
+
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-0.5">
+          <button type="button" class="ins-icon-btn" :disabled="!history.canUndo" title="Undo (Ctrl+Z)" aria-label="Undo" @click="history.undo()"><Undo2 :size="13" /></button>
+          <button type="button" class="ins-icon-btn" :disabled="!history.canRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" @click="history.redo()"><Redo2 :size="13" /></button>
+        </div>
+        <button type="button" class="ins-chip flex items-center gap-1" @click="newComposition"><Plus :size="11" /> New</button>
       </div>
-      <button type="button" class="ins-chip flex items-center gap-1" @click="newComposition"><Plus :size="11" /> New</button>
 
       <div class="flex-1" />
 
@@ -160,9 +163,9 @@ onUnmounted(() => {
         <button v-if="hasNodes" type="button" class="ins-icon-btn" :class="showInspector ? 'is-active' : ''" :aria-pressed="showInspector"
           title="Toggle inspector" aria-label="Toggle inspector" @click="showInspector = !showInspector"><PanelRight :size="13" /></button>
       </div>
-      <span class="w-px h-5 bg-white/10" />
+
       <div class="flex items-center gap-2">
-        <button type="button" class="ins-icon-btn" title="Back to start" aria-label="Back to start" @click="playheadTime = 0; stopPlayback()"><RotateCcw :size="12" /></button>
+        <button type="button" class="ins-icon-btn" title="Back to start" aria-label="Back to start" @click="playheadTime = 0; stopPlayback()"><RotateCcw :size="13" /></button>
         <button type="button" class="w-7 h-7 rounded-full bg-accent text-surface-app hover:bg-accent-hover transition-colors flex items-center justify-center"
           :title="isPlaying ? 'Pause (Space)' : 'Play (Space)'" :aria-label="isPlaying ? 'Pause' : 'Play'" @click="togglePlay">
           <Pause v-if="isPlaying" :size="13" /><Play v-else :size="13" />
@@ -177,46 +180,46 @@ onUnmounted(() => {
       <div class="flex-shrink-0 overflow-hidden bg-surface-panel" :style="{ width: libraryWidth + 'px' }">
         <FusionLibrary @recipe="addRecipe" @blank="blankComposition" />
       </div>
-      <div class="w-1.5 cursor-col-resize hover:bg-accent/50 transition-colors flex-shrink-0 z-20" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'library')" />
+      <div class="split-v" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'library')" />
 
       <div class="flex-1 flex flex-col min-w-0 min-h-0">
         <template v-if="hasNodes">
           <div class="flex-shrink-0 bg-surface-well border-b border-white/10" :style="{ height: viewerHeight + 'px' }">
             <FusionViewer :playhead-time="playheadTime" />
           </div>
-          <div class="h-1.5 cursor-row-resize hover:bg-accent/50 transition-colors flex-shrink-0 z-20" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'viewer')" />
+          <div class="split-h" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'viewer')" />
           <div class="flex-1 min-h-0 overflow-hidden">
             <FusionGraph :playhead-time="playheadTime" />
           </div>
           <template v-if="showCurves">
-            <div class="h-1.5 cursor-row-resize hover:bg-accent/50 transition-colors flex-shrink-0 z-20" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'curves')" />
+            <div class="split-h" role="separator" aria-orientation="horizontal" @mousedown="(e) => startDrag(e, 'curves')" />
             <div class="flex-shrink-0 bg-surface-panel border-t border-white/10" :style="{ height: curvesHeight + 'px' }">
               <FusionCurves :playhead-time="playheadTime" @seek="(t) => playheadTime = t" />
             </div>
           </template>
         </template>
         <div v-else class="flex-1 grid place-items-center px-6">
-          <div class="max-w-sm text-center">
-            <div class="ins-eyebrow mb-2">Empty composition</div>
-            <h2 class="text-lg font-semibold text-ink mb-2">Wire your first frame.</h2>
-            <p class="text-[11px] text-ink-dim leading-relaxed mb-4">Build from a move on the left, or start with a source, an Over and an Output.</p>
+          <div class="max-w-[320px] text-center">
+            <div class="ins-eyebrow mb-1.5">Empty composition</div>
+            <h2 class="ins-title mb-1.5">Wire your first frame.</h2>
+            <p class="ins-hint mb-3">Build from a move on the left, or start with a source, an Over and an Output.</p>
             <button type="button" class="ins-chip" @click="blankComposition">Blank composition</button>
           </div>
         </div>
       </div>
 
       <template v-if="hasNodes && showInspector">
-        <div class="w-1.5 cursor-col-resize hover:bg-accent/50 transition-colors flex-shrink-0 z-20" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'inspector')" />
+        <div class="split-v" role="separator" aria-orientation="vertical" @mousedown="(e) => startDrag(e, 'inspector')" />
         <div class="flex-shrink-0 overflow-hidden bg-surface-panel" :style="{ width: inspectorWidth + 'px' }">
           <FusionInspector :playhead-time="playheadTime" />
         </div>
       </template>
     </div>
 
-    <div class="h-7 flex-shrink-0 flex items-center justify-between px-3 bg-surface-panel border-t border-white/10">
-      <span class="ins-eyebrow uppercase">Signal flow</span>
-      <span class="ins-eyebrow">{{ designStore.nodes.length }} nodes · {{ designStore.connections.length }} connections</span>
-      <span class="ins-kbd">Space</span>
+    <div class="ws-footer">
+      <span class="ins-eyebrow uppercase flex-shrink-0">Signal flow</span>
+      <span class="ins-eyebrow truncate min-w-0">{{ designStore.nodes.length }} nodes · {{ designStore.connections.length }} connections</span>
+      <span class="ins-kbd flex-shrink-0">Space</span>
     </div>
   </div>
 </template>
