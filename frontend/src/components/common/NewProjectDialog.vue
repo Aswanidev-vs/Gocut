@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useProjectStore } from '../../stores/projectStore'
 import { useUiStore } from '../../stores/uiStore'
+import { useFocusTrap } from '../../composables/useFocusTrap'
 import { X, FolderOpen, Sparkles } from 'lucide-vue-next'
 
 const projectStore = useProjectStore()
@@ -35,6 +36,10 @@ function onKeydown(e) {
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
+const dialogRef = ref(null)
+const isOpenRef = computed(() => uiStore.isNewProjectDialogOpen)
+useFocusTrap(dialogRef, isOpenRef, { onEscape: close })
+
 async function create() {
   try {
     const res = currentRes.value
@@ -63,7 +68,7 @@ function openExisting() {
     class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm"
     @click.self="close"
   >
-    <div role="dialog" aria-modal="true" aria-label="New Project" class="w-[480px] bg-panel border border-white/10 rounded-md shadow-2xl">
+    <div ref="dialogRef" role="dialog" aria-modal="true" aria-label="New Project" class="w-[480px] bg-panel border border-white/10 rounded-md shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
         <h3 class="text-[12px] font-semibold text-text-primary">New Project</h3>
         <button type="button" class="p-1 rounded-[6px] hover:bg-white/[0.06] text-text-secondary transition-colors" aria-label="Close" @click="close">
