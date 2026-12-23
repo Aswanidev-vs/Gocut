@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useTimelineStore } from './timelineStore'
 import { useUiStore } from './uiStore'
 
@@ -8,6 +8,9 @@ export const useHistoryStore = defineStore('history', () => {
   const redoStack = ref([])
   const isExecuting = ref(false)
   const MAX_HISTORY = 50
+  // The baseline snapshot counts as the current state, so undo needs one more.
+  const canUndo = computed(() => undoStack.value.length > 1)
+  const canRedo = computed(() => redoStack.value.length > 0)
 
   function pushSnapshot() {
     if (isExecuting.value) return // Don't snapshot while undoing/redoing
@@ -90,6 +93,8 @@ export const useHistoryStore = defineStore('history', () => {
   return {
     undoStack,
     redoStack,
+    canUndo,
+    canRedo,
     pushSnapshot,
     undo,
     redo,
