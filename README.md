@@ -141,7 +141,7 @@ open their own full-page workspace (node graph / scopes + grade controls).
 ### Prerequisites
 
 - **Go 1.25+**
-- **Node.js 18+** and **npm**
+- **Bun 1.1+** (https://bun.sh) — replaces Node.js/npm for the frontend
 - **Wails v2 CLI** — `go install github.com/wailsapp/wails/v2/cmd/wails@latest`
 - **FFmpeg** and **ffprobe** on your `PATH` (see below)
 
@@ -173,7 +173,7 @@ ffprobe -version
 git clone https://github.com/Aswanidev-vs/Gocut.git
 cd Gocut
 go install github.com/wailsapp/wails/v2/cmd/wails@latest
-cd frontend && npm install && cd ..
+cd frontend && bun install && cd ..
 wails dev
 ```
 
@@ -200,8 +200,8 @@ will work.
 
 ```bash
 cd Gocut/frontend
-npm install
-npm run dev      # Vite on http://localhost:5173
+bun install
+bun run dev      # Vite on http://localhost:5173
 ```
 
 > ⚠️ Frontend-only mode works for UI tweaks, but Wails bindings (`wailsjs/go/...`)
@@ -445,7 +445,7 @@ issues, documentation, design, and testing are all welcome.
 
 ### Ground rules
 
-- **Format:** `gofmt` for Go, ESLint for the frontend (`npm run lint`).
+- **Format:** `gofmt` for Go, ESLint for the frontend (`bun run lint`).
 - **Commits:** small, focused, with a clear subject line.
 - **Pull requests:** open a draft PR early if you want design feedback.
 - **Issues:** please use the issue templates and include OS, Gocut version
