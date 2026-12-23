@@ -193,7 +193,7 @@ const typeIcons = {
         <button
           v-for="type in trackOrder"
           :key="type"
-          class="ins-chip flex items-center gap-0.5 !px-1 !py-0.5"
+          class="ins-chip flex items-center gap-0.5 !h-6 !px-1.5 !py-0"
           :title="`Add ${type} track`" :aria-label="`Add ${type} track`"
           @click="addTrackOfType(type)"
         >
