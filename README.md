@@ -9,7 +9,7 @@
 A native cross-platform app built with Go + Wails and a Vue 3 frontend.
 Powered by FFmpeg, with zero cloud, zero telemetry, and zero account required.
 
-[![Status](https://img.shields.io/badge/status-v0.6.1-00D4FF?style=flat-square)](#-roadmap)
+[![Status](https://img.shields.io/badge/status-v0.7.1-00D4FF?style=flat-square)](#-roadmap)
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?style=flat-square&logo=go)](https://go.dev)
 [![Wails](https://img.shields.io/badge/Wails-v2.12-FF7043?style=flat-square)](https://wails.io)
 [![Vue](https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs)](https://vuejs.org)
@@ -56,7 +56,7 @@ else's server.
 -  **Auto-save** — transparently saves draft history to SQLite every 60 s, writing directly to the `.gocut` file once it is defined on disk
 -  **Manage Recents** — clean recent projects list on the Home screen showing readable file paths, with options to remove individual items or clear all projects from history
 
-> Gocut is currently at **v0.6.1**. See the [Roadmap](#-roadmap) below.
+> Gocut is currently at **v0.7.1**. See the [Roadmap](#-roadmap) below.
 
 ---
 
@@ -388,7 +388,7 @@ path that is not part of the current project's asset list.
 
 The full product spec lives in [`prd.md`](../prd.md) at the repo root.
 
-### ✅ v0.6.1 (current)
+### ✅ v0.7.1 (current)
 
 - [x] Project create / save / load (`.Gocut` JSON files)
 - [x] Media import (video / audio / image) with format validation
