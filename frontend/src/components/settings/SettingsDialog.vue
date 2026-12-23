@@ -84,6 +84,14 @@ function startRecording(action) {
 }
 
 function handleKeyDown(e) {
+  if (!uiStore.isSettingsDialogOpen) return
+
+  // Escape closes the dialog unless a shortcut is being recorded.
+  if (!recordingAction.value && e.key === 'Escape') {
+    close()
+    return
+  }
+
   if (!recordingAction.value) return
 
   // Prevent default behavior while recording to avoid triggering actual shortcuts
