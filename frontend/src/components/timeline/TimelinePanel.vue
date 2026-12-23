@@ -285,6 +285,9 @@ const typeIcons = {
       <div class="min-w-0 truncate text-[10px] text-ink-faint font-jetbrains-mono tabular-nums">
         {{ timelineStore.clips.length }} clips · {{ timelineStore.tracks.length }} tracks
       </div>
+      <div class="hidden lg:block min-w-0 truncate text-[9px] text-ink-faint font-jetbrains-mono">
+        Arrows nudge · Del remove · Home/End seek
+      </div>
     </div>
 
     <!-- Timeline body: header column + scrollable content in one vertical
