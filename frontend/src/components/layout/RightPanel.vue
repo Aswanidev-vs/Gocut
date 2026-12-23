@@ -56,6 +56,22 @@ const tabs = computed(() => {
   return list
 })
 
+const editSections = computed(() => {
+  const list = []
+  if (!isAudio.value) list.push({ id: 'ins-transform', label: 'Transform' })
+  if (isVideo.value || isImage.value) list.push({ id: 'ins-crop', label: 'Crop' })
+  if (isVideo.value || isImage.value) list.push({ id: 'ins-loop', label: 'Loop media' })
+  if (isVideo.value || isText.value) list.push({ id: 'ins-color', label: 'Quick color' })
+  if (isVideo.value || isAudio.value) list.push({ id: 'ins-volume', label: 'Volume' })
+  list.push({ id: 'ins-speed', label: 'Speed' })
+  if (!isAudio.value) list.push({ id: 'ins-opacity', label: 'Opacity' })
+  return list
+})
+
+function scrollTo(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 // Workspace switching can request a tab the selected clip does not support
 // (e.g. Audio with a text clip). Fall back instead of showing an empty panel.
 watch(tabs, (list) => {
@@ -618,12 +634,16 @@ function applyCustomAnimation() {
             :aria-selected="activeTab === s.id" @click="activeTab = s.id">{{ s.label }}</button>
         </div>
 
+        <div v-if="activeTab === 'edit'" class="sticky top-0 z-10 flex gap-1 overflow-x-auto px-3 py-1.5 bg-surface-panel/95 backdrop-blur-sm border-b border-white/10">
+          <button v-for="s in editSections" :key="s.id" type="button" class="ins-chip !px-2 !py-0.5 text-[9px]" @click="scrollTo(s.id)">{{ s.label }}</button>
+        </div>
+
         <div class="flex-1 overflow-y-auto ins-scroll">
           <!-- ============ EDIT ============ -->
           <template v-if="activeTab === 'edit'">
             <!-- Audio has no spatial transform; skip the card instead of
                  showing controls that cannot affect the clip. -->
-            <section v-if="!isAudio" class="ins-card">
+            <section id="ins-transform" v-if="!isAudio" class="ins-card scroll-mt-2">
               <div class="ins-card-head">
                 <div class="ins-row gap-2"><span class="ins-card-title">Transform</span><span class="ins-eyebrow">px</span></div>
                 <div class="ins-row">
@@ -661,7 +681,7 @@ function applyCustomAnimation() {
               </div>
             </section>
 
-            <section v-if="isVideo || isImage" class="ins-card">
+            <section id="ins-crop" v-if="isVideo || isImage" class="ins-card scroll-mt-2">
               <div class="ins-card-head">
                 <div class="ins-row gap-2"><span class="ins-card-title">Crop</span><span class="ins-eyebrow">{{ sourceDims.w ? `${sourceDims.w}×${sourceDims.h}` : 'source' }}</span></div>
                 <button type="button" class="ins-icon-btn" @click="resetCrop" title="Reset crop" aria-label="Reset crop"><RotateCcw :size="11" /></button>
@@ -680,14 +700,14 @@ function applyCustomAnimation() {
 
             <StickerInspector v-if="isSticker" />
 
-            <section v-if="isVideo || isImage" class="ins-card">
+            <section id="ins-loop" v-if="isVideo || isImage" class="ins-card scroll-mt-2">
               <div class="ins-row justify-between">
                 <div><div class="ins-label">Loop media</div><div class="ins-hint mt-0.5">Repeat the source for the full clip duration.</div></div>
                 <button type="button" class="ins-switch hover:border-white/25" :class="selectedClip.loop ? 'is-on' : ''" role="switch" :aria-checked="!!selectedClip.loop" aria-label="Loop media" @click="updateClipField('loop', !selectedClip.loop)" />
               </div>
             </section>
 
-            <section v-if="isVideo || isText" class="ins-card">
+            <section id="ins-color" v-if="isVideo || isText" class="ins-card scroll-mt-2">
               <div class="ins-card-head">
                 <span class="ins-card-title">Quick color</span>
                 <button type="button" class="ins-icon-btn" @click="resetColor" title="Reset color" aria-label="Reset color"><RotateCcw :size="11" /></button>
@@ -698,7 +718,7 @@ function applyCustomAnimation() {
               </div>
             </section>
 
-            <section v-if="isVideo || isAudio" class="ins-card">
+            <section id="ins-volume" v-if="isVideo || isAudio" class="ins-card scroll-mt-2">
               <div class="ins-card-head">
                 <div class="ins-row gap-2"><span class="ins-card-title">Volume</span><span class="ins-eyebrow">%</span></div>
                 <div class="ins-row">
@@ -712,7 +732,7 @@ function applyCustomAnimation() {
               </div>
             </section>
 
-            <section class="ins-card">
+            <section id="ins-speed" class="ins-card scroll-mt-2">
               <div class="ins-card-head">
                 <div class="ins-row gap-2"><span class="ins-card-title">Speed</span><span class="ins-eyebrow">×</span></div>
                 <button type="button" class="ins-icon-btn" @click="resetSpeed" title="Reset speed" aria-label="Reset speed"><RotateCcw :size="11" /></button>
@@ -726,7 +746,7 @@ function applyCustomAnimation() {
               </div>
             </section>
 
-            <section v-if="!isAudio" class="ins-card">
+            <section id="ins-opacity" v-if="!isAudio" class="ins-card scroll-mt-2">
               <div class="ins-card-head">
                 <div class="ins-row gap-2"><span class="ins-card-title">Opacity</span><span class="ins-eyebrow">%</span></div>
                 <div class="ins-row">
