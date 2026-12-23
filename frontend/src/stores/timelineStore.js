@@ -150,6 +150,13 @@ export const useTimelineStore = defineStore('timeline', () => {
     clips.value.filter(c => selectedClipIds.value.includes(c.id))
   )
 
+  // Grade/transform surfaces only apply to visual clips; fall back to any
+  // selected visual clip when an audio clip happens to be first in the list.
+  const selectedVisualClip = computed(() => {
+    const visualTrackIds = new Set(tracks.value.filter(t => t.type !== 'audio').map(t => t.id))
+    return selectedClips.value.find(c => visualTrackIds.has(c.trackId)) || null
+  })
+
   // ---- track operations ----
   function addTrack(type = 'video', opts = {}) {
     const track = {
@@ -564,6 +571,7 @@ export const useTimelineStore = defineStore('timeline', () => {
     snapGuideTime,
     duration,
     selectedClips,
+    selectedVisualClip,
     addTrack,
     removeTrack,
     getTrackByType,

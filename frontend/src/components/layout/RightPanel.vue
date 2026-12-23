@@ -621,7 +621,9 @@ function applyCustomAnimation() {
         <div class="flex-1 overflow-y-auto ins-scroll">
           <!-- ============ EDIT ============ -->
           <template v-if="activeTab === 'edit'">
-            <section class="ins-card">
+            <!-- Audio has no spatial transform; skip the card instead of
+                 showing controls that cannot affect the clip. -->
+            <section v-if="!isAudio" class="ins-card">
               <div class="ins-card-head">
                 <div class="ins-row gap-2"><span class="ins-card-title">Transform</span><span class="ins-eyebrow">px</span></div>
                 <div class="ins-row">
@@ -724,7 +726,7 @@ function applyCustomAnimation() {
               </div>
             </section>
 
-            <section class="ins-card">
+            <section v-if="!isAudio" class="ins-card">
               <div class="ins-card-head">
                 <div class="ins-row gap-2"><span class="ins-card-title">Opacity</span><span class="ins-eyebrow">%</span></div>
                 <div class="ins-row">

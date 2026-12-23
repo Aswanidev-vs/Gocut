@@ -348,7 +348,7 @@ function stopDrag() {
         </div>
         <div class="flex-1" />
         <span class="ins-eyebrow hidden md:inline">
-          {{ uiStore.activeWorkspace === 'design' ? 'Node compositing' : uiStore.activeWorkspace === 'color' ? 'Primary grade and scopes' : 'Editing suite' }}
+          {{ uiStore.activeWorkspace === 'design' ? 'Node compositing' : uiStore.activeWorkspace === 'color' ? 'Primary grade and scopes' : uiStore.activeWorkspace === 'audio' ? 'Audio mixer' : 'Editing suite' }}
         </span>
       </div>
     </div>

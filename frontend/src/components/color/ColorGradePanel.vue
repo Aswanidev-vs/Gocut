@@ -7,7 +7,7 @@ import ColorInspector from '../inspector/ColorInspector.vue'
 
 const timeline = useTimelineStore()
 const ui = useUiStore()
-const clip = computed(() => timeline.selectedClips[0])
+const clip = computed(() => timeline.selectedVisualClip)
 const color = computed(() => clip.value?.color || {})
 
 const primaries = [
