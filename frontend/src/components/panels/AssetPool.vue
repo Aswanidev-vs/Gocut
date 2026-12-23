@@ -12,6 +12,7 @@ const uiStore = useUiStore()
 
 const isImporting = ref(false)
 const filter = ref('all')
+const search = ref('')
 
 const extensions = {
   video: { name: 'Video', extensions: ['mp4', 'mov', 'avi', 'mkv', 'webm', 'ts', 'm4v'] },
@@ -22,8 +23,10 @@ const extensions = {
 const assets = computed(() => projectStore.project?.assets || [])
 
 const filteredAssets = computed(() => {
-  if (filter.value === 'all') return assets.value
-  return assets.value.filter(a => a.type === filter.value)
+  const q = search.value.trim().toLowerCase()
+  let list = filter.value === 'all' ? assets.value : assets.value.filter(a => a.type === filter.value)
+  if (q) list = list.filter(a => (a.path || '').toLowerCase().includes(q))
+  return list
 })
 
 const filters = [
@@ -200,7 +203,12 @@ function fmtDur(seconds) {
       </div>
     </div>
 
-    <div class="flex items-center gap-1 px-3 pt-2 pb-2 flex-wrap shrink-0">
+    <div class="px-3 pt-2 pb-1 shrink-0">
+      <input v-model="search" type="search" placeholder="Search assets…" aria-label="Search assets"
+        class="ins-input font-sans !h-7" />
+    </div>
+
+    <div class="flex items-center gap-1 px-3 pt-1 pb-2 flex-wrap shrink-0">
       <button
         v-for="f in filters"
         :key="f.id"
@@ -214,7 +222,7 @@ function fmtDur(seconds) {
     </div>
 
     <div
-      v-if="filteredAssets.length === 0"
+      v-if="assets.length === 0"
       class="flex-1 flex flex-col items-center justify-center gap-3 px-6 py-6 text-center"
     >
       <div class="p-3 rounded-md border border-white/10 bg-surface-well flex items-center justify-center">
@@ -237,12 +245,14 @@ function fmtDur(seconds) {
     </div>
 
     <div v-else class="flex-1 overflow-y-auto px-3 pb-3">
+      <div v-if="filteredAssets.length === 0" class="text-[10px] text-ink-faint text-center py-6">No assets match your search.</div>
       <div class="grid grid-cols-2 gap-2">
         <div
           v-for="asset in filteredAssets"
           :key="asset.id"
           class="group rounded-md bg-surface-app border border-white/10 overflow-hidden hover:border-white/20 hover:bg-white/[0.03] transition-colors cursor-grab active:cursor-grabbing"
           :class="{ 'opacity-50 border-accent/50': draggingAssetId === asset.id }"
+          style="content-visibility: auto; contain-intrinsic-size: 0 140px"
           draggable="true"
           @dragstart="(e) => startDragAsset(e, asset)"
           @dragend="endDragAsset"
