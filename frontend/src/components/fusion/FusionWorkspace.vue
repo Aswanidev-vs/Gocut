@@ -121,16 +121,37 @@ function blankComposition() {
   playheadTime.value = Math.min(1, duration.value)
 }
 
+function onKeydown(e) {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) return
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (designStore.selectedNodeId) {
+      e.preventDefault()
+      designStore.removeSelectedNode()
+      uiStore.addToast('Removed node', 'info', 1000)
+    }
+    return
+  }
+  if (e.key === 'Escape') {
+    if (designStore.selectedNodeId || designStore.selectedConnectionId) {
+      e.preventDefault()
+      designStore.clearSelection()
+    }
+  }
+}
+
 onMounted(() => {
   if (!history.undoStack.length) history.pushSnapshot()
   window.addEventListener('design:togglePlay', togglePlay)
   window.addEventListener('design:stepPlayhead', step)
+  window.addEventListener('keydown', onKeydown)
 })
 onUnmounted(() => {
   stopPlayback()
   stopDrag()
   window.removeEventListener('design:togglePlay', togglePlay)
   window.removeEventListener('design:stepPlayhead', step)
+  window.removeEventListener('keydown', onKeydown)
 })
 </script>
 

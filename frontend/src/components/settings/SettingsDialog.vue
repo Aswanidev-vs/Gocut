@@ -1,6 +1,6 @@
 <template>
   <div v-if="uiStore.isSettingsDialogOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm" @click.self="close">
-    <div class="w-[600px] h-[400px] bg-panel border border-white/10 rounded-md shadow-2xl flex overflow-hidden">
+    <div ref="dialogRef" class="w-[600px] h-[400px] bg-panel border border-white/10 rounded-md shadow-2xl flex overflow-hidden">
       
       <!-- Sidebar -->
       <div class="w-48 border-r border-white/10 bg-bg/50 p-4">
@@ -55,10 +55,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { X } from 'lucide-vue-next'
 import { useUiStore } from '../../stores/uiStore'
 import { useSettingsStore } from '../../stores/settingsStore'
+import { useFocusTrap } from '../../composables/useFocusTrap'
 
 const uiStore = useUiStore()
 const settings = useSettingsStore()
@@ -79,11 +80,23 @@ function close() {
   recordingAction.value = null
 }
 
+const dialogRef = ref(null)
+const isOpenRef = computed(() => uiStore.isSettingsDialogOpen)
+useFocusTrap(dialogRef, isOpenRef, { onEscape: () => { if (recordingAction.value) return; close() } })
+
 function startRecording(action) {
   recordingAction.value = action
 }
 
 function handleKeyDown(e) {
+  if (!uiStore.isSettingsDialogOpen) return
+
+  // Escape closes the dialog unless a shortcut is being recorded.
+  if (!recordingAction.value && e.key === 'Escape') {
+    close()
+    return
+  }
+
   if (!recordingAction.value) return
 
   // Prevent default behavior while recording to avoid triggering actual shortcuts

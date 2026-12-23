@@ -9,7 +9,7 @@
 A native cross-platform app built with Go + Wails and a Vue 3 frontend.
 Powered by FFmpeg, with zero cloud, zero telemetry, and zero account required.
 
-[![Status](https://img.shields.io/badge/status-v0.6.1-00D4FF?style=flat-square)](#-roadmap)
+[![Status](https://img.shields.io/badge/status-v0.7.1-00D4FF?style=flat-square)](#-roadmap)
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?style=flat-square&logo=go)](https://go.dev)
 [![Wails](https://img.shields.io/badge/Wails-v2.12-FF7043?style=flat-square)](https://wails.io)
 [![Vue](https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs)](https://vuejs.org)
@@ -56,7 +56,7 @@ else's server.
 -  **Auto-save** — transparently saves draft history to SQLite every 60 s, writing directly to the `.gocut` file once it is defined on disk
 -  **Manage Recents** — clean recent projects list on the Home screen showing readable file paths, with options to remove individual items or clear all projects from history
 
-> Gocut is currently at **v0.6.1**. See the [Roadmap](#-roadmap) below.
+> Gocut is currently at **v0.7.1**. See the [Roadmap](#-roadmap) below.
 
 ---
 
@@ -141,7 +141,7 @@ open their own full-page workspace (node graph / scopes + grade controls).
 ### Prerequisites
 
 - **Go 1.25+**
-- **Node.js 18+** and **npm**
+- **Bun 1.1+** (https://bun.sh) — replaces Node.js/npm for the frontend
 - **Wails v2 CLI** — `go install github.com/wailsapp/wails/v2/cmd/wails@latest`
 - **FFmpeg** and **ffprobe** on your `PATH` (see below)
 
@@ -173,7 +173,7 @@ ffprobe -version
 git clone https://github.com/Aswanidev-vs/Gocut.git
 cd Gocut
 go install github.com/wailsapp/wails/v2/cmd/wails@latest
-cd frontend && npm install && cd ..
+cd frontend && bun install && cd ..
 wails dev
 ```
 
@@ -200,8 +200,8 @@ will work.
 
 ```bash
 cd Gocut/frontend
-npm install
-npm run dev      # Vite on http://localhost:5173
+bun install
+bun run dev      # Vite on http://localhost:5173
 ```
 
 > ⚠️ Frontend-only mode works for UI tweaks, but Wails bindings (`wailsjs/go/...`)
@@ -388,7 +388,7 @@ path that is not part of the current project's asset list.
 
 The full product spec lives in [`prd.md`](../prd.md) at the repo root.
 
-### ✅ v0.6.1 (current)
+### ✅ v0.7.1 (current)
 
 - [x] Project create / save / load (`.Gocut` JSON files)
 - [x] Media import (video / audio / image) with format validation
@@ -445,7 +445,7 @@ issues, documentation, design, and testing are all welcome.
 
 ### Ground rules
 
-- **Format:** `gofmt` for Go, ESLint for the frontend (`npm run lint`).
+- **Format:** `gofmt` for Go, ESLint for the frontend (`bun run lint`).
 - **Commits:** small, focused, with a clear subject line.
 - **Pull requests:** open a draft PR early if you want design feedback.
 - **Issues:** please use the issue templates and include OS, Gocut version

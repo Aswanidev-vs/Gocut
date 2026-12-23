@@ -1,8 +1,9 @@
 <script setup>
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useProjectStore } from '../../stores/projectStore'
 import { useTimelineStore } from '../../stores/timelineStore'
 import { useUiStore } from '../../stores/uiStore'
+import { useFocusTrap } from '../../composables/useFocusTrap'
 import { StartRender, GetRenderProgress, CancelRender, SaveFilePicker } from '../../lib/wails'
 import { onWailsEvent, offWailsEvent } from '../../lib/wailsEvents'
 import { X, FileDown, Loader2, CheckCircle2, AlertCircle, FolderOpen, XCircle, Minimize2 } from 'lucide-vue-next'
@@ -223,7 +224,17 @@ function startProgressPolling(jobId) {
 }
 
 onWailsEvent('render:progress', handleProgressEvent)
+
+const dialogRef = ref(null)
+const isOpenRef = computed(() => props.isOpen)
+useFocusTrap(dialogRef, isOpenRef, { onEscape: () => { if (!isRendering.value) emit('close') } })
+
+function onKeydown(e) {
+  if (e.key === 'Escape' && props.isOpen) emit('close')
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
   stopProgressPolling()
   offWailsEvent('render:progress', handleProgressEvent)
 })
@@ -252,14 +263,14 @@ watch(() => props.isOpen, (open) => {
 
 <template>
   <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm" @click.self="emit('close')">
-    <div class="w-[520px] bg-panel border border-white/10 rounded-md shadow-2xl">
+    <div ref="dialogRef" role="dialog" aria-modal="true" aria-label="Export" class="w-[520px] bg-panel border border-white/10 rounded-md shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
         <h3 class="text-[12px] font-semibold text-text-primary">Export</h3>
-        <button class="p-1 rounded-[6px] hover:bg-white/[0.06] text-text-secondary transition-colors" @click="emit('close')"><X :size="14" /></button>
+        <button class="p-1 rounded-[6px] hover:bg-white/[0.06] text-text-secondary transition-colors" aria-label="Close" @click="emit('close')"><X :size="14" /></button>
       </div>
 
       <!-- Progress overlay (when rendering) -->
-      <div v-if="status === 'queued' || status === 'rendering'" class="px-4 py-6 flex flex-col items-center gap-3">
+      <div v-if="status === 'queued' || status === 'rendering'" role="status" aria-live="polite" aria-atomic="true" class="px-4 py-6 flex flex-col items-center gap-3">
         <Loader2 :size="32" class="text-accent animate-spin" />
         <div class="text-[12px] text-text-primary">{{ status === 'queued' ? 'Queued…' : 'Rendering…' }}</div>
         <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -285,7 +296,7 @@ watch(() => props.isOpen, (open) => {
 
       <div v-else-if="status === 'error'" class="px-4 py-6 flex flex-col items-center gap-3 text-center">
         <AlertCircle :size="32" class="text-red-400" />
-        <div class="text-[12px] text-text-primary">Export failed</div>
+        <div class="text-[12px] text-text-primary" aria-live="assertive">Export failed</div>
         <div class="text-[10px] text-red-400 max-w-md break-all">{{ errorMessage }}</div>
         <button class="px-3 py-1.5 rounded-[6px] text-[11px] text-text-secondary hover:text-text-primary hover:bg-white/[0.06] border border-white/10 transition-colors" @click="status = 'idle'">
           Try Again

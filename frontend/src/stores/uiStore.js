@@ -64,6 +64,10 @@ export const useUiStore = defineStore('ui', () => {
     if (ws === 'color') activeInspectorTab.value = 'color'
     else if (ws === 'audio') activeInspectorTab.value = 'audio'
     else activeInspectorTab.value = 'edit'
+    // Audio opens its own rail tab; leaving it returns to Media so the
+    // asset pool is back where the next edit starts.
+    if (ws === 'audio') activePanelTab.value = 'audio'
+    else if (ws === 'edit' && activePanelTab.value === 'audio') activePanelTab.value = 'media'
   }
 
   function addRenderJob(job) {

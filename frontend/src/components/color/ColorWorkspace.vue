@@ -18,7 +18,7 @@ const leftWidth = ref(224)
 const rightWidth = ref(320)
 const stripHeight = ref(132)
 
-const clip = computed(() => timeline.selectedClips[0])
+const clip = computed(() => timeline.selectedVisualClip)
 const asset = computed(() => clip.value ? project.getAsset(clip.value.assetId) : null)
 const clipName = computed(() => asset.value?.path?.split(/[\\/]/).pop() || clip.value?.textProps?.text || 'No clip selected')
 

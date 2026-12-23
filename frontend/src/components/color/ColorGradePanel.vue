@@ -4,10 +4,11 @@ import { useTimelineStore } from '../../stores/timelineStore'
 import { useUiStore } from '../../stores/uiStore'
 import { RotateCcw, SlidersHorizontal } from 'lucide-vue-next'
 import ColorInspector from '../inspector/ColorInspector.vue'
+import ColorWheel from './ColorWheel.vue'
 
 const timeline = useTimelineStore()
 const ui = useUiStore()
-const clip = computed(() => timeline.selectedClips[0])
+const clip = computed(() => timeline.selectedVisualClip)
 const color = computed(() => clip.value?.color || {})
 
 const primaries = [
@@ -63,20 +64,10 @@ function setBulk(values) {
     <div v-else class="flex-1 overflow-y-auto ins-scroll">
       <section id="grade-wheels" class="ins-card">
         <div class="ins-card-head"><span class="ins-card-title">Color wheels</span><span class="ins-eyebrow">lift · gamma · gain</span></div>
-        <div class="flex flex-col gap-3">
-          <div v-for="wheel in ['lift', 'gamma', 'gain']" :key="wheel" class="min-w-0">
-            <div class="ins-eyebrow mb-1.5">{{ wheel }}</div>
-            <div class="ins-grid-3">
-              <div v-for="(ch, i) in ['R', 'G', 'B']" :key="ch" class="ins-field">
-                <div class="ins-field-head">
-                  <span class="ins-label" :class="i === 0 ? 'text-danger' : i === 1 ? 'text-success' : 'text-blue-400'">{{ ch }}</span>
-                  <span class="ins-num text-[10px]">{{ color[wheel + ch] ?? 0 }}</span>
-                </div>
-                <input type="range" min="-100" max="100" class="ins-range" :class="['is-r', 'is-g', 'is-b'][i]"
-                  :aria-label="`${wheel} ${ch}`" :value="color[wheel + ch] ?? 0" @input="set(wheel + ch, Number($event.target.value))" />
-              </div>
-            </div>
-          </div>
+        <div class="grid grid-cols-3 gap-3">
+          <ColorWheel v-for="wheel in ['lift', 'gamma', 'gain']" :key="wheel"
+            :label="wheel" :value="{ r: color[wheel + 'R'] ?? 0, g: color[wheel + 'G'] ?? 0, b: color[wheel + 'B'] ?? 0 }"
+            @update="(v) => { set(wheel + 'R', v.r); set(wheel + 'G', v.g); set(wheel + 'B', v.b) }" />
         </div>
       </section>
 

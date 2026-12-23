@@ -9,7 +9,11 @@ const timeline = useTimelineStore()
 const project = useProjectStore()
 const player = usePlayerStore()
 
-const clips = computed(() => [...timeline.clips].sort((a, b) => a.startTime - b.startTime).slice(0, 24))
+const visualTrackIds = computed(() => new Set(timeline.tracks.filter(t => t.type !== 'audio').map(t => t.id)))
+const clips = computed(() => [...timeline.clips]
+  .filter(c => visualTrackIds.value.has(c.trackId))
+  .sort((a, b) => a.startTime - b.startTime)
+  .slice(0, 24))
 const span = computed(() => Math.max(...clips.value.map(c => c.startTime + c.duration), 1))
 const total = computed(() => timeline.duration || span.value)
 function color(clip) {

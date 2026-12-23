@@ -146,6 +146,7 @@ function isDefault(p) {
                   @click="update(p.id, !values[p.id])" />
 
                 <input v-else type="text" class="ins-input font-sans" :value="values[p.id] ?? p.def ?? ''"
+                  :placeholder="p.type === 'font' ? 'Default font' : ''"
                   :aria-label="p.label" @input="update(p.id, $event.target.value)" />
               </div>
 

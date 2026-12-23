@@ -28,7 +28,7 @@ body {
 /* One focus treatment for every interactive element. Several components use
    outline-none on inputs; this keeps keyboard users oriented. */
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 1px solid rgb(var(--focus-ring));
+  outline: 2px solid rgb(var(--focus-ring));
   outline-offset: 1px;
 }
 
@@ -41,7 +41,7 @@ button:disabled {
 }
 
 input[type='range'] {
-  height: 14px;
+  height: 24px;
 }
 
 ::selection {
@@ -187,12 +187,13 @@ select option {
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
   .ins-input:hover { border-color: rgb(var(--line) / 0.24); }
+  .ins-input::placeholder { color: rgb(var(--text-muted)); }
   .ins-input:focus { border-color: rgb(var(--accent) / 0.7); background: rgb(var(--surface-app)); }
   .ins-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: rgb(var(--text-primary)); }
   .ins-hint { font-size: 10px; line-height: 1.5; color: rgb(var(--text-muted)); }
   .ins-row { display: flex; align-items: center; gap: 8px; }
   .ins-range {
-    -webkit-appearance: none; appearance: none; width: 100%; height: 18px;
+    -webkit-appearance: none; appearance: none; width: 100%; height: 24px;
     background: transparent; cursor: pointer;
   }
   .ins-range::-webkit-slider-runnable-track {

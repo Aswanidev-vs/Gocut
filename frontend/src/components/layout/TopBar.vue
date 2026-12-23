@@ -158,10 +158,10 @@ function openSettings() {
 
     <!-- Undo / Redo -->
     <div class="flex items-center gap-1">
-      <button class="ins-icon-btn" title="Undo (Ctrl+Z)" @click="history.undo()">
+      <button class="ins-icon-btn" :disabled="!history.canUndo" title="Undo (Ctrl+Z)" aria-label="Undo" @click="history.undo()">
         <Undo2 :size="14" />
       </button>
-      <button class="ins-icon-btn" title="Redo (Ctrl+Y)" @click="history.redo()">
+      <button class="ins-icon-btn" :disabled="!history.canRedo" title="Redo (Ctrl+Y)" aria-label="Redo" @click="history.redo()">
         <Redo2 :size="14" />
       </button>
     </div>

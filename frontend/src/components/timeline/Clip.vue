@@ -151,6 +151,43 @@ function onMouseDown(e, mode) {
   document.addEventListener('mouseup', onUp)
 }
 
+function onKeydown(e) {
+  // Guard: ignore when razor tool active or clip's track is locked
+  if (timelineStore.activeTool === 'razor') return
+  const track = timelineStore.tracks.find(t => t.id === props.clip.trackId)
+  if (track?.locked) return
+
+  const key = e.key
+  if (key === 'Enter' || key === ' ') {
+    e.preventDefault()
+    timelineStore.selectClip(props.clip.id)
+    return
+  }
+  if (key === 'Delete' || key === 'Backspace') {
+    e.preventDefault()
+    timelineStore.removeClip(props.clip.id)
+    return
+  }
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    e.preventDefault()
+    const fps = projectStore.project?.fps || 30
+    const step = e.shiftKey ? 0.5 : 1 / fps
+    const delta = key === 'ArrowLeft' ? -step : step
+    timelineStore.moveClip(props.clip.id, props.clip.startTime + delta)
+    return
+  }
+  if (key === 'Home') {
+    e.preventDefault()
+    timelineStore.setCurrentTime(props.clip.startTime)
+    return
+  }
+  if (key === 'End') {
+    e.preventDefault()
+    timelineStore.setCurrentTime(props.clip.startTime + props.clip.duration)
+    return
+  }
+}
+
 function onKeyframeMouseDown(e, kf) {
   e.stopPropagation()
   if (e.button !== 0) return
@@ -195,7 +232,7 @@ const volumeEnvPoints = computed(() => {
 
 <template>
   <div
-    class="group absolute top-1 bottom-1 rounded overflow-hidden select-none"
+    class="group absolute top-1 bottom-1 rounded overflow-hidden select-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-0 focus-visible:ring-0 focus-visible:z-20"
     :class="[timelineStore.activeTool === 'razor' ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing', selected ? 'z-10' : '']"
     :style="{
       left: leftPx + 'px',
@@ -203,6 +240,10 @@ const volumeEnvPoints = computed(() => {
       background: trackColor + '2A',
       border: '1px solid ' + (selected ? 'rgb(var(--accent))' : trackColor + '4D'),
     }"
+    tabindex="0"
+    role="button"
+    :aria-label="`${fileName} ${clip.startTime.toFixed(2)}s–${(clip.startTime + clip.duration).toFixed(2)}s`"
+    @keydown="onKeydown"
     @mousedown="(e) => onMouseDown(e, 'move')"
     @dblclick.stop="timelineStore.selectClip(clip.id)"
     @contextmenu.prevent="onContextMenu"

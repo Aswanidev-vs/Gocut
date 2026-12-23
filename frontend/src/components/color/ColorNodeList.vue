@@ -6,8 +6,9 @@ import { GitBranch, Check } from 'lucide-vue-next'
 
 const timeline = useTimelineStore()
 const project = useProjectStore()
-const clip = computed(() => timeline.selectedClips[0])
+const clip = computed(() => timeline.selectedVisualClip)
 const asset = computed(() => clip.value ? project.getAsset(clip.value.assetId) : null)
+const clipTrack = computed(() => clip.value ? timeline.tracks.find(t => t.id === clip.value.trackId) : null)
 
 const nodes = [
   { id: 'wheels', label: 'Color wheels', note: 'Lift / gamma / gain' },
@@ -39,7 +40,7 @@ function enabled(id) {
     <div class="p-3 border-b border-white/10">
       <div class="ins-eyebrow">Selected clip</div>
       <div class="text-[11px] text-ink truncate mt-1">{{ asset ? asset.path.split(/[\\/]/).pop() : 'None' }}</div>
-      <div class="ins-hint mt-1">{{ clip ? `${clip.duration.toFixed(2)}s on ${clip.trackId}` : 'Pick a clip below' }}</div>
+      <div class="ins-hint mt-1">{{ clip ? `${clip.duration.toFixed(2)}s on ${clipTrack?.type || 'timeline'} track` : 'Select a visual clip' }}</div>
     </div>
     <div class="flex-1 overflow-y-auto p-3">
       <div class="flex items-center gap-1.5 mb-2">

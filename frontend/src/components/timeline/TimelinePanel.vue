@@ -13,9 +13,11 @@ const projectStore = useProjectStore()
 const uiStore = useUiStore()
 
 // Pixels of scrollable timeline area. The container is the entire bottom panel
-// minus the toolbar (40px) minus the ruler (28px).
+// minus the toolbar and the ruler.
 const TRACK_HEIGHT = 56
-const TRACK_HEADER_WIDTH = 96
+// Rows exist only for track types that actually have tracks; one compact drop
+// zone below them creates the right track from the dropped media.
+const DROP_ZONE_HEIGHT = 32
 
 const visibleDuration = computed(() => Math.max(timelineStore.duration + 10, 30))
 const totalWidth = computed(() => visibleDuration.value * timelineStore.zoom)
@@ -33,6 +35,9 @@ const tracksByType = computed(() => {
   }
   return map
 })
+
+const visibleTypes = computed(() => trackOrder.filter(type => (tracksByType.value[type]?.length || 0) > 0))
+const hasEmptyTypes = computed(() => trackOrder.some(type => !(tracksByType.value[type]?.length || 0)))
 
 function rowTrackCount(type) {
   return Math.max(1, tracksByType.value[type]?.length || 0)
@@ -93,28 +98,35 @@ function onWheel(e) {
   }
 }
 
-// Drop onto empty track rows (auto-create track + add clip)
-const emptyRowDragOver = ref(null) // which track type is hovered
+// Drop onto the drop zone (auto-create the matching track + add clip)
+const dropZoneOver = ref(false)
 
-function onEmptyRowDragOver(e, type) {
+function onDropZoneDragOver(e) {
   if (e.dataTransfer.types.includes('application/x-gocut-asset')) {
     e.preventDefault()
     e.dataTransfer.dropEffect = 'copy'
-    emptyRowDragOver.value = type
+    dropZoneOver.value = true
   }
 }
 
-function onEmptyRowDragLeave(type) {
-  if (emptyRowDragOver.value === type) emptyRowDragOver.value = null
+function onDropZoneDragLeave() {
+  dropZoneOver.value = false
 }
 
-function onEmptyRowDrop(e, type) {
+function trackTypeForAsset(asset) {
+  if (asset?.type === 'audio') return 'audio'
+  if (asset?.type === 'image') return 'image'
+  return 'video'
+}
+
+function onDropZoneDrop(e) {
   e.preventDefault()
-  emptyRowDragOver.value = null
+  dropZoneOver.value = false
   const assetId = e.dataTransfer.getData('application/x-gocut-asset')
   if (!assetId) return
   const asset = projectStore.getAsset(assetId)
   if (!asset) return
+  const type = trackTypeForAsset(asset)
   // Compute drop time from clientX relative to the scrollable timeline container.
   // e.offsetX can be undefined in Wails WebView2 DragEvent, causing NaN → 0.
   const scrollContainer = document.querySelector('.timeline-content')
@@ -181,7 +193,7 @@ const typeIcons = {
         <button
           v-for="type in trackOrder"
           :key="type"
-          class="ins-chip flex items-center gap-0.5 !px-1 !py-0.5"
+          class="ins-chip flex items-center gap-0.5 !h-6 !px-1.5 !py-0"
           :title="`Add ${type} track`" :aria-label="`Add ${type} track`"
           @click="addTrackOfType(type)"
         >
@@ -273,97 +285,102 @@ const typeIcons = {
       <div class="min-w-0 truncate text-[10px] text-ink-faint font-jetbrains-mono tabular-nums">
         {{ timelineStore.clips.length }} clips · {{ timelineStore.tracks.length }} tracks
       </div>
+      <div class="hidden lg:block min-w-0 truncate text-[9px] text-ink-faint font-jetbrains-mono">
+        Arrows nudge · Del remove · Home/End seek
+      </div>
     </div>
 
-    <!-- Timeline body: header column + scrollable content.
-         The header column and the body column must render with the
-         EXACT same row heights for every track type — otherwise the
-         icons on the left drift up/down relative to the timeline rows
-         on the right when the panel is narrow.
-         We achieve this by:
-           * using a CSS grid where every cell is `h-14` (== TRACK_HEIGHT),
-           * forcing `flex-shrink-0` so cells never collapse below 56px,
-           * keeping the body row as a flex column of `h-14` slots that
-             stack vertically when multiple tracks of the same type exist. -->
-    <div class="flex-1 flex overflow-hidden">
-      <!-- Track headers column -->
-      <div class="w-36 bg-bg/40 border-r border-white/10 flex-shrink-0 flex flex-col">
-        <div class="h-7 border-b border-white/10 flex-shrink-0 flex items-center px-2">
-          <span class="ins-eyebrow leading-none">Tracks</span>
-        </div>
-        <div
-          v-for="type in trackOrder"
-          :key="type"
-          class="relative flex items-center gap-1 px-1.5 border-b border-white/10 text-[10px] text-ink-dim whitespace-nowrap overflow-hidden flex-shrink-0"
-          :style="{ height: rowHeight(type) + 'px' }"
-        >
-          <span class="absolute inset-y-0 left-0 w-[2px]" :style="{ background: TYPE_HUES[type] }" />
-          <component :is="typeIcons[type]" :size="12" :style="{ color: TYPE_HUES[type] }" class="flex-shrink-0" />
-          <span class="capitalize truncate">{{ type }}</span>
-          <span class="ins-kbd flex-shrink-0">{{ tracksByType[type]?.length || 0 }}</span>
-          <div v-if="tracksByType[type]?.length" class="ml-auto flex items-center flex-shrink-0">
-            <button type="button" class="ins-icon-btn" :class="isTypeMuted(type) ? 'text-danger' : ''"
-              :title="isTypeMuted(type) ? `Unmute ${type}` : `Mute ${type}`" :aria-label="`Mute ${type} tracks`"
-              @click="toggleTypeMute(type)">
-              <VolumeX v-if="isTypeMuted(type)" :size="12" />
-              <Volume2 v-else :size="12" />
-            </button>
-            <button type="button" class="ins-icon-btn" :class="isTypeLocked(type) ? 'is-active' : ''"
-              :title="isTypeLocked(type) ? `Unlock ${type}` : `Lock ${type}`" :aria-label="`Lock ${type} tracks`"
-              @click="toggleTypeLock(type)">
-              <Lock v-if="isTypeLocked(type)" :size="12" />
-              <Unlock v-else :size="12" />
-            </button>
+    <!-- Timeline body: header column + scrollable content in one vertical
+         scroller so extra tracks scroll together with their headers. Row
+         heights match exactly between the two columns. -->
+    <div class="flex-1 overflow-y-auto min-h-0">
+      <div class="flex min-h-full">
+        <!-- Track headers column -->
+        <div class="w-36 bg-bg/40 border-r border-white/10 flex-shrink-0 flex flex-col">
+          <div class="h-7 border-b border-white/10 flex-shrink-0 flex items-center px-2">
+            <span class="ins-eyebrow leading-none">Tracks</span>
+          </div>
+          <div
+            v-for="type in visibleTypes"
+            :key="type"
+            class="relative flex items-center gap-1 px-1.5 border-b border-white/10 text-[10px] text-ink-dim whitespace-nowrap overflow-hidden flex-shrink-0"
+            :style="{ height: rowHeight(type) + 'px' }"
+          >
+            <span class="absolute inset-y-0 left-0 w-[2px]" :style="{ background: TYPE_HUES[type] }" />
+            <component :is="typeIcons[type]" :size="12" :style="{ color: TYPE_HUES[type] }" class="flex-shrink-0" />
+            <span class="capitalize truncate">{{ type }}</span>
+            <span class="ins-kbd flex-shrink-0">{{ tracksByType[type]?.length || 0 }}</span>
+            <div class="ml-auto flex items-center flex-shrink-0">
+              <button type="button" class="ins-icon-btn" :class="isTypeMuted(type) ? 'text-danger' : ''"
+                :title="isTypeMuted(type) ? `Unmute ${type}` : `Mute ${type}`" :aria-label="`Mute ${type} tracks`"
+                @click="toggleTypeMute(type)">
+                <VolumeX v-if="isTypeMuted(type)" :size="12" />
+                <Volume2 v-else :size="12" />
+              </button>
+              <button type="button" class="ins-icon-btn" :class="isTypeLocked(type) ? 'is-active' : ''"
+                :title="isTypeLocked(type) ? `Unlock ${type}` : `Lock ${type}`" :aria-label="`Lock ${type} tracks`"
+                @click="toggleTypeLock(type)">
+                <Lock v-if="isTypeLocked(type)" :size="12" />
+                <Unlock v-else :size="12" />
+              </button>
+            </div>
+          </div>
+          <div
+            v-if="hasEmptyTypes"
+            class="flex items-center px-2 border-b border-white/10 flex-shrink-0"
+            :style="{ height: DROP_ZONE_HEIGHT + 'px' }"
+          >
+            <span class="ins-eyebrow leading-none">+ Track</span>
           </div>
         </div>
-      </div>
 
-      <!-- Scrollable content: ruler + tracks -->
-      <div
-        ref="timelineBody"
-        class="timeline-content flex-1 overflow-x-auto overflow-y-hidden"
-        @wheel="onWheel"
-      >
+        <!-- Scrollable content: ruler + tracks -->
         <div
-          class="relative"
-          :style="{ width: totalWidth + 'px', minWidth: '100%' }"
+          ref="timelineBody"
+          class="timeline-content flex-1 overflow-x-auto"
+          @wheel="onWheel"
         >
-          <TimelineRuler :duration="visibleDuration" />
+          <div
+            class="relative"
+            :style="{ width: totalWidth + 'px', minWidth: '100%' }"
+          >
+            <TimelineRuler :duration="visibleDuration" />
 
-          <div class="relative">
-            <div
-              v-for="type in trackOrder"
-              :key="type"
-              class="border-b border-white/10 flex-shrink-0"
-              :style="{ height: rowHeight(type) + 'px' }"
-            >
-              <Track
-                v-if="tracksByType[type]?.length"
-                v-for="track in tracksByType[type]"
-                :key="track.id"
-                :track="track"
-                :track-meta="timelineStore.TRACK_TYPES[type]"
-                :duration="visibleDuration"
-                class="h-14"
-              />
+            <div class="relative">
               <div
-                v-if="!tracksByType[type]?.length"
-                class="h-full flex items-center justify-center text-[10px] text-ink-faint text-center px-3 transition-colors"
-                :class="emptyRowDragOver === type ? 'bg-accent/10 text-accent' : ''"
-                @dragover="(e) => onEmptyRowDragOver(e, type)"
-                @dragleave="onEmptyRowDragLeave(type)"
-                @drop="(e) => onEmptyRowDrop(e, type)"
+                v-for="type in visibleTypes"
+                :key="type"
+                class="border-b border-white/10 flex-shrink-0"
+                :style="{ height: rowHeight(type) + 'px' }"
               >
-                {{ emptyRowDragOver === type ? `Drop here to add to ${type} track` : `${type} track — drag a clip here or use + above` }}
+                <Track
+                  v-for="track in tracksByType[type]"
+                  :key="track.id"
+                  :track="track"
+                  :track-meta="timelineStore.TRACK_TYPES[type]"
+                  :duration="visibleDuration"
+                  class="h-14"
+                />
               </div>
+              <div
+                v-if="hasEmptyTypes"
+                class="flex items-center justify-center border-b border-white/10 text-[10px] text-ink-faint text-center px-3 transition-colors"
+                :class="dropZoneOver ? 'bg-accent/10 text-accent' : ''"
+                :style="{ height: DROP_ZONE_HEIGHT + 'px' }"
+                @dragover="onDropZoneDragOver"
+                @dragleave="onDropZoneDragLeave"
+                @drop="onDropZoneDrop"
+              >
+                {{ dropZoneOver ? 'Drop to add it to a matching track' : 'Drag media here or use + above to add a track' }}
+              </div>
+              <Playhead :duration="visibleDuration" />
+              <!-- Snap indicator shown while dragging a clip that snapped -->
+              <div
+                v-if="timelineStore.snapGuideTime !== null"
+                class="absolute top-0 bottom-0 z-30 pointer-events-none w-px bg-signal"
+                :style="{ left: timelineStore.snapGuideTime * timelineStore.zoom + 'px' }"
+              />
             </div>
-            <Playhead :duration="visibleDuration" />
-            <!-- Snap indicator shown while dragging a clip that snapped -->
-            <div
-              v-if="timelineStore.snapGuideTime !== null"
-              class="absolute top-0 bottom-0 z-30 pointer-events-none w-px bg-signal"
-              :style="{ left: timelineStore.snapGuideTime * timelineStore.zoom + 'px' }"
-            />
           </div>
         </div>
       </div>
