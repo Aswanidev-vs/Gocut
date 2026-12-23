@@ -1192,7 +1192,7 @@ watch(cropActive, (on) => {
           v-if="cropHint"
           class="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-full bg-black/70 text-white text-[11px] flex items-center gap-2"
         >
-          <span>{{ cropHint }}</span>
+          <span aria-live="polite">{{ cropHint }}</span>
           <button
             v-if="cropActive"
             class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px]"
@@ -1203,6 +1203,7 @@ watch(cropActive, (on) => {
 
         <div
           v-show="!useVideoElement && !previewSrc && !imageSrc"
+          role="status" aria-live="polite" aria-atomic="true"
           class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[11px] text-ink-faint"
         >
           <ImageOff :size="32" class="opacity-40" />
