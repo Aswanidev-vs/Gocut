@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useProjectStore } from '../../stores/projectStore'
 import { useUiStore } from '../../stores/uiStore'
 import { X, FolderOpen, Sparkles } from 'lucide-vue-next'
@@ -29,6 +29,12 @@ function close() {
   uiStore.isNewProjectDialogOpen = false
 }
 
+function onKeydown(e) {
+  if (e.key === 'Escape' && uiStore.isNewProjectDialogOpen) close()
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+
 async function create() {
   try {
     const res = currentRes.value
@@ -57,21 +63,22 @@ function openExisting() {
     class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm"
     @click.self="close"
   >
-    <div class="w-[480px] bg-panel border border-white/10 rounded-md shadow-2xl">
+    <div role="dialog" aria-modal="true" aria-label="New Project" class="w-[480px] bg-panel border border-white/10 rounded-md shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
-        <h3 class="text-sm font-semibold text-text-primary">New Project</h3>
-        <button class="p-1 rounded hover:bg-white/10 text-text-secondary" @click="close">
+        <h3 class="text-[12px] font-semibold text-text-primary">New Project</h3>
+        <button type="button" class="p-1 rounded-[6px] hover:bg-white/[0.06] text-text-secondary transition-colors" aria-label="Close" @click="close">
           <X :size="14" />
         </button>
       </div>
 
       <div class="px-4 py-4 flex flex-col gap-3">
         <div>
-          <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Project Name</label>
+          <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider" for="new-project-name">Project Name</label>
           <input
+            id="new-project-name"
             v-model="projectName"
             placeholder="My Awesome Edit"
-            class="w-full bg-bg border border-white/10 rounded px-2.5 py-2 text-sm text-text-primary outline-none focus:border-accent"
+            class="ins-input font-sans !h-7"
             @keyup.enter="create"
             autofocus
           />
@@ -79,15 +86,15 @@ function openExisting() {
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Aspect Ratio</label>
+            <div class="text-[11px] text-text-secondary mb-1 uppercase tracking-wider">Aspect Ratio</div>
             <div class="grid grid-cols-4 gap-1">
               <button
                 v-for="a in aspectOptions"
                 :key="a"
-                class="px-2 py-1.5 rounded text-xs border transition-colors"
-                :class="aspectRatio === a
-                  ? 'border-accent bg-accent/10 text-accent'
-                  : 'border-white/10 text-text-secondary hover:text-text-primary hover:border-text-secondary'"
+                type="button"
+                class="ins-chip text-center"
+                :class="aspectRatio === a ? 'is-active' : ''"
+                :aria-pressed="aspectRatio === a"
                 @click="aspectRatio = a"
               >
                 {{ a }}
@@ -96,15 +103,15 @@ function openExisting() {
           </div>
 
           <div>
-            <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">FPS</label>
+            <div class="text-[11px] text-text-secondary mb-1 uppercase tracking-wider">FPS</div>
             <div class="grid grid-cols-4 gap-1">
               <button
                 v-for="f in fpsOptions"
                 :key="f"
-                class="px-2 py-1.5 rounded text-xs border transition-colors"
-                :class="fps === f
-                  ? 'border-accent bg-accent/10 text-accent'
-                  : 'border-white/10 text-text-secondary hover:text-text-primary hover:border-text-secondary'"
+                type="button"
+                class="ins-chip text-center"
+                :class="fps === f ? 'is-active' : ''"
+                :aria-pressed="fps === f"
                 @click="fps = f"
               >
                 {{ f }}
@@ -114,43 +121,40 @@ function openExisting() {
         </div>
 
         <div>
-          <label class="text-[11px] text-text-secondary block mb-1 uppercase tracking-wider">Resolution</label>
+          <div class="text-[11px] text-text-secondary mb-1 uppercase tracking-wider">Resolution</div>
           <div class="grid grid-cols-2 gap-1.5">
             <button
               v-for="(r, key) in resolutionPresets"
               :key="key"
-              class="px-2.5 py-1.5 rounded text-xs border text-left transition-colors"
+              type="button"
+              class="px-2.5 py-1.5 rounded-[6px] border text-left transition-colors"
               :class="resolution === key
-                ? 'border-accent bg-accent/10 text-accent'
-                : 'border-white/10 text-text-secondary hover:text-text-primary hover:border-text-secondary'"
+                ? 'border-accent/40 bg-accent/10 text-accent'
+                : 'border-white/10 text-text-secondary hover:text-text-primary hover:border-white/25'"
+              :aria-pressed="resolution === key"
               @click="resolution = key"
             >
-              <div class="font-medium">{{ key }}</div>
-              <div class="text-[10px] opacity-70">{{ r.width }} × {{ r.height }}</div>
+              <div class="text-[11px] font-medium">{{ key }}</div>
+              <div class="text-[9px] opacity-70">{{ r.width }} × {{ r.height }}</div>
             </button>
           </div>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-2 px-4 py-3 border-t border-white/10 bg-bg/30">
-        <button
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-          @click="openExisting"
-        >
-          <FolderOpen :size="14" /> Open Existing
+        <button type="button" class="ins-chip flex items-center gap-1.5" @click="openExisting">
+          <FolderOpen :size="13" /> Open Existing
         </button>
         <div class="flex gap-2">
-          <button
-            class="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-white/10 transition-colors"
-            @click="close"
-          >
+          <button type="button" class="ins-chip" @click="close">
             Cancel
           </button>
           <button
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent text-bg text-xs font-medium hover:bg-accent-hover transition-colors"
+            type="button"
+            class="flex items-center gap-1.5 h-6 px-3 rounded-[6px] bg-accent text-surface-app text-[11px] font-medium hover:bg-accent-hover transition-colors"
             @click="create"
           >
-            <Sparkles :size="14" /> Create
+            <Sparkles :size="13" /> Create
           </button>
         </div>
       </div>

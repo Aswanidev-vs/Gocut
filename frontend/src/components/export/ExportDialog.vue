@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useProjectStore } from '../../stores/projectStore'
 import { useTimelineStore } from '../../stores/timelineStore'
 import { useUiStore } from '../../stores/uiStore'
@@ -223,7 +223,12 @@ function startProgressPolling(jobId) {
 }
 
 onWailsEvent('render:progress', handleProgressEvent)
+function onKeydown(e) {
+  if (e.key === 'Escape' && props.isOpen) emit('close')
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
   stopProgressPolling()
   offWailsEvent('render:progress', handleProgressEvent)
 })
@@ -252,10 +257,10 @@ watch(() => props.isOpen, (open) => {
 
 <template>
   <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 backdrop-blur-sm" @click.self="emit('close')">
-    <div class="w-[520px] bg-panel border border-white/10 rounded-md shadow-2xl">
+    <div role="dialog" aria-modal="true" aria-label="Export" class="w-[520px] bg-panel border border-white/10 rounded-md shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
         <h3 class="text-[12px] font-semibold text-text-primary">Export</h3>
-        <button class="p-1 rounded-[6px] hover:bg-white/[0.06] text-text-secondary transition-colors" @click="emit('close')"><X :size="14" /></button>
+        <button class="p-1 rounded-[6px] hover:bg-white/[0.06] text-text-secondary transition-colors" aria-label="Close" @click="emit('close')"><X :size="14" /></button>
       </div>
 
       <!-- Progress overlay (when rendering) -->
