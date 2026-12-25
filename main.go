@@ -111,6 +111,12 @@ func main() {
 		URL:              "/",
 		EnableFileDrop:   true,
 		UseApplicationMenu: true,
+		Windows: application.WindowsWindow{
+			// Wails v3's owner-drawn dark menu bar clips/overlaps the WebView
+			// on Windows at non-100% DPI. The app ships its own TopBar and
+			// keyboard shortcuts, so keep the native menu off on Windows.
+			DisableMenu: true,
+		},
 	})
 	mainWindow.OnWindowEvent(application.WindowFilesDropped, func(event *application.WindowEvent) {
 		files := event.Context().DroppedFiles()
