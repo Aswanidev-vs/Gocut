@@ -19,6 +19,9 @@ var assets embed.FS
 //go:embed build/appicon.png
 var appIcon []byte
 
+//go:embed VERSION
+var embeddedVersion string
+
 func main() {
 	a := app.NewApp()
 
@@ -26,11 +29,13 @@ func main() {
 	gh, _ := github.New(github.Config{
 		Repository: "Aswanidev-vs/Gocut",
 	})
-	// Version is set at build time via -ldflags; fall back to "dev".
-	currentVersion := app.Version
-	if currentVersion == "" || currentVersion == "dev" {
-		currentVersion = "0.0.0"
+	// Version comes from ldflags when set, otherwise the embedded VERSION file
+	// (the release workflow writes the tag version there before building).
+	currentVersion := strings.TrimSpace(embeddedVersion)
+	if app.Version != "" && app.Version != "dev" {
+		currentVersion = app.Version
 	}
+	app.Version = currentVersion
 
 	appInstance := application.New(application.Options{
 		Name: "Gocut",

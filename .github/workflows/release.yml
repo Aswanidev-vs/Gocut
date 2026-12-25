@@ -31,17 +31,17 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25.0"
+          go-version: "1.26.x"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.5.0"
 
-      - name: Install Wails CLI
+      - name: Install Wails v3 CLI
         shell: pwsh
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@latest
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
           $gopath = go env GOPATH
           echo "$gopath\bin" >> $env:GITHUB_PATH
 
@@ -52,12 +52,13 @@ jobs:
       - name: Build application (Windows)
         shell: pwsh
         run: |
-          wails build -clean -platform windows/amd64 -ldflags "-X 'Gocut/internal/app.Version=${{ env.APP_VERSION }}'"
+          Set-Content -Path VERSION -Value $env:APP_VERSION -NoNewline
+          wails3 build
 
       - name: Find build artifact
         shell: pwsh
         run: |
-          $file = Get-ChildItem -Path build/bin -Filter "*.exe" -Recurse | Select-Object -First 1
+          $file = Get-Item "build/bin/Gocut.exe"
           if (-not $file) {
             Write-Error "No Windows binary found"
             exit 1
@@ -65,6 +66,14 @@ jobs:
           echo "RELEASE_FILE=$($file.FullName)" >> $env:GITHUB_ENV
           echo "RELEASE_NAME=$($file.Name)" >> $env:GITHUB_ENV
           echo "Found artifact: $($file.FullName)"
+
+          # Portable archive consumed by the built-in Wails updater
+          # (must contain a single top-level Gocut.exe and include the
+          # platform + arch in its filename for the default asset matcher).
+          $portable = "build/bin/Gocut-$($env:APP_VERSION)-windows-amd64.zip"
+          Compress-Archive -Path $file.FullName -DestinationPath $portable -Force
+          echo "PORTABLE_FILE=$portable" >> $env:GITHUB_ENV
+          echo "Portable archive: $portable"
 
       - name: Install Inno Setup
         shell: pwsh
@@ -144,5 +153,7 @@ jobs:
         with:
           name: Gocut v${{ env.APP_VERSION }}
           tag_name: ${{ github.ref_name }}
-          files: ${{ env.INSTALLER_FILE }}
+          files: |
+            ${{ env.INSTALLER_FILE }}
+            ${{ env.PORTABLE_FILE }}
           generate_release_notes: true

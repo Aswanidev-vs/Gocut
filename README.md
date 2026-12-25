@@ -9,7 +9,7 @@
 A native cross-platform app built with Go + Wails v3 and a Vue 3 frontend.
 Powered by FFmpeg, with zero cloud, zero telemetry, and zero account required.
 
-[![Status](https://img.shields.io/badge/status-v0.7.1-00D4FF?style=flat-square)](#-roadmap)
+[![Status](https://img.shields.io/badge/status-v0.8.0-00D4FF?style=flat-square)](#-roadmap)
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go)](https://go.dev)
 [![Wails](https://img.shields.io/badge/Wails-v3.2-FF7043?style=flat-square)](https://wails.io)
 [![Vue](https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs)](https://vuejs.org)
@@ -58,7 +58,7 @@ else's server.
 -  **Native desktop shell (Wails v3)** — system tray, native menus (macOS/Linux), OS file drag-and-drop import, native notifications, `.gocut` file associations, single-instance handling, global show/hide shortcut, and an in-app updater backed by GitHub Releases
 -  **2D color wheels** — lift/gamma/gain wheels with pointer + keyboard control; keyboard-accessible timeline clips (nudge, delete, seek)
 
-> Gocut is currently at **v0.7.1**, built on Wails v3. See the [Roadmap](#-roadmap) below.
+> Gocut is currently at **v0.8.0**, built on Wails v3. See the [Roadmap](#-roadmap) below.
 
 ---
 
@@ -386,7 +386,7 @@ path that is not part of the current project's asset list.
 
 The full product spec lives in [`prd.md`](../prd.md) at the repo root.
 
-### ✅ v0.7.1 (current)
+### ✅ v0.8.0 (current)
 
 - [x] Project create / save / load (`.Gocut` JSON files)
 - [x] Media import (video / audio / image) with format validation
