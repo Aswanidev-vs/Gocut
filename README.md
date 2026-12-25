@@ -6,12 +6,12 @@
 
 **Open-source, offline desktop video editor — a privacy-respecting CapCut alternative.**
 
-A native cross-platform app built with Go + Wails and a Vue 3 frontend.
+A native cross-platform app built with Go + Wails v3 and a Vue 3 frontend.
 Powered by FFmpeg, with zero cloud, zero telemetry, and zero account required.
 
-[![Status](https://img.shields.io/badge/status-v0.7.1-00D4FF?style=flat-square)](#-roadmap)
-[![Go](https://img.shields.io/badge/Go-1.25-00ADD8?style=flat-square&logo=go)](https://go.dev)
-[![Wails](https://img.shields.io/badge/Wails-v2.12-FF7043?style=flat-square)](https://wails.io)
+[![Status](https://img.shields.io/badge/status-v0.8.0-00D4FF?style=flat-square)](#-roadmap)
+[![Go](https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go)](https://go.dev)
+[![Wails](https://img.shields.io/badge/Wails-v3.2-FF7043?style=flat-square)](https://wails.io)
 [![Vue](https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs)](https://vuejs.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Win%20%7C%20macOS%20%7C%20Linux-lightgrey?style=flat-square)](#-platforms)
@@ -55,8 +55,10 @@ else's server.
 -  **Auto-assign FilePath** — auto-configures project file location to the first imported media asset's directory for seamless background autosaves
 -  **Auto-save** — transparently saves draft history to SQLite every 60 s, writing directly to the `.gocut` file once it is defined on disk
 -  **Manage Recents** — clean recent projects list on the Home screen showing readable file paths, with options to remove individual items or clear all projects from history
+-  **Native desktop shell (Wails v3)** — system tray, native menus (macOS/Linux), OS file drag-and-drop import, native notifications, `.gocut` file associations, single-instance handling, global show/hide shortcut, and an in-app updater backed by GitHub Releases
+-  **2D color wheels** — lift/gamma/gain wheels with pointer + keyboard control; keyboard-accessible timeline clips (nudge, delete, seek)
 
-> Gocut is currently at **v0.7.1**. See the [Roadmap](#-roadmap) below.
+> Gocut is currently at **v0.8.0**, built on Wails v3. See the [Roadmap](#-roadmap) below.
 
 ---
 
@@ -129,7 +131,7 @@ open their own full-page workspace (node graph / scopes + grade controls).
 | ------------- | --------------------------------- |
 | Windows 10+   | ✅ Primary dev target              |
 | macOS 12+     | ✅ Wails-supported                 |
-| Linux (Ubuntu 20.04+) | ✅ WebKit2GTK / Chromium via Wails |
+| Linux (Ubuntu 20.04+) | ✅ GTK4 / WebKitGTK 6.0 via Wails v3 |
 
 > **FFmpeg is required at runtime** for all media processing. Gocut auto-detects
 > `ffmpeg` and `ffprobe` on `PATH`. See [FFmpeg installation](#-ffmpeg-installation).
@@ -140,9 +142,10 @@ open their own full-page workspace (node graph / scopes + grade controls).
 
 ### Prerequisites
 
-- **Go 1.25+**
+- **Go 1.26+**
 - **Bun 1.1+** (https://bun.sh) — replaces Node.js/npm for the frontend
-- **Wails v2 CLI** — `go install github.com/wailsapp/wails/v2/cmd/wails@latest`
+- **Wails v3 CLI** — `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0`
+- **Task** (https://taskfile.dev) — used by the Wails v3 Taskfile build
 - **FFmpeg** and **ffprobe** on your `PATH` (see below)
 
 ### FFmpeg installation
@@ -172,50 +175,47 @@ ffprobe -version
 ```bash
 git clone https://github.com/Aswanidev-vs/Gocut.git
 cd Gocut
-go install github.com/wailsapp/wails/v2/cmd/wails@latest
+go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
 cd frontend && bun install && cd ..
-wails dev
+wails3 dev
 ```
 
-That's it — `wails dev` will install JS deps, build the Go bindings, and launch
-the desktop app with hot-reload for the Vue frontend.
+That's it — `wails3 dev` builds the frontend + Go bindings and launches the
+desktop app with hot-reload for the Vue frontend (via `Taskfile.yml` and
+`build/config.yml`).
 
 ---
 
 ## 🛠️ Live Development
 
-To run in **live development mode**, run `wails dev` in the `Gocut/` directory
-(this is the directory containing `wails.json`).
+To run in **live development mode**, run `wails3 dev` in the `Gocut/` directory
+(this is the directory containing `Taskfile.yml` and `build/config.yml`).
 
-This runs a Vite development server that provides very fast hot-reload of
-frontend changes. If you want to develop in a browser and have access to your
-Go methods, there is also a dev server that runs on
-**http://localhost:34115** — connect to it in your browser, and you can call
-your Go code from devtools.
-
-The dev server expects a Go method like `App.Greet` to be bound before it
-will work.
+This runs a Vite development server on `127.0.0.1:9245` that Wails proxies to
+the app for fast hot-reload. For browser-based testing, the server build
+(`wails3 task run:server`) exposes the full app on **http://127.0.0.1:8080**.
 
 ### Frontend-only dev
 
 ```bash
 cd Gocut/frontend
 bun install
-bun run dev      # Vite on http://localhost:5173
+bun run dev      # Vite on http://127.0.0.1:9245 (proxied by wails3 dev)
 ```
 
-> ⚠️ Frontend-only mode works for UI tweaks, but Wails bindings (`wailsjs/go/...`)
-> will return errors until you run the app through `wails dev` or `wails build`.
+> ⚠️ Frontend-only mode works for UI tweaks, but Wails bindings
+> (`frontend/bindings/...`, regenerated by `wails3 generate bindings`) return
+> errors until you run the app through `wails3 dev` or `wails3 build`.
 
 ---
 
 ## 📦 Building
 
-To build a redistributable, production-mode package, use `wails build`:
+To build a redistributable, production-mode package, use `wails3 build`:
 
 ```bash
 cd Gocut
-wails build
+wails3 build
 ```
 
 To publish a tagged release automatically, push a version tag:
@@ -237,17 +237,14 @@ The compiled binary is written to `build/bin/`:
 
 ### Cross-platform builds
 
-`wails build` targets the host OS by default. To cross-compile, use the
-standard Wails cross-build instructions for your target platform.
+`wails3 build` targets the host OS by default. Cross-platform builds use the
+Taskfile (`wails3 task build GOOS=...`); see the Wails v3 build docs.
 
 ### Linux note
 
-Wails on Linux uses WebKit2GTK. Make sure the following packages are installed
-on Ubuntu / Debian:
-
-```bash
-sudo apt install -y libgtk-3-dev libwebkit2gtk-4.0-dev pkg-config build-essential
-```
+Wails v3 on Linux uses GTK4 and WebKitGTK 6.0 by default. Make sure the
+required packages are installed on Ubuntu / Debian (see the Wails v3 Linux
+prerequisites); the legacy GTK3 stack remains available with `-tags gtk3`.
 
 ## 🏗️ Architecture
 
@@ -278,9 +275,10 @@ sudo apt install -y libgtk-3-dev libwebkit2gtk-4.0-dev pkg-config build-essentia
 
 ### Communication patterns
 
-- **Frontend → Backend:** Wails Go bindings (synchronous RPC). The full
-  surface lives on `app.App` — see [`frontend/src/lib/wails.js`](frontend/src/lib/wails.js).
-- **Backend → Frontend:** `runtime.EventsEmit` pushes async events:
+- **Frontend → Backend:** Wails v3 bindings (generated under `frontend/bindings/`).
+  The full surface lives on `app.App` — see [`frontend/src/lib/wails.js`](frontend/src/lib/wails.js).
+- **Backend → Frontend:** `app.Event.Emit` pushes async events (wrapped by
+  `frontend/src/lib/wailsEvents.js`):
   - `render:progress` — percent, current/total time, FPS, status
   - `project:autosaved` — timestamp of the last auto-save tick
   - `asset:thumbnailReady` / `asset:waveformReady` — async asset enrichment
@@ -300,7 +298,7 @@ belongs. No Electron, no Chromium-on-CI, ~10× smaller binaries.
 
 | Concern                | Library / Approach                            |
 | ---------------------- | --------------------------------------------- |
-| Desktop shell          | [`wailsapp/wails/v2`](https://wails.io) v2.12  |
+| Desktop shell          | [`wailsapp/wails/v3`](https://wails.io) v3.2.0 |
 | Media processing       | FFmpeg via `os/exec`, with a typed arg builder |
 | Project storage        | [`ncruces/go-sqlite3`](https://github.com/ncruces/go-sqlite3) (WASM-backed, no CGo required) |
 | Thumbnail cache        | Custom disk-based LRU (~500 MB cap)            |
@@ -313,7 +311,7 @@ belongs. No Electron, no Chromium-on-CI, ~10× smaller binaries.
 
 | Concern                | Library                                       |
 | ---------------------- | --------------------------------------------- |
-| Build tool             | [Vite](https://vitejs.dev) 6                  |
+| Build tool             | [Vite](https://vitejs.dev) 8 + Bun            |
 | Framework              | [Vue 3](https://vuejs.org) 5 (`<script setup>`) |
 | State                  | [Pinia](https://pinia.vuejs.org) 2            |
 | Styling                | [Tailwind CSS](https://tailwindcss.com) 3.4  |
@@ -388,7 +386,7 @@ path that is not part of the current project's asset list.
 
 The full product spec lives in [`prd.md`](../prd.md) at the repo root.
 
-### ✅ v0.7.1 (current)
+### ✅ v0.8.0 (current)
 
 - [x] Project create / save / load (`.Gocut` JSON files)
 - [x] Media import (video / audio / image) with format validation
@@ -415,6 +413,8 @@ The full product spec lives in [`prd.md`](../prd.md) at the repo root.
 - [x] Cross-platform: Windows, macOS, Linux
 - [x] In-app media HTTP server (audio extraction on demand, cached)
 - [x] Recent projects on home screen
+- [x] Wails v3 desktop shell — native menus (macOS/Linux), tray, file drop, notifications, file associations, single instance, global shortcut, updater
+- [x] 2D color wheel control + keyboard timeline editing
 
 ### 🚧 Known gaps (being worked on)
 
@@ -459,10 +459,10 @@ ffmpeg -version
 
 # 2. Run with hot-reload
 cd Gocut
-wails dev
+wails3 dev
 
 # 3. Build the host-platform binary
-wails build
+wails3 build
 
 # 4. Create a tagged release (optional)
 git tag v0.1.0
@@ -481,7 +481,7 @@ A few candidates right now:
 ### Project structure pointers
 
 - All RPC methods live on `internal/app/app.go` — add a new method there and
-  Wails will regenerate the TypeScript binding automatically.
+  run `wails3 generate bindings` (or `wails3 dev`) to regenerate the bindings.
 - Frontend stores (`stores/`) are the source of truth for the UI; the Go side
   treats the project as an opaque JSON document passed through `SaveProject`
   / `LoadProject`.

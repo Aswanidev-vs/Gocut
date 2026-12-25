@@ -5,7 +5,8 @@ import { useUiStore } from './stores/uiStore'
 import { useTimelineStore } from './stores/timelineStore'
 import { useHistoryStore } from './stores/historyStore'
 import { usePlayerStore } from './stores/playerStore'
-import { OpenFilePicker } from './lib/wails'
+import { OpenFilePicker, CheckForUpdates } from './lib/wails'
+import { onWailsEvent, offWailsEvent } from './lib/wailsEvents'
 import { Film, FolderOpen, FilePlus, Sparkles, Scissors, Palette, Headphones, X } from 'lucide-vue-next'
 import { useHotkeys } from './composables/useHotkeys'
 import { useDesignHistoryStore } from './stores/designHistoryStore'
@@ -51,6 +52,33 @@ onMounted(() => {
   window.addEventListener('beforeunload', onBeforeUnload)
   window.addEventListener('shortcut:export', onShortcutExport)
   window.addEventListener('shortcut:openProject', onShortcutOpenProject)
+
+  // Native application menu (Wails v3).
+  onWailsEvent('menu:new-project', () => openNewProjectDialog())
+  onWailsEvent('menu:open-project', () => openProject())
+  onWailsEvent('menu:save', () => {
+    if (!projectStore.hasProject) return
+    projectStore.saveProject().then(() => uiStore.addToast('Saved', 'success', 1200)).catch(err => uiStore.addToast('Save failed: ' + err, 'error'))
+  })
+  onWailsEvent('menu:export', () => { uiStore.isExportDialogOpen = true })
+  onWailsEvent('menu:undo', () => historyStore.undo())
+  onWailsEvent('menu:redo', () => historyStore.redo())
+  onWailsEvent('menu:workspace', (ws) => uiStore.setActiveWorkspace(ws))
+  onWailsEvent('menu:shortcuts', () => { uiStore.isSettingsDialogOpen = true })
+  onWailsEvent('menu:check-updates', async () => {
+    try { const msg = await CheckForUpdates(); uiStore.addToast(msg || 'Update check started', 'info', 2000) }
+    catch (e) { uiStore.addToast('Update check failed: ' + (e?.message || e), 'error') }
+  })
+  onWailsEvent('menu:about', () => uiStore.addToast('Gocut — open-source offline video editor', 'info', 2500))
+  onWailsEvent('files-dropped', async (data) => {
+    const files = data?.files || data
+    if (!Array.isArray(files) || !files.length) return
+    if (!projectStore.hasProject) { uiStore.addToast('Open a project before importing media', 'info', 2000); return }
+    try {
+      const assets = await projectStore.importMedia(files)
+      uiStore.addToast(`Imported ${assets.length} file(s)`, 'success', 1500)
+    } catch (e) { uiStore.addToast('Import failed: ' + (e?.message || e), 'error') }
+  })
 })
 
 onUnmounted(() => {
@@ -58,6 +86,10 @@ onUnmounted(() => {
   window.removeEventListener('beforeunload', onBeforeUnload)
   window.removeEventListener('shortcut:export', onShortcutExport)
   window.removeEventListener('shortcut:openProject', onShortcutOpenProject)
+  offWailsEvent('menu:new-project'); offWailsEvent('menu:open-project'); offWailsEvent('menu:save')
+  offWailsEvent('menu:export'); offWailsEvent('menu:undo'); offWailsEvent('menu:redo')
+  offWailsEvent('menu:workspace'); offWailsEvent('menu:shortcuts'); offWailsEvent('menu:check-updates')
+  offWailsEvent('menu:about'); offWailsEvent('files-dropped')
 })
 
 watch(() => projectStore.project?.id, () => {

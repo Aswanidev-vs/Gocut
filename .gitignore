@@ -1,8 +1,10 @@
 build/bin
 node_modules
 frontend/dist
+frontend/bindings
 .mimocode/
 .agents/
 reference/
 .opencode/
 .promo/
+.task/

@@ -1,4 +1,6 @@
-export {
+import * as App from '../../bindings/Gocut/internal/app'
+
+export const {
   NewProject,
   SaveProject,
   LoadProject,
@@ -29,5 +31,5 @@ export {
   ClearRecentProjects,
   AnalyzeMotion,
   ApplyStabilization,
-} from '../../wailsjs/go/app/App.js'
-
+  CheckForUpdates,
+} = App.App

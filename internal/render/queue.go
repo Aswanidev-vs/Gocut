@@ -20,7 +20,6 @@ import (
 	"Gocut/internal/ffmpeg"
 	"Gocut/internal/ffmpeg/filters"
 	"Gocut/internal/project"
-	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // Job carries all the data needed to render a single project.
@@ -62,7 +61,7 @@ type Queue struct {
 	ffmpegPath string
 }
 
-func NewQueue(ctx context.Context, ffmpegPath string) *Queue {
+func NewQueue(ctx context.Context, ffmpegPath string, emit func(string, interface{})) *Queue {
 	if ffmpegPath == "" {
 		ffmpegPath = "ffmpeg"
 	}
@@ -72,12 +71,8 @@ func NewQueue(ctx context.Context, ffmpegPath string) *Queue {
 		ffmpegPath: ffmpegPath,
 	}
 	q.ctx, q.cancel = context.WithCancel(ctx)
-	q.emit = func(event string, data interface{}) {
-		if ctx == nil {
-			return
-		}
-		wailsruntime.EventsEmit(ctx, event, data)
-	}
+	if emit == nil { emit = func(string, interface{}) {} }
+	q.emit = emit
 	go q.worker()
 	return q
 }
