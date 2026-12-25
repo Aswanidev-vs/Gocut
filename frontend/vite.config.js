@@ -1,9 +1,15 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import wails from '@wailsio/runtime/plugins/vite'
 
+// Wails v3 serves the app from its own asset server (or proxies to this Vite
+// dev server in `wails3 dev`). The Wails plugin wires the generated typed-event
+// module into @wailsio/runtime so Events.On delivers real payloads.
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), wails('./bindings')],
   server: {
     host: '127.0.0.1',
+    port: Number(process.env.WAILS_VITE_PORT) || 9245,
+    strictPort: true,
   },
 })

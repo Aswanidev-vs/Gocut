@@ -620,6 +620,10 @@ func (a *App) SaveFilePicker(defaultName string, filters []project.FileFilter) (
 	return selection, nil
 }
 
+func (a *App) GetAppVersion() string {
+	return Version
+}
+
 func (a *App) OpenProjectPath(path string) (*project.Project, error) {
 	return a.LoadProject(path)
 }
