@@ -1,5 +1,8 @@
 
 
+
+
+
 <div align="center">
 
 <img src="frontend/src/assets/images/logo-universal.png" alt="Gocut logo" width="180" />
@@ -20,9 +23,8 @@ Powered by FFmpeg, with zero cloud, zero telemetry, and zero account required.
 
 <div align="center">
 
-<video src="./assets/gocut-promo.mp4" controls width="860" poster="./assets/gocut-promo-poster.png"></video>
 
-**[▶ Watch the Gocut promo](./assets/gocut-promo.mp4)** — 36 seconds, 1080p, music by Kevin MacLeod (CC BY 4.0). No account required to watch either.
+https://github.com/user-attachments/assets/216d5766-986c-48bb-a9a0-ca8eacdb3de4
 
 </div>
 
