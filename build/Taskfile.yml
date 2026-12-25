@@ -235,7 +235,7 @@ tasks:
   frontend:dev:bun:
     dir: frontend
     cmds:
-      - bun run dev --port {{.VITE_PORT}} --strictPort
+      - bun run dev --port {{.VITE_PORT}} --strictPort --host 127.0.0.1
 
   update:build-assets:
     summary: Updates the build assets
