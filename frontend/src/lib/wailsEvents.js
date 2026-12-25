@@ -1,11 +1,19 @@
+import { Events } from '@wailsio/runtime'
+
 export function onWailsEvent(event, callback) {
-  if (typeof window !== 'undefined' && window.runtime) {
-    window.runtime.EventsOn(event, callback)
-  }
+  try {
+    Events.On(event, callback)
+  } catch (_) { /* runtime unavailable (browser/dev) */ }
 }
 
 export function offWailsEvent(event, callback) {
-  if (typeof window !== 'undefined' && window.runtime) {
-    window.runtime.EventsOff(event, callback)
-  }
+  try {
+    Events.Off(event, callback)
+  } catch (_) { /* runtime unavailable (browser/dev) */ }
+}
+
+export function emitWailsEvent(event, data) {
+  try {
+    Events.Emit(event, data)
+  } catch (_) { /* runtime unavailable (browser/dev) */ }
 }

@@ -5,19 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:dev": "vite build --minify false --mode development",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src/**/*.js src/**/*.vue"
   },
   "packageManager": "bun@1.5.0",
   "dependencies": {
-    "vue": "^3.5.13",
-    "pinia": "^2.3.1",
-    "vue-konva": "^3.2.0",
-    "konva": "^9.3.18",
-    "wavesurfer.js": "^7.8.5",
+    "@wailsio/runtime": "3.2.0",
     "gsap": "^3.12.5",
-    "lucide-vue-next": "^0.469.0"
+    "konva": "^9.3.18",
+    "lucide-vue-next": "^0.469.0",
+    "pinia": "^2.3.1",
+    "vue": "^3.5.13",
+    "vue-konva": "^3.2.0",
+    "wavesurfer.js": "^7.8.5"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.7",

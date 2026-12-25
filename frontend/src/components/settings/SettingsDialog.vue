@@ -22,9 +22,15 @@
           <h2 class="text-lg font-medium text-text-primary">
             {{ activeTab === 'shortcuts' ? 'Keyboard Shortcuts' : 'Settings' }}
           </h2>
-          <button class="p-1 rounded hover:bg-white/10 text-text-secondary transition-colors" @click="close">
-            <X :size="16" />
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" class="px-2.5 py-1 rounded-[6px] bg-surface-well border border-white/10 text-[10px] text-text-secondary hover:text-text-primary hover:border-white/25 transition-colors disabled:opacity-50"
+              :disabled="isCheckingUpdate" @click="checkForUpdates">
+              {{ isCheckingUpdate ? 'Checking…' : 'Check for updates' }}
+            </button>
+            <button class="p-1 rounded hover:bg-white/10 text-text-secondary transition-colors" @click="close">
+              <X :size="16" />
+            </button>
+          </div>
         </div>
 
         <div class="flex-1 overflow-y-auto p-6">
@@ -59,6 +65,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { X } from 'lucide-vue-next'
 import { useUiStore } from '../../stores/uiStore'
 import { useSettingsStore } from '../../stores/settingsStore'
+import { CheckForUpdates, GetAppVersion } from '../../lib/wails'
 import { useFocusTrap } from '../../composables/useFocusTrap'
 
 const uiStore = useUiStore()
@@ -66,6 +73,20 @@ const settings = useSettingsStore()
 
 const activeTab = ref('shortcuts')
 const recordingAction = ref(null)
+const isCheckingUpdate = ref(false)
+const appVersion = ref('dev')
+
+async function checkForUpdates() {
+  isCheckingUpdate.value = true
+  try {
+    const msg = await CheckForUpdates()
+    uiStore.addToast(msg || 'Update check started', 'info', 2500)
+  } catch (e) {
+    uiStore.addToast('Update check failed: ' + (e?.message || e), 'error')
+  } finally {
+    isCheckingUpdate.value = false
+  }
+}
 
 const actionLabels = {
   undo: 'Undo',
@@ -131,6 +152,7 @@ function formatCombo(combo) {
 }
 
 onMounted(() => {
+  GetAppVersion().then(v => { appVersion.value = v || 'dev' }).catch(() => { appVersion.value = 'dev' })
   window.addEventListener('keydown', handleKeyDown)
 })
 

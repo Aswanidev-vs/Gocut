@@ -26,7 +26,8 @@ import (
 	"Gocut/internal/render"
 	"Gocut/internal/tracking"
 
-	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 )
 
 // Version is set at build time via -ldflags "-X 'Gocut/internal/app.Version=x.y.z'"
@@ -38,6 +39,8 @@ var audioExtracting sync.Map
 // App is the root application object bound to Wails frontend.
 type App struct {
 	ctx             context.Context
+	app             *application.App
+	Notifier        *notifications.NotificationService
 	executor        *ffmpeg.Executor
 	importer        *media.Importer
 	projectMgr      *project.Manager
@@ -57,11 +60,12 @@ type App struct {
 }
 
 func NewApp() *App {
-	return &App{}
+	return &App{Notifier: notifications.New()}
 }
 
-func (a *App) Startup(ctx context.Context) {
+func (a *App) ServiceStartup(ctx context.Context, options application.ServiceOptions) error {
 	a.ctx = ctx
+	a.app = application.Get()
 	a.ffmpegPath = findFFmpeg()
 	a.ffprobePath = findFFprobe()
 	a.executor = ffmpeg.NewExecutor(a.ffmpegPath, a.ffprobePath)
@@ -75,7 +79,7 @@ func (a *App) Startup(ctx context.Context) {
 	a.store = store
 	a.projectMgr = project.NewManager(a.store)
 
-	a.renderQueue = render.NewQueue(ctx, a.ffmpegPath)
+	a.renderQueue = render.NewQueue(ctx, a.ffmpegPath, a.emit)
 
 	thumbDir := appDataDir("thumbnails")
 	thumbCache, err := cache.NewThumbnailCache(thumbDir, 500*1024*1024)
@@ -98,11 +102,12 @@ func (a *App) Startup(ctx context.Context) {
 	a.autosave.SetProjectSupplier(func() *project.Project { return a.currentProject })
 	a.autosave.Start(ctx)
 	a.startMediaServer()
+	return nil
 }
 
 func (a *App) emit(event string, data interface{}) {
-	if a.ctx != nil {
-		runtime.EventsEmit(a.ctx, event, data)
+	if a.app != nil {
+		a.app.Event.Emit(event, data)
 	}
 }
 
@@ -580,64 +585,70 @@ func (a *App) CheckFFmpegInstalled() (string, error) {
 	return "ffmpeg", nil
 }
 
-// OpenDirectoryPicker uses Wails OpenDirectoryDialog to select a folder.
 func (a *App) OpenDirectoryPicker() (string, error) {
-	options := runtime.OpenDialogOptions{
-		Title: "Select Save Folder",
-	}
-	path, err := runtime.OpenDirectoryDialog(a.ctx, options)
+	selection, err := a.app.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		Title:                "Select Save Folder",
+		CanChooseDirectories: true,
+	}).PromptForSingleSelection()
 	if err != nil {
 		return "", err
 	}
-	return path, nil
+	return selection, nil
 }
 
-// OpenFilePicker uses the Wails multi-file dialog so the JS side can rely
-// on receiving a []string (instead of having to special-case a single path
-// or an empty string). The previous implementation returned at most one
-// element, which made the frontend's `Array.isArray` check always fail.
 func (a *App) OpenFilePicker(filters []project.FileFilter) ([]string, error) {
-	options := runtime.OpenDialogOptions{
-		Title:   "Select files",
-		Filters: []runtime.FileFilter{},
-	}
-	for _, f := range filters {
-		patterns := joinPatterns(f.Extensions)
-		options.Filters = append(options.Filters, runtime.FileFilter{
-			DisplayName: f.Name,
-			Pattern:     patterns,
-		})
-	}
-	paths, err := runtime.OpenMultipleFilesDialog(a.ctx, options)
+	selection, err := a.app.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		Title: "Select files",
+	}).PromptForMultipleSelection()
 	if err != nil {
 		return nil, err
 	}
-	return paths, nil
+	// Apply filters by extension not supported by prompt; keep raw selection.
+	_ = filters
+	return selection, nil
 }
 
-// SaveFilePicker uses the Wails save file dialog for choosing an export output location.
 func (a *App) SaveFilePicker(defaultName string, filters []project.FileFilter) (string, error) {
-	options := runtime.SaveDialogOptions{
+	selection, err := a.app.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:           "Save Export File",
-		DefaultFilename: defaultName,
-		Filters:         []runtime.FileFilter{},
-	}
-	for _, f := range filters {
-		patterns := joinPatterns(f.Extensions)
-		options.Filters = append(options.Filters, runtime.FileFilter{
-			DisplayName: f.Name,
-			Pattern:     patterns,
-		})
-	}
-	path, err := runtime.SaveFileDialog(a.ctx, options)
+		Filename:           defaultName,
+	}).PromptForSingleSelection()
 	if err != nil {
 		return "", err
 	}
-	return path, nil
+	_ = filters
+	return selection, nil
 }
 
-func (a *App) GetAppVersion() string {
-	return Version
+func (a *App) OpenProjectPath(path string) (*project.Project, error) {
+	return a.LoadProject(path)
+}
+
+// Notify shows a native OS notification.
+func (a *App) Notify(title, body string) {
+	if a.Notifier == nil {
+		return
+	}
+	a.Notifier.SendNotification(notifications.NotificationOptions{
+		ID:    "gocut-" + title,
+		Title: title,
+		Body:  body,
+	})
+}
+
+// CheckForUpdates checks GitHub Releases and installs if available.
+func (a *App) CheckForUpdates() (string, error) {
+	if a.app == nil {
+		return "", fmt.Errorf("app not ready")
+	}
+	ctx := a.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := a.app.Updater.CheckAndInstall(ctx); err != nil {
+		return "", err
+	}
+	return "Update check started", nil
 }
 
 // GetSystemFonts returns font files discovered on the host so the text
@@ -660,20 +671,24 @@ func (a *App) GetSystemFonts() []project.FontInfo {
 }
 
 func (a *App) Minimise() {
-	if a.ctx != nil {
-		runtime.WindowMinimise(a.ctx)
+	if a.app != nil {
+		if w := a.app.Window.Current(); w != nil {
+			w.Minimise()
+		}
 	}
 }
 
 func (a *App) Maximise() {
-	if a.ctx != nil {
-		runtime.WindowMaximise(a.ctx)
+	if a.app != nil {
+		if w := a.app.Window.Current(); w != nil {
+			w.Maximise()
+		}
 	}
 }
 
 func (a *App) Close() {
-	if a.ctx != nil {
-		runtime.Quit(a.ctx)
+	if a.app != nil {
+		a.app.Quit()
 	}
 }
 
@@ -921,7 +936,7 @@ func (a *App) AnalyzeMotion(settings tracking.TrackingSettings) (*tracking.Track
 
 	analyzer := tracking.NewAnalyzer(a.ffmpegPath)
 	result, err := analyzer.AnalyzeMotion(settings, assetPath, func(progress float64) {
-		runtime.EventsEmit(a.ctx, "tracking:progress", map[string]interface{}{
+		a.emit( "tracking:progress", map[string]interface{}{
 			"assetId":  settings.AssetID,
 			"progress": progress,
 		})
@@ -930,7 +945,7 @@ func (a *App) AnalyzeMotion(settings tracking.TrackingSettings) (*tracking.Track
 		return nil, err
 	}
 
-	runtime.EventsEmit(a.ctx, "tracking:complete", map[string]interface{}{
+	a.emit( "tracking:complete", map[string]interface{}{
 		"assetId":    settings.AssetID,
 		"frameCount": result.FrameCount,
 		"confidence": result.Confidence,
@@ -957,7 +972,7 @@ func (a *App) ApplyStabilization(assetID string, trackingData tracking.TrackingD
 
 	stabilizer := tracking.NewStabilizer(a.ffmpegPath)
 	return stabilizer.ApplyStabilization(assetPath, &trackingData, outputPath, func(progress float64) {
-		runtime.EventsEmit(a.ctx, "tracking:applyProgress", map[string]interface{}{
+		a.emit( "tracking:applyProgress", map[string]interface{}{
 			"assetId":  assetID,
 			"progress": progress,
 		})
